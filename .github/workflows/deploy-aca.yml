@@ -11,7 +11,7 @@ on:
 # Variables de entorno. 
 # IMPORTANTE: Sustituye el valor de ACR_NAME por el nombre exacto que te generó Azure CLI
 env:
-  ACR_NAME: 'acrmycroftprodXXXXX' # <--- CAMBIA ESTO por tu Registry real
+  ACR_NAME: 'acrmycroftprod12870'
   ACR_LOGIN_SERVER: '${{ env.ACR_NAME }}.azurecr.io'
   IMAGE_NAME: 'mycroft-app'
   CONTAINER_APP_NAME: 'ca-mycroft-prod'

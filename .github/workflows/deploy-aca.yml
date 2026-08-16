@@ -5,7 +5,7 @@ name: Deploy Mycroft to Azure Container Apps
 on:
   push:
     branches:
-      - main
+      - master
   workflow_dispatch:
 
 # Variables de entorno.

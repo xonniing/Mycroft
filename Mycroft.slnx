@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="mycroft.client/mycroft.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="Mycroft.Server/Mycroft.Server.csproj" />
+</Solution>

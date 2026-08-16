@@ -8,16 +8,14 @@ on:
       - main
   workflow_dispatch:
 
-# Variables de entorno. 
-# IMPORTANTE: Sustituye el valor de ACR_NAME por el nombre exacto que te generó Azure CLI
+# Variables de entorno.
 env:
   ACR_NAME: 'acrmycroftprod12870'
-  ACR_LOGIN_SERVER: '${{ env.ACR_NAME }}.azurecr.io'
   IMAGE_NAME: 'mycroft-app'
   CONTAINER_APP_NAME: 'ca-mycroft-prod'
   RESOURCE_GROUP: 'rg-mycroft-prod'
 
-# Permisos necesarios para que funcione OpenID Connect (OIDC)
+# Permisos necesarios para que funcione OpenID Connect (OIDC)[cite: 1]
 permissions:
   id-token: write
   contents: read
@@ -50,8 +48,8 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ env.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:latest
-            ${{ env.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:${{ env.sha_short }}
+            ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:latest
+            ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ env.sha_short }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -62,8 +60,8 @@ jobs:
           acrName: ${{ env.ACR_NAME }}
           containerAppName: ${{ env.CONTAINER_APP_NAME }}
           resourceGroup: ${{ env.RESOURCE_GROUP }}
-          imageToDeploy: ${{ env.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:${{ env.sha_short }}
-          # Descomentar cuando tengas la BD configurada:
-          # environmentVariables: |
-          #   ASPNETCORE_ENVIRONMENT=Production
-          #   ConnectionStrings__DefaultConnection=${{ secrets.PROD_DB_CONNECTION_STRING }}
+          imageToDeploy: ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ env.sha_short }}
+          # Descomentar cuando tengas la BD configurada:[cite: 1]
+          # environmentVariables: |[cite: 1]
+          #   ASPNETCORE_ENVIRONMENT=Production[cite: 1]
+          #   ConnectionStrings__DefaultConnection=${{ secrets.PROD_DB_CONNECTION_STRING }}[cite: 1]

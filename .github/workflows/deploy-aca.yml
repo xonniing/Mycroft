@@ -1,0 +1,69 @@
+name: Deploy Mycroft to Azure Container Apps
+
+# El pipeline se disparará automáticamente al hacer push a main
+# workflow_dispatch permite también lanzarlo manualmente desde la web de GitHub
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# Variables de entorno. 
+# IMPORTANTE: Sustituye el valor de ACR_NAME por el nombre exacto que te generó Azure CLI
+env:
+  ACR_NAME: 'acrmycroftprodXXXXX' # <--- CAMBIA ESTO por tu Registry real
+  ACR_LOGIN_SERVER: '${{ env.ACR_NAME }}.azurecr.io'
+  IMAGE_NAME: 'mycroft-app'
+  CONTAINER_APP_NAME: 'ca-mycroft-prod'
+  RESOURCE_GROUP: 'rg-mycroft-prod'
+
+# Permisos necesarios para que funcione OpenID Connect (OIDC)
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: 2. Azure Login via OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: 3. Login to Azure Container Registry
+        run: az acr login --name ${{ env.ACR_NAME }}
+
+      - name: 4. Extract short SHA for image tagging
+        id: vars
+        run: echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+
+      - name: 5. Build and Push Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:latest
+            ${{ env.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:${{ env.sha_short }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: 6. Deploy to Azure Container Apps
+        uses: azure/container-apps-deploy-action@v1
+        with:
+          appSourcePath: ${{ github.workspace }}
+          acrName: ${{ env.ACR_NAME }}
+          containerAppName: ${{ env.CONTAINER_APP_NAME }}
+          resourceGroup: ${{ env.RESOURCE_GROUP }}
+          imageToDeploy: ${{ env.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:${{ env.sha_short }}
+          # Descomentar cuando tengas la BD configurada:
+          # environmentVariables: |
+          #   ASPNETCORE_ENVIRONMENT=Production
+          #   ConnectionStrings__DefaultConnection=${{ secrets.PROD_DB_CONNECTION_STRING }}

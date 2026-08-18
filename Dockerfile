@@ -30,7 +30,7 @@ RUN dotnet publish "Mycroft.Server.csproj" -c Release -o /app/publish /p:UseAppH
 # ==========================================
 # Etapa 3: Imagen Final de Producción (Runtime)
 # ==========================================
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 
 # Exponer el puerto estándar utilizado por .NET en contenedores

@@ -66,7 +66,7 @@ Este módulo pertenece al `CoreWorkspace`. Define la creación atómica de unida
 
 ## 💻 3. Especificaciones Técnicas de Implementación (Copilot Guidelines)
 
-### 3.1. Frontend (React 18+ / Componentes)
+### 3.1. Frontend (React 19 / Componentes)
 * **Envío de Datos (FormData):** Dado que se envían textos y archivos simultáneamente, la mutación de React Query usará `Axios` para enviar un objeto `FormData` con el `Content-Type: multipart/form-data`.
 * **Componente File Uploader:** Debe implementar validación del lado del cliente (React) leyendo las propiedades `file.size` y `file.type` antes de permitir añadirlo a la lista.
 * **Componente Lightbox:** Implementar un modal en React que reciba la URL del archivo. Si es imagen (PNG/JPG), se usa un tag `<img>`. Si es PDF, se usa un tag `<iframe src="url_del_pdf">` o se fuerza la descarga si el navegador no lo soporta.

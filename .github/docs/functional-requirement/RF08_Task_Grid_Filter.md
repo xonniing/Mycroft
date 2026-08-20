@@ -8,7 +8,7 @@ Este módulo dota a los usuarios de una vista en formato tabla de alta densidad 
 | :--- | :--- | :--- | :--- |
 | **Data Grid (Vista Tabla)** | **Must-Have** | Máxima densidad de datos para auditoría visual. | React: Componente de tabla interactiva. |
 | **Filtros Combinados (URL)** | **Must-Have** | Compartición de vistas ("Deep Linking"). | React: `useSearchParams`. |
-| **Paginación del Servidor** | **Must-Have** | Obligatorio por rendimiento. Previene colapsos de memoria. | C#: Cláusulas `OFFSET/FETCH` en MySQL. |
+| **Paginación del Servidor** | **Must-Have** | Obligatorio por rendimiento. Previene colapsos de memoria. | C#: Cláusulas `OFFSET/FETCH` en SQL Server. |
 | **Ordenación de Columnas** | **Should-Have** | Facilita la priorización por fecha o estimación. | C#: `ORDER BY` dinámico en Dapper. |
 
 ---
@@ -40,7 +40,7 @@ Este módulo dota a los usuarios de una vista en formato tabla de alta densidad 
 
 ## 💻 3. Especificaciones Técnicas (Copilot Guidelines)
 
-### 3.1. Frontend (React 18+ / TanStack Table / React Router)
+### 3.1. Frontend (React 19 / TanStack Table / React Router)
 * **Componente Base:** Implementar `@tanstack/react-table` (Headless UI) para construir el Grid estilo Notion. Esto permite manejar estados de ordenación y filtrado de forma agnóstica al estilo visual (Tailwind).
 * **Deep Linking:** Usar `useSearchParams` de `react-router-dom`. Los parámetros de la URL deben inyectarse directamente en el `queryKey` de TanStack Query para forzar la recarga automática y aprovechar la caché.
 

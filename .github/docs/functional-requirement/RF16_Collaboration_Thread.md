@@ -49,7 +49,7 @@ Este módulo centraliza la comunicación del equipo dentro del contexto de cada 
 
 ## 💻 3. Especificaciones Técnicas (Copilot Guidelines)
 
-### 3.1. Frontend (React 18+ / React Hook Form)
+### 3.1. Frontend (React 19 / React Hook Form)
 * **Componente de Hilo:** Crear un componente `CommentThread` que reciba el `TaskId`. Debe realizar un `useQuery` para listar y un `useMutation` para postear.
 * **Integración Lightbox:** El visor de imágenes debe ser un componente global o compartido para que la lógica de visualización de RF 03 y RF 16 sea idéntica.
 * **UX Optimista:** Al enviar un comentario, se recomienda actualizar la caché de TanStack Query inmediatamente para que el mensaje aparezca sin esperar la confirmación del servidor.

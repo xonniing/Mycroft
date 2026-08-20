@@ -10,54 +10,54 @@ Este módulo gestiona la jerarquía de trabajo. El diseño permite una gestión 
 ### 2.1. Tabla: `Projects`
 Define los contenedores de trabajo, su presupuesto y estado de vida.
 
-| Columna | Tipo de Dato (MySQL) | Restricciones | Descripción |
+| Columna | Tipo de Dato (SQL Server) | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
-| **`Id`** | `CHAR(36)` | **PK**, Not Null | Identificador único (GUID). |
-| **`Name`** | `VARCHAR(150)` | Not Null | Nombre del proyecto. |
+| **`Id`** | `UNIQUEIDENTIFIER` | **PK**, Not Null | Identificador único (GUID). |
+| **`Name`** | `NVARCHAR(150)` | Not Null | Nombre del proyecto. |
 | **`BudgetHours`** | `DECIMAL(10,2)` | Not Null, Default 0 | Presupuesto de horas asignadas (RF 13). |
-| **`OrganizationId`** | `CHAR(36)` | **FK**, Not Null | Vínculo con el Tenant (Organizations.Id). |
-| **`IsArchived`** | `BOOLEAN` | Not Null, Default 0 | Modo "Solo Lectura" (RF 15). |
-| **`IsDeleted`** | `BOOLEAN` | Not Null, Default 0 | Borrado lógico (RF 05). |
-| **`CreatedAt`** | `DATETIME` | Not Null, Default UTC | Fecha de creación del proyecto. |
+| **`OrganizationId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Vínculo con el Tenant (Organizations.Id). |
+| **`IsArchived`** | `BIT` | Not Null, Default 0 | Modo "Solo Lectura" (RF 15). |
+| **`IsDeleted`** | `BIT` | Not Null, Default 0 | Borrado lógico (RF 05). |
+| **`CreatedAt`** | `DATETIME2` | Not Null, Default UTC | Fecha de creación del proyecto. |
 
 ### 2.2. Tabla: `ProjectUser` (Relación M:N)
 Controla el acceso privado a proyectos específicos (RF 13).
 
-| Columna | Tipo de Dato (MySQL) | Restricciones | Descripción |
+| Columna | Tipo de Dato (SQL Server) | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
-| **`ProjectId`** | `CHAR(36)` | **PK, FK** | Referencia a `Projects.Id`. |
-| **`UserId`** | `CHAR(36)` | **PK, FK** | Referencia a `Users.Id`. |
+| **`ProjectId`** | `UNIQUEIDENTIFIER` | **PK, FK** | Referencia a `Projects.Id`. |
+| **`UserId`** | `UNIQUEIDENTIFIER` | **PK, FK** | Referencia a `Users.Id`. |
 
 ### 2.3. Tabla: `Tasks`
 Unidad fundamental de trabajo. Almacena metadata de sincronización y auditoría.
 
-| Columna | Tipo de Dato (MySQL) | Restricciones | Descripción |
+| Columna | Tipo de Dato (SQL Server) | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
-| **`Id`** | `CHAR(36)` | **PK**, Not Null | Identificador único (GUID). |
-| **`Title`** | `VARCHAR(255)` | Not Null | Título de la tarea. |
-| **`Description`** | `LONGTEXT` | Nullable | Contenido en Markdown (RF 03). |
+| **`Id`** | `UNIQUEIDENTIFIER` | **PK**, Not Null | Identificador único (GUID). |
+| **`Title`** | `NVARCHAR(255)` | Not Null | Título de la tarea. |
+| **`Description`** | `NVARCHAR(MAX)` | Nullable | Contenido en Markdown (RF 03). |
 | **`Status`** | `TINYINT` | Not Null | Smart Enum: ToDo, InProgress, InReview, Done, Blocked. |
 | **`ExternalId`** | `INT` | Nullable | ID del Work Item en Azure DevOps (RF 07). |
-| **`ProjectId`** | `CHAR(36)` | **FK**, Not Null | Proyecto al que pertenece. |
-| **`OrganizationId`** | `CHAR(36)` | **FK**, Not Null | Tenant (Aislamiento global). |
-| **`CreatedById`** | `CHAR(36)` | **FK**, Not Null | Usuario solicitante (Inmutable). |
-| **`AssigneeId`** | `CHAR(36)` | **FK**, Nullable | Usuario responsable actual. |
-| **`ReleaseId`** | `CHAR(36)` | **FK**, Nullable | Versión asignada (Releases.Id). |
-| **`DueDate`** | `DATETIME` | Nullable | Fecha límite para el calendario (RF 09). |
-| **`ClosedAt`** | `DATETIME` | Nullable | Registro automático al pasar a 'Done'. |
-| **`DeletedAt`** | `DATETIME` | Nullable | Marca de tiempo para purga física (30 días). |
-| **`IsDeleted`** | `BOOLEAN` | Not Null, Default 0 | Soft Delete. |
+| **`ProjectId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Proyecto al que pertenece. |
+| **`OrganizationId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Tenant (Aislamiento global). |
+| **`CreatedById`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Usuario solicitante (Inmutable). |
+| **`AssigneeId`** | `UNIQUEIDENTIFIER` | **FK**, Nullable | Usuario responsable actual. |
+| **`ReleaseId`** | `UNIQUEIDENTIFIER` | **FK**, Nullable | Versión asignada (Releases.Id). |
+| **`DueDate`** | `DATETIME2` | Nullable | Fecha límite para el calendario (RF 09). |
+| **`ClosedAt`** | `DATETIME2` | Nullable | Registro automático al pasar a 'Done'. |
+| **`DeletedAt`** | `DATETIME2` | Nullable | Marca de tiempo para purga física (30 días). |
+| **`IsDeleted`** | `BIT` | Not Null, Default 0 | Soft Delete. |
 
 ### 2.4. Tabla: `Releases`
 Catálogo de versiones por proyecto con autocreación (RF 14).
 
-| Columna | Tipo de Dato (MySQL) | Restricciones | Descripción |
+| Columna | Tipo de Dato (SQL Server) | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
-| **`Id`** | `CHAR(36)` | **PK**, Not Null | Identificador único (GUID). |
-| **`Name`** | `VARCHAR(50)` | Not Null | Etiqueta de versión (ej: "v1.0.0"). |
+| **`Id`** | `UNIQUEIDENTIFIER` | **PK**, Not Null | Identificador único (GUID). |
+| **`Name`** | `NVARCHAR(50)` | Not Null | Etiqueta de versión (ej: "v1.0.0"). |
 | **`Status`** | `TINYINT` | Not Null | Smart Enum: Nueva, Staging, Producción. |
-| **`ProjectId`** | `CHAR(36)` | **FK**, Not Null | El catálogo es local por proyecto. |
-| **`OrganizationId`** | `CHAR(36)` | **FK**, Not Null | Tenant (Aislamiento global). |
+| **`ProjectId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | El catálogo es local por proyecto. |
+| **`OrganizationId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Tenant (Aislamiento global). |
 
 ---
 

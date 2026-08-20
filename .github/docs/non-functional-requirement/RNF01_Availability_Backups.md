@@ -8,7 +8,7 @@ Este requisito define la robustez operativa de Mycroft. Dado que el sistema gest
 | :--- | :--- | :--- | :--- |
 | **Uptime 99.9%** | **Must-Have** | Evita pérdidas de datos y frustración del usuario. | Load Balancer + Health Checks. |
 | **Zero Downtime** | **Must-Have** | Permite iterar el producto sin interrumpir el trabajo. | Docker Orchestration (Rolling Updates). |
-| **Backup Diario** | **Must-Have** | Garantía ante desastres o corrupción de datos. | MySQL Dump + Almacenamiento Cifrado. |
+| **Backup Diario** | **Must-Have** | Garantía ante desastres o corrupción de datos. | SQL Server Backup + Almacenamiento Cifrado. |
 | **Misma Región** | **Must-Have** | Cumplimiento estricto de GDPR/RGPD. | Configuración de Región en Cloud/VPS. |
 
 ---
@@ -25,7 +25,7 @@ Este requisito define la robustez operativa de Mycroft. Dado que el sistema gest
 * **CA 2.1: Periodicidad y Retención.**
   * **Dado** que el sistema está en producción.
   * **Cuando** llega la ventana de mantenimiento (ej: 03:00 AM).
-  * **Entonces** se genera un backup completo de la base de datos MySQL.
+  * **Entonces** se genera un backup completo de la base de datos SQL Server.
   * **Y** se almacena con un histórico de los últimos 30 días.
 * **CA 2.2: Localización y Soberanía.**
   * **Dado** que los datos pertenecen a una organización europea.

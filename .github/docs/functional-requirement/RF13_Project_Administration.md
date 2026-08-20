@@ -54,7 +54,7 @@ Este módulo es de uso exclusivo para el rol **Administrador** o **Project Manag
 
 ## 💻 3. Especificaciones Técnicas (Copilot Guidelines)
 
-### 3.1. Frontend (React 18+ / TanStack Query)
+### 3.1. Frontend (React 19 / TanStack Query)
 * **Formulario de Creación:** Implementar un modal o vista dedicada utilizando validación de esquemas (ej. **Zod** o **Yup**) para asegurar que `BudgetHours > 0`.
 * **Multi-Select de Usuarios:** Utilizar un componente de etiquetas (*chips*) que consuma el endpoint de búsqueda del **RF 12** para gestionar la tabla de miembros del proyecto.
 * **Seguridad Visual:** Implementar un Guard en las rutas y componentes de navegación para que, si el usuario logueado no ostenta el rol **Admin**, el acceso a la gestión de proyectos esté deshabilitado u oculto.
@@ -67,4 +67,4 @@ Este módulo es de uso exclusivo para el rol **Administrador** o **Project Manag
   * Además del **Global Query Filter** por `CustomerId`, los endpoints de tareas y proyectos deben incluir una cláusula adicional de filtrado: 
     `WHERE p.Users.Any(u => u.Id == currentUserId)`.
   * **Excepción:** Los usuarios con el rol `Admin` deben omitir este filtro para gestionar la totalidad de los proyectos de su organización.
-* **Validación de Presupuesto:** Implementar un `ProjectValidator` con **FluentValidation** que asegure la coherencia de los datos económicos antes de persistir la entidad en la base de datos MySQL.
+* **Validación de Presupuesto:** Implementar un `ProjectValidator` con **FluentValidation** que asegure la coherencia de los datos económicos antes de persistir la entidad en la base de datos SQL Server.

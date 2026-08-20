@@ -53,7 +53,7 @@ El Tablero Kanban es el núcleo operativo de Mycroft para el seguimiento del flu
 
 ## 💻 3. Especificaciones Técnicas (Copilot Guidelines)
 
-### 3.1. Frontend (React 18+ / dnd-kit / TanStack Query)
+### 3.1. Frontend (React 19 / dnd-kit / TanStack Query)
 * **Librería de D&D:** Utilizar `@hello-pangea/dnd` (fork moderno de react-beautiful-dnd) o `@dnd-kit/core` para garantizar accesibilidad y rendimiento en listas grandes.
 * **Optimistic UI:**
   * En la mutación `updateTaskStatus`, interceptar el evento con `onMutate`.

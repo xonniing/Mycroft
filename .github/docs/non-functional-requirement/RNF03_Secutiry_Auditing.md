@@ -8,7 +8,7 @@ Este requisito define las capas de protección de Mycroft contra ataques externo
 | :--- | :--- | :--- | :--- |
 | **Prevención SQL Injection** | **Must-Have** | Evita la extracción o borrado masivo de datos. | Dapper (Consultas parametrizadas). |
 | **Cifrado de Credenciales** | **Must-Have** | Seguridad de identidad y cumplimiento legal. | BCrypt + HTTPS (HSTS). |
-| **Logging de Errores** | **Must-Have** | Diagnóstico rápido y soporte técnico eficiente. | Tabla `SystemLogs` en MySQL. |
+| **Logging de Errores** | **Must-Have** | Diagnóstico rápido y soporte técnico eficiente. | Tabla `SystemLogs` en SQL Server. |
 | **Auditoría de Integración**| **Should-Have** | Control de fallos en el flujo con Azure DevOps. | C#: Middleware de excepciones. |
 
 ---

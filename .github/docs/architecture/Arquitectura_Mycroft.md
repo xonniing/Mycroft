@@ -6,9 +6,9 @@
 A diferencia de plantillas arquitectónicas genéricas o pasarelas de terceros, **Mycroft es soberano de sus propios datos**. Posee su propia base de datos relacional para garantizar la integridad de las reglas de negocio, y se sincroniza de forma asíncrona y resiliente con sistemas externos como Azure DevOps.
 
 ### Stack Tecnológico Principal:
-- **Frontend:** React.js (v18+) - Single Page Application.
+- **Frontend:** React 19 - Single Page Application.
 - **Backend API:** C# .NET 10.
-- **Base de Datos:** MySQL 8.0.
+- **Base de Datos:** SQL Server.
 - **Documentación API:** Swagger / OpenAPI 3.0.
 - **Orquestación Local:** Docker & Docker Compose.
 
@@ -63,7 +63,7 @@ Dada la naturaleza dual del sistema (Mycroft como gestor soberano de tiempos y A
 
 #### A. Mecanismo de Control: RowVersion / Timestamp
 Para cada entidad crítica (`Task`, `Project`, `WorkItem`), se integra una propiedad de control de versión:
-* **Implementación en MySQL:** Se utiliza una columna de tipo `TIMESTAMP` con actualización automática en cada `UPDATE`.
+* **Implementación en SQL Server:** Se utiliza una columna de tipo `ROWVERSION` (o `TIMESTAMP`) con actualización automática en cada `UPDATE`.
 * **Mapeo en EF Core:** Se configura mediante la propiedad `.IsRowVersion()` en el `DbContext`.
 
 #### B. Flujo de Resolución de Conflictos
@@ -114,7 +114,7 @@ Para cumplir con los estrictos Acuerdos de Nivel de Servicio (RNF 2), el sistema
 
 ### Estrategia de Mapeo
 Las fronteras de traducción ocurren en la capa donde se necesitan:
-- En `Infrastructure`: De Tablas MySQL → a Domain Entities.
+- En `Infrastructure`: De Tablas SQL Server → a Domain Entities.
 - En `Application`: De Domain Entities → a Flat DTOs (para entregar a React vía Endpoints).
 
 ---
@@ -149,7 +149,7 @@ Para el cumplimiento del **RF 13 (Adjuntos)**, el sistema utiliza un patrón de 
 
 #### 6.3. Seguridad de Integraciones (Secrets Management)
 Los tokens de acceso (PAT) para la sincronización con Azure DevOps se gestionan bajo estándares de seguridad:
-* **Encryption at Rest:** Los tokens se cifran antes de ser persistidos en MySQL utilizando el proveedor de protección de datos de .NET.
+* **Encryption at Rest:** Los tokens se cifran antes de ser persistidos en SQL Server utilizando el proveedor de protección de datos de .NET.
 * **Identity Claims:** El `OrganizationURL` de Azure se vincula directamente al perfil de la organización, impidiendo configuraciones cruzadas entre clientes.
 
 ---
@@ -181,7 +181,7 @@ Se garantiza que los datos de un cliente (Customer) nunca se mezclen:
 
 ### 8.2. Validación (Fail-Fast)
 - **FluentValidation** intercepta los datos en el pipeline de MediatR.
-- Si una petición incumple reglas básicas (ej. Adjunto > 10MB - RNF 6), se bloquea antes de instanciar entidades o tocar MySQL.
+- Si una petición incumple reglas básicas (ej. Adjunto > 10MB - RNF 6), se bloquea antes de instanciar entidades o tocar SQL Server.
 
 ### 8.2.1. Refinamiento: MediatR Pipeline Behaviors (Cross-Cutting Concerns)
 Para garantizar el cumplimiento de la **Regla 2 (Pureza de CQRS)** y la **Regla 3 (Aislamiento de Módulos)**, el sistema no invoca las validaciones de forma manual dentro de los Handlers. En su lugar, utiliza el patrón **Pipeline Behavior** de MediatR para interceptar cada petición antes de que llegue a la lógica de negocio.
@@ -229,7 +229,7 @@ Para garantizar la estabilidad del sistema si los servicios de Microsoft fallan 
 ## 10. Topología de Despliegue (Docker) y Archivos
 
 El sistema asegura entornos idénticos (Desarrollo y Producción) mediante `docker-compose.yml`, orquestando:
-1. `mycroft-db`: Base de datos MySQL.
+1. `mycroft-db`: Base de datos SQL Server.
 2. `mycroft-api`: Backend .NET.
 3. `mycroft-ui`: Frontend React servido mediante Nginx.
 

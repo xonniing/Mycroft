@@ -40,14 +40,14 @@ Este requisito regula el manejo de documentos y evidencias multimedia dentro de 
 
 ## 💻 3. Especificaciones Técnicas (Copilot Guidelines)
 
-### 3.1. Frontend (React 18+ / Componente Lightbox)
+### 3.1. Frontend (React 19 / Componente Lightbox)
 * **Librería recomendada:** Utilizar una librería ligera como `react-18-image-lightbox` o similar para manejar el zoom, la rotación y el cierre con la tecla `Esc`.
 * **Validación en Cliente:** Implementar una validación previa en el input de tipo archivo para evitar que el usuario suba archivos pesados innecesariamente (ahorro de ancho de banda).
 
 ### 3.2. Backend (C# .NET 10 / File Handling)
 * **Validación de Seguridad:** No confiar únicamente en la extensión del archivo. El backend debe validar el **Magic Number** o el **MIME Type** del stream de datos para asegurar que un archivo `.jpg` es realmente una imagen y no un ejecutable renombrado.
 * **Estructura de Almacenamiento:** * Los archivos deben guardarse con un nombre único (GUID) en el servidor.
-  * El nombre original del archivo y su relación con la tarea/comentario debe persistirse en la base de datos MySQL.
+  * El nombre original del archivo y su relación con la tarea/comentario debe persistirse en la base de datos SQL Server.
 * **Configuración de Kestrel:** Ajustar el `MaxRequestBodySize` en .NET para permitir peticiones de hasta 10.5MB (dejando margen para la metadata).
 
 ### 3.3. Infraestructura (Docker)

@@ -58,7 +58,7 @@ Este módulo es la puerta de entrada a **Mycroft**. Se encarga de validar la ide
 
 Esta sección define las directrices arquitectónicas para el código generado en C# (.NET 10) y React.
 
-### 3.1. Frontend (React 18+ / TanStack Query)
+### 3.1. Frontend (React 19 / TanStack Query)
 * **API Client:** La petición POST a `/api/v1/identity/login` se debe envolver en un `useMutation` de TanStack Query.
 * **Manejo de UI:** * Durante el estado `isPending` de la mutación, el botón de "Iniciar Sesión" debe deshabilitarse y mostrar un spinner.
   * Los errores se deben capturar en el bloque `onError` de la mutación y mostrarse usando componentes Toast.

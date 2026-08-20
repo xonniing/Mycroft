@@ -4,8 +4,8 @@ Este documento centraliza la definición de los requerimientos para el desarroll
 
 ## 🏗️ Stack Tecnológico de Referencia
 - **Backend:** C# .NET 10 (CQRS con Dapper y Entity Framework Core).
-- **Frontend:** React 18+ (TanStack Query, Tailwind CSS).
-- **Base de Datos:** MySQL / MariaDB (Arquitectura Maestro-Esclavo).
+- **Frontend:** React 19 (TanStack Query, Tailwind CSS).
+- **Base de Datos:** SQL Server (Arquitectura Maestro-Esclavo).
 - **Infraestructura:** Docker & Docker Compose.
 - **Integraciones:** Azure DevOps API & Grok AI.
 

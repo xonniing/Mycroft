@@ -50,7 +50,7 @@ Este módulo facilita la localización de colaboradores dentro de la misma organ
 
 ## 💻 3. Especificaciones Técnicas (Copilot Guidelines)
 
-### 3.1. Frontend (React 18+ / TanStack Query)
+### 3.1. Frontend (React 19 / TanStack Query)
 * **Componente de Búsqueda:** Implementar un buscador tipo *Typeahead* o *Combobox* (ej. usando **Headless UI** o **Radix UI**) para las asignaciones de tareas en el Kanban y el Grid.
 * **Seguridad en la UI:** No confiar en que el CSS oculte los datos. El frontend nunca debe recibir los campos privados (`Phone`, `BirthDate`) de otros usuarios.
 * **Caché de Directorio:** Utilizar **TanStack Query** con un `staleTime` largo (ej. 5-10 minutos), ya que el directorio de compañeros es una información relativamente estática.

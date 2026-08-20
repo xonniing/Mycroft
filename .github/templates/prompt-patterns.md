@@ -33,31 +33,19 @@ Sigue las instrucciones del agente clarifier (.github/agents/clarifier.md).
 Presenta el informe de coherencia.
 ```
 
-## 4. Implementación Backend (Agente: backend-implementer)
+## 4. Implementación (Agente: full-stack-implementer)
 
 ```
 Implementa la tarea TASK-XXX de la épica [EPXX].
 Lee primero:
 1. La tarea en .github/specs/EPXX-nombre/tasks.md
 2. Los archivos de contexto indicados en la tarea
-3. .github/agents/backend-implementer.md
+3. .github/agents/full-stack-implementer.md
 
 No inventes nada. Pregunta si algo no está claro.
 ```
 
-## 5. Implementación Frontend (Agente: frontend-implementer)
-
-```
-Implementa la tarea TASK-XXX de la épica [EPXX].
-Lee primero:
-1. La tarea en .github/specs/EPXX-nombre/tasks.md
-2. Los archivos de contexto indicados en la tarea
-3. .github/agents/frontend-implementer.md
-
-No inventes nada. Pregunta si algo no está claro.
-```
-
-## 6. Revisión de Código (Agente: code-reviewer)
+## 5. Revisión de Código (Agente: code-reviewer)
 
 ```
 Revisa el código implementado para la tarea TASK-XXX de [EPXX].
@@ -66,7 +54,7 @@ todas las convenciones en .github/context/.
 Sigue .github/agents/code-reviewer.md.
 ```
 
-## 7. Azure DevOps (Agente: devops-integrator)
+## 6. Azure DevOps (Agente: devops-integrator)
 
 ```
 Genera los work items de Azure DevOps para la épica [EPXX].

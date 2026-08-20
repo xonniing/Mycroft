@@ -1,0 +1,42 @@
+
+
+sequenceDiagram
+    autonumber
+    actor User as Colaborador
+    participant React as Frontend (React / TanStack)
+    participant API as API (.NET / MediatR)
+    participant DB as MySQL (EF Core)
+
+    User->>React: Selecciona Tarea, Rango (Start - End) y pulsa "Guardar"
+    
+    rect rgb(240, 248, 255)
+        Note over React: 1. Validación Local (Fail-Fast)
+        alt StartTime > DateTime.Now (Futuro) o Start >= End
+            React-->>User: Bloquea formulario y muestra error (UI)
+        end
+    end
+
+    React->>API: POST /api/v1/time-entries { TaskId, StartTime, EndTime }
+    
+    rect rgb(255, 240, 245)
+        Note over API: 2. Validación de Seguridad
+        API->>API: FluentValidation (Bloqueo de fechas futuras)
+        
+        Note over API, DB: 3. Algoritmo de Solapamiento (CQRS Handler)
+        API->>DB: SELECT 1 FROM TimeEntries WHERE UserId = X AND (Start < Req.End AND End > Req.Start)
+        DB-->>API: Resultado (True/False)
+        
+        alt Intersección Detectada (True)
+            API-->>React: HTTP 409 Conflict (DomainRuleException)
+            React-->>User: Toast Error: "Conflicto de horario en este tramo"
+        else Intervalo Libre (False)
+            API->>API: Calcula DurationMinutes = (EndTime - StartTime)
+            API->>DB: INSERT INTO TimeEntries
+            DB-->>API: Transacción exitosa
+            API-->>React: HTTP 201 Created (TimeEntryDto)
+            
+            Note over React: 4. Actualización Optimista / Refetch
+            React->>React: queryClient.invalidateQueries(['time-entries'])
+            React-->>User: Cierra Modal, actualiza Grid y colores (Semáforo)
+        end
+    end

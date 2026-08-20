@@ -1,0 +1,121 @@
+erDiagram
+
+    %% ==========================================
+    %% MÓDULO: IDENTITY (Identidad y Acceso)
+    %% ==========================================
+    Organizations {
+        CHAR(36) Id PK
+        VARCHAR DomainName "Unique"
+        VARCHAR Name
+    }
+    Users {
+        CHAR(36) Id PK
+        CHAR(36) OrganizationId FK
+        VARCHAR Email "Unique"
+        TINYINT Role
+    }
+
+    %% ==========================================
+    %% MÓDULO: WORKSPACE (Jerarquía de Trabajo)
+    %% ==========================================
+    Projects {
+        CHAR(36) Id PK
+        CHAR(36) OrganizationId FK
+        VARCHAR Name
+        BOOLEAN IsArchived
+    }
+    ProjectUser {
+        CHAR(36) ProjectId PK,FK
+        CHAR(36) UserId PK,FK
+    }
+    Tasks {
+        CHAR(36) Id PK
+        CHAR(36) ProjectId FK
+        CHAR(36) OrganizationId FK
+        CHAR(36) CreatedById FK
+        CHAR(36) AssigneeId FK
+        CHAR(36) ReleaseId FK
+        TINYINT Status
+    }
+    Releases {
+        CHAR(36) Id PK
+        CHAR(36) ProjectId FK
+        CHAR(36) OrganizationId FK
+        VARCHAR Name
+    }
+
+    %% ==========================================
+    %% MÓDULO: CORE & TRACKING (Operativa)
+    %% ==========================================
+    TimeEntries {
+        CHAR(36) Id PK
+        CHAR(36) TaskId FK
+        CHAR(36) UserId FK
+        CHAR(36) OrganizationId FK
+        DATETIME StartTime
+    }
+    Comments {
+        CHAR(36) Id PK
+        CHAR(36) TaskId FK
+        CHAR(36) UserId FK
+        CHAR(36) OrganizationId FK
+        TEXT Content
+    }
+    Attachments {
+        CHAR(36) Id PK
+        CHAR(36) OrganizationId FK
+        TINYINT RelatedType "Polimórfico (Task/Comment)"
+        CHAR(36) RelatedId FK
+    }
+
+    %% ==========================================
+    %% MÓDULO: CROSS-CUTTING (Auditoría)
+    %% ==========================================
+    UserActionLogs {
+        CHAR(36) Id PK
+        CHAR(36) UserId FK
+        CHAR(36) OrganizationId FK
+        CHAR(36) TaskId "Virtual FK"
+    }
+    SystemLogs {
+        CHAR(36) Id PK
+        CHAR(36) OrganizationId FK
+        VARCHAR Level
+    }
+
+    %% ==========================================
+    %% RELACIONES Y CARDINALIDAD
+    %% ==========================================
+    
+    %% Multi-Tenancy (Todo cuelga de Organizations)
+    Organizations ||--o{ Users : "tiene (1:N)"
+    Organizations ||--o{ Projects : "tiene (1:N)"
+    Organizations ||--o{ Tasks : "filtra (1:N)"
+    Organizations ||--o{ TimeEntries : "filtra (1:N)"
+    Organizations ||--o{ Comments : "filtra (1:N)"
+    Organizations ||--o{ Attachments : "filtra (1:N)"
+    Organizations ||--o{ UserActionLogs : "filtra (1:N)"
+
+    %% Jerarquía de Proyectos y Permisos
+    Projects ||--o{ ProjectUser : "incluye (1:N)"
+    Users ||--o{ ProjectUser : "pertenece (1:N)"
+    Projects ||--o{ Tasks : "agrupa (1:N)"
+    Projects ||--o{ Releases : "define (1:N)"
+    
+    %% Tareas y Versiones
+    Releases ||--o{ Tasks : "etiqueta (1:N)"
+    Users ||--o{ Tasks : "crea / es asignado (1:N)"
+    
+    %% Imputación y Colaboración
+    Tasks ||--o{ TimeEntries : "recibe tiempo (1:N)"
+    Users ||--o{ TimeEntries : "imputa horas (1:N)"
+    
+    Tasks ||--o{ Comments : "tiene hilos (1:N)"
+    Users ||--o{ Comments : "escribe (1:N)"
+    
+    %% Adjuntos (Relación Polimórfica Lógica)
+    Tasks ||--o{ Attachments : "tiene (1:N)"
+    Comments ||--o{ Attachments : "tiene (1:N)"
+    
+    %% Auditoría
+    Users ||--o{ UserActionLogs : "audita (1:N)"

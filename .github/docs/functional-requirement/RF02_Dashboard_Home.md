@@ -49,7 +49,7 @@ La Home es la "zona de aterrizaje" (Landing) tras el login. Su objetivo ha evolu
 
 ## 💻 3. Especificaciones Técnicas de Implementación (Copilot Guidelines)
 
-### 3.1. Frontend (React 18+ / React Router / Zustand)
+### 3.1. Frontend (React 19 / React Router / Zustand)
 * **Lógica de Landing:** Al cargar la ruta `/dashboard`, un componente `HomeContainer` debe comprobar si existen parámetros en la URL. Si no existen, debe redirigir o setear mediante `searchParams` los filtros por defecto (`?assignee=me&view=active`).
 * **Reutilización de Componentes:** La Home debe instanciar el componente `TaskDataGrid` definido en el **RF 08**. No se debe programar un grid diferente para la Home.
 * **Estado Global (Zustand):** El store `useAppUIStore` gestionará el estado `isCreateTaskModalOpen`. Cualquier botón de la app podrá disparar este estado para mostrar el formulario de creación.

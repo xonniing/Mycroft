@@ -54,7 +54,7 @@ Este módulo gestiona el ciclo de vida de las entregas (Releases) de software. I
 
 ## 💻 3. Especificaciones Técnicas (Copilot Guidelines)
 
-### 3.1. Frontend (React 18+ / Creatable Select)
+### 3.1. Frontend (React 19 / Creatable Select)
 * **Componente de Input:** Utilizar un componente tipo `CreatableSelect` (ej. de la librería `react-select`). Debe permitir seleccionar opciones existentes del catálogo o disparar un evento de creación si el usuario pulsa "Enter" sobre un texto nuevo.
 * **Integración:** Al guardar la tarea, el frontend enviará el *String* de la versión. El backend decidirá de forma atómica si crearla o asociarla.
 

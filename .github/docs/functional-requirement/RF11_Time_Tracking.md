@@ -60,7 +60,7 @@ Este módulo crítico (Legal & Compliance) permite a los usuarios registrar el t
 
 ## 💻 3. Especificaciones Técnicas (Copilot Guidelines)
 
-### 3.1. Frontend (React 18+ / React Hook Form / Date-fns)
+### 3.1. Frontend (React 19 / React Hook Form / Date-fns)
 * **Validación de Fechas (UI):** En el componente `DatePicker` o `DateTimePicker`, la propiedad `maxDate` debe estar configurada estrictamente a `new Date()`. Esto impide visualmente que el usuario seleccione el día de mañana.
 * **Codificación de Colores:** La lógica del semáforo debe ser puramente UI (ej. `className={totalHours > 8 ? 'text-orange-500' : 'text-green-500'}`).
 * **Formulario Bloqueado:** Si el día actual se marca como "Ausencia" mediante una mutación, todo el grid de imputación de tareas de ese día debe renderizarse como `disabled`.

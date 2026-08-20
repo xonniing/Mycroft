@@ -10,29 +10,29 @@ Este módulo funciona como la "Caja Negra" del sistema. Separa estrictamente los
 ### 2.1. Tabla: `UserActionLogs` (Auditoría de Negocio)
 Historial inmutable de acciones críticas y purgado de datos (RF 06).
 
-| Columna | Tipo de Dato (MySQL) | Restricciones | Descripción |
+| Columna | Tipo de Dato (SQL Server) | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
-| **`Id`** | `CHAR(36)` | **PK**, Not Null | Identificador único (GUID). |
-| **`UserId`** | `CHAR(36)` | **FK**, Nullable | Usuario que ejecutó la acción (Puede ser nulo si fue el Worker del sistema). |
-| **`TaskId`** | `CHAR(36)` | Not Null | ID de la tarea afectada (No es FK estricta porque la tarea puede ser purgada). |
-| **`OrganizationId`** | `CHAR(36)` | **FK**, Not Null | Tenant (Aislamiento global). |
-| **`ActionType`** | `VARCHAR(50)` | Not Null | Ej: `SOFT_DELETE`, `HARD_PURGE`, `STATUS_CHANGED`. |
-| **`TaskSnapshot`** | `JSON / LONGTEXT` | Not Null | Volcado de Título, Descripción y nombres de adjuntos en el momento de la acción. |
-| **`CreatedAt`** | `DATETIME` | Not Null, Default UTC | Momento exacto de la acción. |
+| **`Id`** | `UNIQUEIDENTIFIER` | **PK**, Not Null | Identificador único (GUID). |
+| **`UserId`** | `UNIQUEIDENTIFIER` | **FK**, Nullable | Usuario que ejecutó la acción (Puede ser nulo si fue el Worker del sistema). |
+| **`TaskId`** | `UNIQUEIDENTIFIER` | Not Null | ID de la tarea afectada (No es FK estricta porque la tarea puede ser purgada). |
+| **`OrganizationId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Tenant (Aislamiento global). |
+| **`ActionType`** | `NVARCHAR(50)` | Not Null | Ej: `SOFT_DELETE`, `HARD_PURGE`, `STATUS_CHANGED`. |
+| **`TaskSnapshot`** | `NVARCHAR(MAX)` | Not Null | Volcado de Título, Descripción y nombres de adjuntos en el momento de la acción. |
+| **`CreatedAt`** | `DATETIME2` | Not Null, Default UTC | Momento exacto de la acción. |
 
 ### 2.2. Tabla: `SystemLogs` (Telemetría Técnica)
 Captura de excepciones y fallos de integración (RF 03, RF 05).
 
-| Columna | Tipo de Dato (MySQL) | Restricciones | Descripción |
+| Columna | Tipo de Dato (SQL Server) | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
-| **`Id`** | `CHAR(36)` | **PK**, Not Null | Identificador único (GUID). |
-| **`Level`** | `VARCHAR(20)` | Not Null | Ej: `ERROR`, `WARNING`, `INFO`. |
-| **`Source`** | `VARCHAR(50)` | Not Null | Origen: `Mycroft.API`, `AzureDevOps.Client`, `MySQL`. |
-| **`Message`** | `TEXT` | Not Null | Mensaje amigable del error. |
-| **`ExceptionDetails`**| `LONGTEXT` | Nullable | StackTrace completo para debugging. |
-| **`TraceId`** | `VARCHAR(100)` | Nullable | ID de correlación de la petición HTTP. |
-| **`OrganizationId`** | `CHAR(36)` | Nullable | Tenant (Si el error ocurrió dentro del contexto de un cliente). |
-| **`CreatedAt`** | `DATETIME` | Not Null, Default UTC | Cuándo ocurrió el fallo. |
+| **`Id`** | `UNIQUEIDENTIFIER` | **PK**, Not Null | Identificador único (GUID). |
+| **`Level`** | `NVARCHAR(20)` | Not Null | Ej: `ERROR`, `WARNING`, `INFO`. |
+| **`Source`** | `NVARCHAR(50)` | Not Null | Origen: `Mycroft.API`, `AzureDevOps.Client`, `SQL Server`. |
+| **`Message`** | `NVARCHAR(MAX)` | Not Null | Mensaje amigable del error. |
+| **`ExceptionDetails`**| `NVARCHAR(MAX)` | Nullable | StackTrace completo para debugging. |
+| **`TraceId`** | `NVARCHAR(100)` | Nullable | ID de correlación de la petición HTTP. |
+| **`OrganizationId`** | `UNIQUEIDENTIFIER` | Nullable | Tenant (Si el error ocurrió dentro del contexto de un cliente). |
+| **`CreatedAt`** | `DATETIME2` | Not Null, Default UTC | Cuándo ocurrió el fallo. |
 
 ---
 

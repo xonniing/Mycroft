@@ -49,7 +49,7 @@ Este módulo garantiza que los usuarios estén al tanto de los cambios críticos
 
 ## 💻 3. Especificaciones Técnicas (Copilot Guidelines)
 
-### 3.1. Frontend (React 18+ / Perfil de Usuario)
+### 3.1. Frontend (React 19 / Perfil de Usuario)
 * **Ajustes de Notificación:** En la vista de "Mi Perfil" (RF 12), añadir un Toggle/Switch llamado "Recibir notificaciones por email". Este valor se persiste en la tabla `Users` mediante una mutación de TanStack Query.
 
 ### 3.2. Backend (C# .NET 10 / Background Services / MediatR Events)

@@ -8,7 +8,7 @@ Este requisito establece los estándares de velocidad y la segregación de respo
 | :--- | :--- | :--- | :--- |
 | **Baja Latencia Lectura** | **Must-Have** | Retención de usuarios y fluidez operativa. | Dapper + Réplicas de Lectura. |
 | **Validación Robusta** | **Must-Have** | Integridad de datos en cambios críticos. | Entity Framework Core + Master Node. |
-| **Consistencia Eventual**| **Must-Have** | Escalabilidad horizontal del sistema. | Replicación Asíncrona MySQL. |
+| **Consistencia Eventual**| **Must-Have** | Escalabilidad horizontal del sistema. | Replicación Asíncrona SQL Server. |
 | **SLA de Respuesta** | **Must-Have** | Garantía de calidad de servicio (QoS). | Monitoreo de latencia en API. |
 
 ---
@@ -44,9 +44,9 @@ Este requisito establece los estándares de velocidad y la segregación de respo
 * **Optimización Dapper:** Las consultas de lectura deben proyectar directamente a **DTOs planos** (Record types), evitando cualquier lógica de dominio o mapeos complejos que degraden el rendimiento.
 * **Master/Slave Switching:** Configurar el `Connection Multiplexer` o middleware de base de datos para dirigir las peticiones con verbos `GET` a la cadena de conexión de lectura y `POST/PUT/PATCH/DELETE` a la de escritura.
 
-### 3.2. Base de Datos (MySQL / MariaDB)
+### 3.2. Base de Datos (SQL Server)
 * **Infraestructura:** El entorno debe contar con al menos un nodo Maestro (Escritura) y un nodo Esclavo (Lectura).
 * **Índices:** Todas las consultas de Dapper que soporten los filtros del RF 08 deben tener índices compuestos equivalentes en la base de datos para evitar "Full Table Scans".
 
-### 3.3. Frontend (React 18+)
+### 3.3. Frontend (React 19)
 * **Optimistic Updates:** Para mitigar la percepción de la consistencia eventual, el frontend debe actualizar las tareas en el estado local (TanStack Query) antes de recibir la confirmación total del servidor en acciones de Drag & Drop (RF 10).

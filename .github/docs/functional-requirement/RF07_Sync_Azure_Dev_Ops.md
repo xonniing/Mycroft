@@ -68,7 +68,7 @@ Este módulo pertenece a la capa de `Integrations` (Anti-Corruption Layer). Esta
 
 ## 💻 3. Especificaciones Técnicas (Copilot Guidelines)
 
-### 3.1. Frontend (React 18+ / UI Asíncrona)
+### 3.1. Frontend (React 19 / UI Asíncrona)
 * **Feedback Visual:** Al pulsar "Sincronizar", borrar o guardar la tarea, el `useMutation` mostrará un Toast ("Sincronizando con ADO..." o "Eliminando en ADO...") sin bloquear la navegación del usuario.
 * **Estado Pendiente:** Si el backend devuelve `Pending`, la tarjeta en el Kanban renderizará un icono amarillo de advertencia (Sync Error).
 

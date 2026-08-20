@@ -49,7 +49,7 @@ Este módulo gestiona el "fin de vida" de los proyectos dentro de Mycroft. Intro
 
 ## 💻 3. Especificaciones Técnicas (Copilot Guidelines)
 
-### 3.1. Frontend (React 18+ / Context & Guards)
+### 3.1. Frontend (React 19 / Context & Guards)
 * **UI de Solo Lectura:** Implementar un componente `ProjectGuard` o un Hook `useIsProjectArchived`. Si el proyecto está archivado, todos los botones de "Crear", "Editar", "Borrar" o "Imputar" deben renderizarse como `hidden` o `disabled`.
 * **Visualización:** Los proyectos archivados solo se mostrarán en la vista de Administración (RF 13) si el usuario activa explícitamente el toggle de "Ver Archivados".
 

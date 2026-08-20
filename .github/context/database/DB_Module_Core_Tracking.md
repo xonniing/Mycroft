@@ -10,42 +10,42 @@ Este módulo soporta el día a día operativo del usuario. Gestiona el registro 
 ### 2.1. Tabla: `TimeEntries`
 Registro inmutable de tiempo dedicado a una tarea (RF 11).
 
-| Columna | Tipo de Dato (MySQL) | Restricciones | Descripción |
+| Columna | Tipo de Dato (SQL Server) | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
-| **`Id`** | `CHAR(36)` | **PK**, Not Null | Identificador único (GUID). |
-| **`TaskId`** | `CHAR(36)` | **FK**, Not Null | Tarea a la que se imputan las horas. |
-| **`UserId`** | `CHAR(36)` | **FK**, Not Null | Empleado que realizó el trabajo. |
-| **`OrganizationId`** | `CHAR(36)` | **FK**, Not Null | Tenant (Aislamiento global). |
-| **`StartTime`** | `DATETIME` | Not Null | Hora exacta de inicio (<= DateTime.Now). |
-| **`EndTime`** | `DATETIME` | Not Null | Hora exacta de fin (<= DateTime.Now). |
+| **`Id`** | `UNIQUEIDENTIFIER` | **PK**, Not Null | Identificador único (GUID). |
+| **`TaskId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Tarea a la que se imputan las horas. |
+| **`UserId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Empleado que realizó el trabajo. |
+| **`OrganizationId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Tenant (Aislamiento global). |
+| **`StartTime`** | `DATETIME2` | Not Null | Hora exacta de inicio (<= DateTime.Now). |
+| **`EndTime`** | `DATETIME2` | Not Null | Hora exacta de fin (<= DateTime.Now). |
 | **`DurationMinutes`** | `INT` | Not Null | Campo pre-calculado para lecturas rápidas de BI/Reportes. |
-| **`CreatedAt`** | `DATETIME` | Not Null, Default UTC | Cuándo se registró la imputación en el sistema. |
+| **`CreatedAt`** | `DATETIME2` | Not Null, Default UTC | Cuándo se registró la imputación en el sistema. |
 
 ### 2.2. Tabla: `Comments`
 Hilo de colaboración técnica de una tarea (RF 16).
 
-| Columna | Tipo de Dato (MySQL) | Restricciones | Descripción |
+| Columna | Tipo de Dato (SQL Server) | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
-| **`Id`** | `CHAR(36)` | **PK**, Not Null | Identificador único (GUID). |
-| **`TaskId`** | `CHAR(36)` | **FK**, Not Null | Tarea donde se comenta. |
-| **`UserId`** | `CHAR(36)` | **FK**, Not Null | Autor del comentario (Solo él puede editarlo/borrarlo). |
-| **`OrganizationId`** | `CHAR(36)` | **FK**, Not Null | Tenant (Aislamiento global). |
-| **`Content`** | `TEXT` | Not Null | Contenido del comentario. |
-| **`CreatedAt`** | `DATETIME` | Not Null, Default UTC | Fecha del comentario (orden cronológico). |
+| **`Id`** | `UNIQUEIDENTIFIER` | **PK**, Not Null | Identificador único (GUID). |
+| **`TaskId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Tarea donde se comenta. |
+| **`UserId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Autor del comentario (Solo él puede editarlo/borrarlo). |
+| **`OrganizationId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Tenant (Aislamiento global). |
+| **`Content`** | `NVARCHAR(MAX)` | Not Null | Contenido del comentario. |
+| **`CreatedAt`** | `DATETIME2` | Not Null, Default UTC | Fecha del comentario (orden cronológico). |
 
 ### 2.3. Tabla: `Attachments`
 Gestión de metadatos de archivos físicos (RF 03, RF 06, RF 16).
 
-| Columna | Tipo de Dato (MySQL) | Restricciones | Descripción |
+| Columna | Tipo de Dato (SQL Server) | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
-| **`Id`** | `CHAR(36)` | **PK**, Not Null | Identificador único (GUID). |
-| **`GuidName`** | `VARCHAR(100)` | **Unique**, Not Null | Nombre físico del archivo en el Docker Volume. |
-| **`OriginalName`**| `VARCHAR(255)` | Not Null | Nombre real para mostrar en el Frontend (ej. `error.png`). |
-| **`MimeType`** | `VARCHAR(50)` | Not Null | Tipo MIME verificado (ej. `application/pdf`, `image/png`). |
+| **`Id`** | `UNIQUEIDENTIFIER` | **PK**, Not Null | Identificador único (GUID). |
+| **`GuidName`** | `NVARCHAR(100)` | **Unique**, Not Null | Nombre físico del archivo en el Docker Volume. |
+| **`OriginalName`**| `NVARCHAR(255)` | Not Null | Nombre real para mostrar en el Frontend (ej. `error.png`). |
+| **`MimeType`** | `NVARCHAR(50)` | Not Null | Tipo MIME verificado (ej. `application/pdf`, `image/png`). |
 | **`FileSize`** | `INT` | Not Null | Tamaño en bytes (Validación < 10MB). |
 | **`RelatedType`** | `TINYINT` | Not Null | Smart Enum Polimórfico: `1` (Task), `2` (Comment). |
-| **`RelatedId`** | `CHAR(36)` | **FK**, Not Null | ID de la Tarea o del Comentario correspondiente. |
-| **`OrganizationId`**| `CHAR(36)` | **FK**, Not Null | Tenant (Aislamiento global). |
+| **`RelatedId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | ID de la Tarea o del Comentario correspondiente. |
+| **`OrganizationId`**| `UNIQUEIDENTIFIER` | **FK**, Not Null | Tenant (Aislamiento global). |
 
 ---
 

@@ -9,7 +9,7 @@ Este requisito garantiza la paridad total entre los entornos de desarrollo, test
 | **Paridad de Entornos** | **Must-Have** | Elimina el error "en mi máquina funciona". | Dockerfiles específicos por capa. |
 | **Orquestación Local** | **Must-Have** | Onboarding de desarrolladores en < 5 minutos. | `docker-compose.yml` (Stack completo). |
 | **Optimización (Size)** | **Must-Have** | Despliegues rápidos y menor coste de storage. | Multi-stage builds (Build vs Runtime). |
-| **Persistencia de Datos** | **Must-Have** | Evita la pérdida de datos al reiniciar contenedores. | Docker Volumes para MySQL. |
+| **Persistencia de Datos** | **Must-Have** | Evita la pérdida de datos al reiniciar contenedores. | Docker Volumes para SQL Server. |
 
 ---
 
@@ -35,7 +35,7 @@ Este requisito garantiza la paridad total entre los entornos de desarrollo, test
   * **Cuando** un desarrollador ejecuta `docker-compose up`.
   * **Entonces** el sistema levanta automáticamente tres contenedores interconectados: `mycroft-web`, `mycroft-api` y `mycroft-db`.
 * **CA 2.2: Persistencia de Base de Datos.**
-  * **Dado** que el contenedor de MySQL se detiene o elimina.
+  * **Dado** que el contenedor de SQL Server se detiene o elimina.
   * **Cuando** se vuelve a levantar.
   * **Entonces** todos los datos, tablas y esquemas permanecen intactos gracias al uso de **Volúmenes de Docker**.
 

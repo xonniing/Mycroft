@@ -57,7 +57,7 @@ Este submódulo pertenece al dominio de `CoreWorkspace` o `Integrations`. Su obj
 
 ## 💻 3. Especificaciones Técnicas de Implementación (Copilot Guidelines)
 
-### 3.1. Frontend (React 18+ / React Hook Form / TanStack Query)
+### 3.1. Frontend (React 19 / React Hook Form / TanStack Query)
 * **Gestión del Formulario:** Asumiendo el uso de `react-hook-form`, se utilizará el método `setValue('description', generatedText)` para inyectar la respuesta directamente en el editor Markdown (ej. `react-mde` o componente similar) sin disparar un submit.
 * **API Call:** Utilizar `useMutation` para llamar a un endpoint propio (ej. `POST /api/v1/ai/generate-task-description`). **Nunca** hacer fetch a la API de Grok desde el cliente.
 

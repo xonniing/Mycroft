@@ -47,7 +47,7 @@ Una vista complementaria aislada en su propia pestaña del menú. Permite a los 
 
 ## 💻 3. Especificaciones Técnicas (Copilot Guidelines)
 
-### 3.1. Frontend (React 18+ / FullCalendar / TanStack Query)
+### 3.1. Frontend (React 19 / FullCalendar / TanStack Query)
 * **Componente UI:** Utilizar librerías como `react-big-calendar` o `FullCalendar` adaptadas con Tailwind CSS.
 * **Optimistic UI (Drag & Drop):** Cuando el evento `onEventDrop` se dispare, la mutación de React Query debe usar `onMutate` para actualizar la caché local inmediatamente (moviendo visualmente la tarjeta) y hacer un *rollback* si la API devuelve un error (ej. permisos insuficientes).
 

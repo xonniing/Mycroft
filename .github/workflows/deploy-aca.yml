@@ -1,21 +1,17 @@
 name: Deploy Mycroft to Azure Container Apps
 
-# El pipeline se disparará automáticamente al hacer push a main
-# workflow_dispatch permite también lanzarlo manualmente desde la web de GitHub
 on:
   push:
     branches:
       - master
   workflow_dispatch:
 
-# Variables de entorno.
 env:
   ACR_NAME: 'acrmycroftprod12870'
   IMAGE_NAME: 'mycroft-app'
   CONTAINER_APP_NAME: 'ca-mycroft-prod'
   RESOURCE_GROUP: 'rg-mycroft-prod'
 
-# Permisos necesarios para que funcione OpenID Connect (OIDC)[cite: 1]
 permissions:
   id-token: write
   contents: read
@@ -56,6 +52,25 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      # --- NUEVOS PASOS PARA LA BASE DE DATOS ---
+      - name: 5.1 Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x' # Coincide con la versión de tu Dockerfile
+
+      - name: 5.2 Instalar EF Core CLI
+        run: dotnet tool install --global dotnet-ef
+
+      - name: 5.3 Aplicar migraciones a Azure SQL
+        env:
+          # Se inyecta el secreto configurado en GitHub Actions
+          CONNECTION_STRING: ${{ secrets.MYCROFT_CONNECTION_STRING }}
+        run: |
+          cd Mycroft.Server
+          dotnet ef database update --connection "$CONNECTION_STRING"
+
+      # --- FIN DE NUEVOS PASOS ---
+
       - name: 6. Deploy to Azure Container Apps
         uses: azure/container-apps-deploy-action@v1
         with:
@@ -64,7 +79,7 @@ jobs:
           containerAppName: ${{ env.CONTAINER_APP_NAME }}
           resourceGroup: ${{ env.RESOURCE_GROUP }}
           imageToDeploy: ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ env.sha_short }}
-          # Descomentar cuando tengas la BD configurada:[cite: 1]
-          # environmentVariables: |[cite: 1]
-          #   ASPNETCORE_ENVIRONMENT=Production[cite: 1]
-          #   ConnectionStrings__DefaultConnection=${{ secrets.PROD_DB_CONNECTION_STRING }}[cite: 1]
+          # Variables de entorno activadas
+          environmentVariables: |
+            ASPNETCORE_ENVIRONMENT=Production
+            ConnectionStrings__DefaultConnection=${{ secrets.MYCROFT_CONNECTION_STRING }}

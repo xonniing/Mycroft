@@ -56,17 +56,21 @@ jobs:
       - name: 5.1 Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x' # Coincide con la versión de tu Dockerfile
+          dotnet-version: '10.0.x'
 
       - name: 5.2 Instalar EF Core CLI
         run: dotnet tool install --global dotnet-ef
 
+      # NUEVO PASO: Restaurar dependencias en el host
+      - name: 5.2.5 Restaurar paquetes NuGet
+        run: dotnet restore Mycroft.Server/Mycroft.Server.csproj
+
       - name: 5.3 Aplicar migraciones a Azure SQL
         env:
-          # Se inyecta el secreto configurado en GitHub Actions
           CONNECTION_STRING: ${{ secrets.MYCROFT_CONNECTION_STRING }}
         run: |
           cd Mycroft.Server
+          # Opcional: Si sigue fallando por ensamblados faltantes, añade 'dotnet build' aquí antes del update
           dotnet ef database update --connection "$CONNECTION_STRING"
 
       # --- FIN DE NUEVOS PASOS ---

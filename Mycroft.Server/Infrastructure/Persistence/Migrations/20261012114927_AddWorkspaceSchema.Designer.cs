@@ -12,7 +12,7 @@ using Mycroft.Server.Infrastructure.Persistence;
 namespace Mycroft.Server.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(MycroftDbContext))]
-    [Migration("20261012110353_AddWorkspaceSchema")]
+    [Migration("20261012114927_AddWorkspaceSchema")]
     partial class AddWorkspaceSchema
     {
         /// <inheritdoc />
@@ -146,6 +146,8 @@ namespace Mycroft.Server.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OrganizationId");
+
                     b.ToTable("Clients", (string)null);
                 });
 
@@ -188,6 +190,10 @@ namespace Mycroft.Server.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("ClientId", "OrganizationId");
+
                     b.ToTable("Projects", (string)null);
                 });
 
@@ -200,6 +206,8 @@ namespace Mycroft.Server.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("ProjectId", "UserId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("ProjectUser", (string)null);
                 });
@@ -221,6 +229,8 @@ namespace Mycroft.Server.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId");
 
                     b.HasIndex("ProjectId", "Name")
                         .IsUnique()
@@ -285,6 +295,12 @@ namespace Mycroft.Server.Infrastructure.Persistence.Migrations
                     b.HasIndex("AssigneeId")
                         .HasDatabaseName("IDX_Tasks_Assignee_Active")
                         .HasFilter("[IsDeleted] = 0");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("ReleaseId");
 
                     b.HasIndex("ProjectId", "Status")
                         .HasDatabaseName("IDX_Tasks_Project_Status");

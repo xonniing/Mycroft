@@ -10,7 +10,7 @@ using Mycroft.Server.Infrastructure.Persistence;
 
 namespace Mycroft.Server.Infrastructure.Persistence.Migrations
 {
-    [DbContext(typeof(AppDbContext))]
+    [DbContext(typeof(MycroftDbContext))]
     [Migration("20260821133855_InitialCreate")]
     partial class InitialCreate
     {

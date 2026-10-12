@@ -155,10 +155,35 @@ namespace Mycroft.Server.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                name: "IX_Clients_OrganizationId",
+                table: "Clients",
+                column: "OrganizationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Projects_ClientId_OrganizationId",
+                table: "Projects",
+                columns: new[] { "ClientId", "OrganizationId" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Projects_OrganizationId",
+                table: "Projects",
+                column: "OrganizationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProjectUser_UserId",
+                table: "ProjectUser",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
                 name: "IDX_Releases_Project_Name",
                 table: "Releases",
                 columns: new[] { "ProjectId", "Name" },
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Releases_OrganizationId",
+                table: "Releases",
+                column: "OrganizationId");
 
             migrationBuilder.CreateIndex(
                 name: "IDX_Tasks_Assignee_Active",
@@ -171,6 +196,20 @@ namespace Mycroft.Server.Infrastructure.Persistence.Migrations
                 table: "Tasks",
                 columns: new[] { "ProjectId", "Status" });
 
+            migrationBuilder.CreateIndex(
+                name: "IX_Tasks_CreatedById",
+                table: "Tasks",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Tasks_OrganizationId",
+                table: "Tasks",
+                column: "OrganizationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Tasks_ReleaseId",
+                table: "Tasks",
+                column: "ReleaseId");
         }
 
         /// <inheritdoc />

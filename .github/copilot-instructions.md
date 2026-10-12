@@ -82,6 +82,12 @@ Antes de realizar modificaciones, lee obligatoriamente:
 | [coding-standards.md](.github/context/coding-standards.md) | Convenciones de nombrado C#/TS, directrices C# 12 (primary constructors, file-scoped namespaces), tipados y manejo estructurado. |
 | Carpeta [database/](.github/context/database/) | Diccionario de datos de SQL Server, claves foráneas, índices de alta performance y restricciones de aislamiento Multi-Tenant (`OrganizationId`). |
 
+### Migraciones de base de datos
+
+- Copilot puede generar archivos de migración EF Core cuando una tarea lo requiera, pero no debe aplicarlos a ninguna base de datos ni ejecutar `dotnet ef database update` o scripts equivalentes.
+- La aplicación de migraciones a bases de datos corresponde exclusivamente al pipeline de integración continua configurado para ello.
+- No agregar aplicación automática de migraciones al iniciar la API (`Database.Migrate()` o equivalente).
+
 ---
 
 ## Directrices de Código de Mycroft (Resumen)

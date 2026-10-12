@@ -24,7 +24,7 @@ Este módulo es de uso exclusivo para el rol **Administrador** o **Project Manag
 
 * **CA 1.1: Registro de metadata obligatoria.**
   * **Dado** que estoy en el formulario de "Nuevo Proyecto"
-  * **Cuando** ingreso el Nombre, Cliente, Fecha de Inicio y el Presupuesto (en horas)
+  * **Cuando** ingreso el Nombre, Cliente y el Presupuesto (en horas)
   * **Entonces** el sistema valida que el presupuesto sea un número positivo.
   * **Y** guarda el proyecto vinculado a mi `OrganizationId` (Multi-tenant).
 

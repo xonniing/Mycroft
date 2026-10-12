@@ -41,25 +41,26 @@ Este módulo centraliza la comunicación del equipo dentro del contexto de cada 
 
 * **CA 2.1: Soporte de archivos y previsualización.**
   * **Dado** que escribo un comentario
-  * **Cuando** adjunto un archivo (**PDF, PNG o JPG** de hasta **10MB**)
+  * **Cuando** adjunto un archivo (**PDF, PNG o JPG** de hasta **10 MiB (10,485,760 bytes)** inclusive)
   * **Entonces** el sistema lo procesa y muestra una miniatura en el hilo.
   * **Y** al hacer clic, se abre el visor **Lightbox** (compartido con RF 03) para su revisión.
+  * **Y** cada petición HTTP contiene exactamente un archivo; varios adjuntos se envían en peticiones separadas.
 
 ---
 
 ## 💻 3. Especificaciones Técnicas (Copilot Guidelines)
 
 ### 3.1. Frontend (React 19 / React Hook Form)
-* **Componente de Hilo:** Crear un componente `CommentThread` que reciba el `TaskId`. Debe realizar un `useQuery` para listar y un `useMutation` para postear.
+* **Componente de Hilo:** Crear un componente `CommentThread` que reciba el `TaskId` y use el cliente HTTP existente para listar y publicar comentarios.
 * **Integración Lightbox:** El visor de imágenes debe ser un componente global o compartido para que la lógica de visualización de RF 03 y RF 16 sea idéntica.
 * **UX Optimista:** Al enviar un comentario, se recomienda actualizar la caché de TanStack Query inmediatamente para que el mensaje aparezca sin esperar la confirmación del servidor.
 
 ### 3.2. Backend (C# .NET 10 / CQRS)
 * **Modelo de Datos:**
-  * Entidad `Comment`: `Id`, `TaskId`, `UserId`, `Content`, `CreatedAt`.
-  * Entidad `CommentAttachment`: `Id`, `CommentId`, `FileName`, `StoragePath`.
+  * Entidad `Comment`: `Id`, `TaskId`, `UserId`, `OrganizationId`, `Content`, `CreatedAt`.
+  * Los adjuntos de comentarios usan la tabla genérica `Attachments` compartida con adjuntos de tareas: `Id`, `GuidName`, `OriginalName`, `MimeType`, `FileSize`, `OrganizationId`, `TaskId` nullable y `CommentId` nullable. Exactamente uno de los dos campos de padre tiene valor; existen FK reales a Task y Comment y la relación conserva el mismo tenant. No se persisten `RelatedType`, `RelatedId`, `FileName` ni `StoragePath`; `GuidName` identifica el archivo en el volumen persistente configurado.
 * **Seguridad y Validación:**
   * En el `DeleteCommentCommandHandler`, verificar: `if (comment.UserId != currentUserService.UserId) throw new UnauthorizedException()`.
 * **Optimización de Lectura (Dapper):**
-  * El listado de comentarios debe incluir el `FullName` y el `AvatarUrl` del usuario (mediante un `JOIN` con la tabla `Users`) para evitar peticiones múltiples en el frontend.
-* **Almacenamiento:** Los archivos adjuntos a comentarios deben seguir la misma estructura de GUID y volumen de Docker que los adjuntos de tarea (RF 03), pero mapeados en su propia tabla de relación.
+  * El listado de comentarios debe incluir el `FullName` del usuario (mediante un `JOIN` con la tabla `Users`) para evitar peticiones múltiples en el frontend. `AvatarUrl` queda fuera del contrato.
+* **Almacenamiento:** Los archivos adjuntos a comentarios usan la misma tabla `Attachments`, identificador GUID y volumen persistente que los adjuntos de tareas (RF 03). Cada petición contiene exactamente un archivo de hasta 10 MiB inclusive; se permiten varios adjuntos mediante peticiones separadas, sin límite agregado de negocio. El backend valida el contenido real y el vínculo del padre.

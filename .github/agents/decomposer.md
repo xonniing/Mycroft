@@ -138,7 +138,7 @@ Las tareas de Infrastructure pueden incluir:
 - Fábricas de conexiones para Dapper, si son necesarias.
 - Integraciones externas, solo cuando la spec las requiera.
 - Registro en `Infrastructure/DependencyInjection.cs`.
-- Migraciones EF Core manuales.
+- Generación y revisión de migraciones EF Core; su aplicación corresponde exclusivamente al pipeline de CI.
 
 #### Acceso a datos
 
@@ -149,7 +149,7 @@ Exige esta separación en las tareas:
 - Todo acceso a datos debe pasar por una interfaz de repositorio.
 - No se permite acceso directo a `DbContext`, conexiones o SQL desde Controllers.
 - Toda entidad nueva o modificada debe considerar su configuración Fluent API y migración.
-- Las migraciones se ejecutan manualmente, nunca automáticamente al iniciar la API.
+- Las migraciones se generan/revisan y se aplican únicamente mediante el pipeline de CI; nunca desde desarrollo ni automáticamente al iniciar la API.
 
 #### Repositorios
 

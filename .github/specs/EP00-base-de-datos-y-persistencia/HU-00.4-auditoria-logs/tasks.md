@@ -131,7 +131,7 @@
 
 ### Objetivo
 
-> Generar la migración manual para las tablas e índices de auditoría y telemetría aprobados.
+> Generar y revisar la migración para las tablas e índices de auditoría y telemetría aprobados; solo CI la aplica.
 
 ### Archivos a Crear
 
@@ -155,7 +155,7 @@
 
 ### Dependencias
 
-- **Requiere completar antes**: TASK-018, TASK-004, TASK-009, TASK-016 y resolución de bloqueantes HU-00.4.
+- **Requiere completar antes**: TASK-018, `HU-00.1/TASK-004`, `HU-00.2/TASK-009`, `HU-00.3/EP00-HU003-T22` y resolución de bloqueantes HU-00.4.
 - **Bloquea**: Ninguna.
 
 ### Contexto Técnico Requerido
@@ -167,4 +167,4 @@
 
 ### Notas de Implementación
 
-> La migración se genera contra el único `MycroftDbContext` y se aplica manualmente en el entorno autorizado.
+> La migración se genera contra el único `MycroftDbContext` y se revisa como artefacto; solo el pipeline de CI puede aplicarla. No ejecutar comandos locales para aplicar migraciones ni añadir auto-migración al iniciar la API.

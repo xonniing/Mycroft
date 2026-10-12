@@ -213,7 +213,7 @@ Reglas:
 - Debe existir un único `MycroftDbContext`.
 - El DbContext debe vivir en Infrastructure/Persistence.
 - Las entidades deben configurarse con Fluent API cuando haya relaciones, restricciones o convenciones importantes.
-- Las migraciones se crean y ejecutan manualmente.
+- Las migraciones se generan y revisan como artefactos EF Core; únicamente el pipeline de CI las aplica. No se aplican desde desarrollo ni al iniciar la API.
 - No apliques migraciones automáticamente desde `Program.cs`.
 - No accedas al DbContext directamente desde Controllers.
 

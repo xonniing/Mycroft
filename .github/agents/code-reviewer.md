@@ -107,7 +107,7 @@ Todo acceso a SQL Server debe pasar por repositorios o una abstracción equivale
 - Debe existir un único `MycroftDbContext`.
 - Las configuraciones de entidades deben usar Fluent API en Infrastructure cuando sean necesarias.
 - Las operaciones asíncronas deben aceptar y propagar `CancellationToken` cuando aplique.
-- Las migraciones deben ejecutarse de forma manual, no automáticamente al iniciar la API.
+- Las migraciones se generan y revisan como artefactos; únicamente el pipeline de CI las aplica. No deben aplicarse desde desarrollo ni al iniciar la API.
 
 ### E) APIs externas, cuando existan
 

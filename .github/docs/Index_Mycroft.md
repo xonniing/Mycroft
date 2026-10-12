@@ -19,14 +19,14 @@ Este documento centraliza la definición de los requerimientos para el desarroll
 | **RF 01** | **Identidad y Acceso** | Login seguro, gestión de perfiles y roles de usuario. |
 | **RF 02** | **Dashboard Principal** | Resumen visual de KPIs, tareas pendientes y actividad reciente. |
 | **RF 03** | **Gestión de Tareas** | CRUD completo de tareas con metadatos, prioridades y adjuntos. |
-| **RF 04** | **Kanban Interactivo** | Flujo de trabajo visual con estados y soporte Drag & Drop. |
+| **RF 04** | **IA con Grok** | Análisis de tareas y asistencia inteligente en descripciones. |
 | **RF 05** | **Borrado Lógico** | Sistema de papelera para recuperación de ítems eliminados. |
-| **RF 06** | **Time Tracking** | Registro manual de horas trabajadas por tarea y usuario. |
-| **RF 07** | **Prevención de Solapamientos** | Validación para impedir la duplicidad de horas en el mismo tramo horario. |
+| **RF 06** | **Auditoría de Cambios** | Historial detallado de modificaciones (quién, qué y cuándo). |
+| **RF 07** | **Sincronización Azure DevOps** | Integración unidireccional y resiliente con Azure DevOps. |
 | **RF 08** | **Grid de Tareas Avanzado** | Vista de tabla con filtros complejos, ordenación y exportación. |
 | **RF 09** | **Calendario de Tareas** | Planificación temporal visual basada en fechas de vencimiento. |
-| **RF 10** | **Auditoría de Cambios** | Historial detallado de modificaciones (quién, qué y cuándo). |
-| **RF 11** | **IA con Grok** | Análisis de tareas y asistencia inteligente en descripciones. |
+| **RF 10** | **Kanban Interactivo** | Flujo de trabajo visual con estados y soporte Drag & Drop. |
+| **RF 11** | **Time Tracking** | Registro manual de horas trabajadas por tarea y usuario, prevención de solapamientos y ausencias. |
 | **RF 12** | **Directorio de Usuarios** | Buscador privado de colaboradores con filtros de privacidad (GDPR). |
 | **RF 13** | **Admin. de Proyectos** | Creación de proyectos, gestión de presupuestos y equipos. |
 | **RF 14** | **Gestión de Releases** | Autocreación y control del ciclo de vida de versiones de software. |

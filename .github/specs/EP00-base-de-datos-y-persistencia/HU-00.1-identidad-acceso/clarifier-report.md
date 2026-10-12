@@ -27,7 +27,7 @@
 ### Entity Framework Core
 - ✅ TASK-001 alinea el contexto actual con el único `MycroftDbContext` requerido.
 - ✅ Hay tareas de configuración Fluent API y migración.
-- ✅ Las migraciones se declaran manuales, no automáticas al iniciar la API.
+- ✅ Las migraciones se generan/revisan como artefactos y solo el pipeline de CI las aplica; no se autoaplican al iniciar la API.
 
 ### Validación, Mappers y Documentación
 - ✅ No se crean DTOs, servicios públicos, endpoints ni frontend; validadores, mappers, Swagger/JSDoc y DI no aplican.

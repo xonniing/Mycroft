@@ -63,9 +63,22 @@ erDiagram
     }
     Attachments {
         CHAR(36) Id PK
+        VARCHAR GuidName "Unique"
+        VARCHAR OriginalName
+        VARCHAR MimeType
+        INT FileSize
+        CHAR(36) TaskId FK "Nullable"
+        CHAR(36) CommentId FK "Nullable"
         CHAR(36) OrganizationId FK
-        TINYINT RelatedType "Polimórfico (Task/Comment)"
-        CHAR(36) RelatedId FK
+    }
+    UserAbsence {
+        CHAR(36) Id PK
+        CHAR(36) UserId FK
+        CHAR(36) OrganizationId FK
+        DATE StartDate "CLR DateOnly"
+        DATE EndDate "CLR DateOnly"
+        TINYINT AbsenceType
+        DATETIME2 CreatedAt
     }
 
     %% ==========================================
@@ -94,6 +107,7 @@ erDiagram
     Organizations ||--o{ TimeEntries : "filtra (1:N)"
     Organizations ||--o{ Comments : "filtra (1:N)"
     Organizations ||--o{ Attachments : "filtra (1:N)"
+    Organizations ||--o{ UserAbsence : "filtra (1:N)"
     Organizations ||--o{ UserActionLogs : "filtra (1:N)"
 
     %% Jerarquía de Proyectos y Permisos
@@ -112,8 +126,10 @@ erDiagram
     
     Tasks ||--o{ Comments : "tiene hilos (1:N)"
     Users ||--o{ Comments : "escribe (1:N)"
+    Users ||--o{ UserAbsence : "registra (1:N)"
     
-    %% Adjuntos (Relación Polimórfica Lógica)
+    %% Adjuntos: FK reales a ambos padres; CHECK exige exactamente un padre.
+    %% Las FK compuestas garantizan que padre y adjunto comparten OrganizationId.
     Tasks ||--o{ Attachments : "tiene (1:N)"
     Comments ||--o{ Attachments : "tiene (1:N)"
     

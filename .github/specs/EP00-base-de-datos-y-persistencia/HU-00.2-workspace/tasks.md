@@ -1,274 +1,279 @@
 # Tareas — HU-00.2 Persistencia del workspace
 
+## Resumen
+- Total de tareas: 8
+- Capas afectadas: Domain, Infrastructure
+- Archivos a crear: 13
+- Archivos a modificar: 2
+- Estimación total: 8-16 horas (1-2 días laborables)
+
+La spec validada y sus criterios actuales contienen las decisiones aprobadas del PO. Este backlog no conserva como prerrequisitos las preguntas técnicas ya resueltas en el clarifier. Los contextos `.github/context/database.md`, `.github/context/dependency-injection.md`, `.github/context/frontend-architecture.md` y `.github/context/frontend-standards.md` no existen; se consultaron los contextos disponibles y solo se proponen tareas Domain e Infrastructure.
+
 ## Trazabilidad de criterios
 
-| Criterio de la spec | Tareas |
+| Criterio | Tareas |
 |---|---|
-| CA-1 | TASK-005, TASK-007, TASK-009 |
+| CA-1 | TASK-010, TASK-005, TASK-011, TASK-007, TASK-009 |
 | CA-2 | TASK-005, TASK-007, TASK-009 |
 | CA-3 | TASK-006, TASK-008, TASK-009 |
-| CA-4 | TASK-006, TASK-008, TASK-009 |
-| CA-5 | TASK-008, TASK-009 |
-| CA-6 | TASK-005, TASK-006, TASK-008, TASK-009 |
-| CA-7 | TASK-005, TASK-006, TASK-007, TASK-008, TASK-009 |
+| CA-4 | TASK-006, TASK-012, TASK-009 |
+| CA-5 | TASK-008, TASK-012, TASK-009 |
+| CA-6 | TASK-010, TASK-005, TASK-006, TASK-011, TASK-007, TASK-008, TASK-012, TASK-009 |
+| CA-7 | TASK-010, TASK-005, TASK-006, TASK-011, TASK-007, TASK-008, TASK-012, TASK-009 |
+| CA-8 | TASK-008, TASK-009 |
+| CA-9 | TASK-011, TASK-007, TASK-008, TASK-012, TASK-009 |
 
+## Tabla de contenidos
+- [Domain](#domain)
+- [Infrastructure](#infrastructure)
+- [Capas fuera de alcance](#capas-fuera-de-alcance)
 
-> **Estado de planificación**: Borrador. La spec no está validada. No iniciar implementación hasta responder los bloqueantes y obtener clarifier-report.md sin bloqueantes.
->
-> **Advertencia de contexto**: no existen `.github/context/database.md` ni `.github/context/dependency-injection.md`; sí está disponible `.github/context/database/DB_Module_Workspace.md`. No se proponen servicios/repositorios, por lo que no aplica DI.
+## Domain
 
-## TASK-005: Crear entidades Project y ProjectUser
+### [TASK-010] [Creación] Crear la entidad Client del catálogo por organización
 
-### Metadata
+**Capa**: Domain
+**Tipo Azure DevOps**: Task
+**Dependencias**: HU-00.1 TASK-002 (Organization, completada)
+**Criterios de aceptación cubiertos**: CA-1, CA-6, CA-7
+**Estimación**: 1-2 horas
 
-- **HU**: HU-00.2 — Persistencia del workspace
-- **Épica**: EP00 — Base de datos y persistencia
-- **Capa**: Domain
-- **Tipo Azure DevOps**: Task
-- **Story Points**: 2
-- **Estado**: 🔲 Pendiente
+**Archivos**:
+- Crear: `Mycroft.Server/Domain/Entities/Workspace/Client.cs`
 
-### Objetivo
+**Descripción**: Modelar `Client` con exactamente `Id Guid`, `Name string` y `OrganizationId Guid`, que corresponden a `Id UNIQUEIDENTIFIER` como PK, `Name NVARCHAR(150) NOT NULL` y `OrganizationId UNIQUEIDENTIFIER NOT NULL` con FK a `Organizations.Id`. La entidad pertenece a una Organization; nombres repetidos en una misma Organization son válidos. No añadir operaciones de catálogo ni gestión/alta desde menú.
 
-> Crear Project y la entidad de unión ProjectUser con las propiedades definidas por la spec.
+**Criterios de aceptación**:
+- [ ] La entidad contiene únicamente `Id`, `Name` y `OrganizationId`; sus tipos CLR corresponden a los tipos SQL indicados.
+- [ ] No se incorpora unicidad para `Name` dentro de una Organization ni lógica de menú.
+- [ ] Domain no depende de EF Core ni de Infrastructure.
+- [ ] `dotnet build Mycroft.slnx` termina sin errores.
 
-### Archivos a Crear
+**Contexto a leer**:
+- `.github/context/architecture.md`
+- `.github/context/coding-standards.md`
+- `.github/context/database/DB_Module_Identity.md`
+- `.github/specs/EP00-base-de-datos-y-persistencia/HU-00.2-workspace/spec.md`
 
-| Archivo | Capa | Descripción |
-|---------|------|-------------|
-| `Mycroft.Server/Domain/Entities/Workspace/Project.cs` | Domain | Propiedades persistentes de Projects. |
-| `Mycroft.Server/Domain/Entities/Workspace/ProjectUser.cs` | Domain | Relación de acceso Project–User. |
+### [TASK-005] [Creación] Crear las entidades Project y ProjectUser
 
-### Archivos a Modificar
+**Capa**: Domain
+**Tipo Azure DevOps**: Task
+**Dependencias**: TASK-010; HU-00.1 TASK-002 (Organization y User, completadas)
+**Criterios de aceptación cubiertos**: CA-1, CA-2, CA-6, CA-7
+**Estimación**: 1-2 horas
 
-| Archivo | Cambio |
-|---------|--------|
-| Ninguno | Crear entidades en la carpeta Domain nueva del proyecto actual. |
+**Archivos**:
+- Crear: `Mycroft.Server/Domain/Entities/Workspace/Project.cs`
+- Crear: `Mycroft.Server/Domain/Entities/Workspace/ProjectUser.cs`
 
-### Criterios de Aceptación
+**Descripción**: Modelar `Project` con `Id Guid`, `Name string`, `BudgetHours decimal`, `OrganizationId Guid`, `ClientId Guid`, `IsArchived bool`, `IsDeleted bool` y `CreatedAt DateTime`; corresponden respectivamente a `UNIQUEIDENTIFIER`, `NVARCHAR(150)`, `DECIMAL(10,2)`, `UNIQUEIDENTIFIER`, `UNIQUEIDENTIFIER`, `BIT`, `BIT` y `DATETIME2`. `Name`, `BudgetHours`, `OrganizationId`, `ClientId`, ambos flags y `CreatedAt` son requeridos. Modelar `ProjectUser` únicamente con `ProjectId Guid` y `UserId Guid`, que forman la PK compuesta y sus respectivas FK. No incluir `Project.StartDate`.
 
-- [ ] CA-1: Las propiedades reflejan los campos y tipos de CA-1 y CA-2 de la spec.
-- [ ] CA-2: `ProjectUser` representa la clave compuesta ProjectId/UserId sin añadir columnas.
-- [ ] CA-3: No se añaden Cliente, fecha de inicio ni `EstimatedHours` hasta resolver la discrepancia con RF13.
-- [ ] CA-4: `dotnet build Mycroft.slnx` termina sin errores.
+**Criterios de aceptación**:
+- [ ] `Project` contiene los campos, tipos y nulabilidad indicados; `BudgetHours` es requerido y se representa como decimal(10,2) en SQL.
+- [ ] `Project.ClientId` es requerido. Su relación al Client de la misma Organization se garantiza en Infrastructure mediante la FK compuesta aprobada.
+- [ ] `ProjectUser` contiene solo `ProjectId` y `UserId`, ambos `Guid` requeridos.
+- [ ] No se implementan reglas de archivado, borrado ni aislamiento tenant.
+- [ ] `dotnet build Mycroft.slnx` termina sin errores.
 
-### Dependencias
-
-- **Requiere completar antes**: TASK-004 y aclaración del nombre canónico de tenant/campos de Project.
-- **Bloquea**: TASK-007.
-
-### Contexto Técnico Requerido
-
+**Contexto a leer**:
 - `.github/context/architecture.md`
 - `.github/context/coding-standards.md`
 - `.github/context/database/DB_Module_Workspace.md`
+- `.github/context/database/DB_Module_Identity.md`
 - `.github/specs/EP00-base-de-datos-y-persistencia/HU-00.2-workspace/spec.md`
 
-### Notas de Implementación
+### [TASK-006] [Creación] Crear las entidades Task, Release y el estado de Task
 
-> No acoplar Domain a EF Core. La identidad del usuario y la cardinalidad de la relación se ajustan a las decisiones aprobadas.
+**Capa**: Domain
+**Tipo Azure DevOps**: Task
+**Dependencias**: TASK-005; HU-00.1 TASK-002 (Organization y User, completadas)
+**Criterios de aceptación cubiertos**: CA-3, CA-4, CA-6, CA-7
+**Estimación**: 1-2 horas
 
-## TASK-006: Crear entidades Task y Release
+**Archivos**:
+- Crear: `Mycroft.Server/Domain/Entities/Workspace/Task.cs`
+- Crear: `Mycroft.Server/Domain/Entities/Workspace/Release.cs`
+- Crear: `Mycroft.Server/Domain/Entities/Workspace/TaskStatus.cs`
 
-### Metadata
+**Descripción**: Modelar `Task` con los campos de CA-3 y `Release` con los de CA-4. `Task` usa el Client de su Project transitivamente: no tiene `ClientId` ni relación independiente con Client. Definir `TaskStatus` con los valores numéricos aprobados. `Release` no contiene `Status`.
 
-- **HU**: HU-00.2 — Persistencia del workspace
-- **Épica**: EP00 — Base de datos y persistencia
-- **Capa**: Domain
-- **Tipo Azure DevOps**: Task
-- **Story Points**: 3
-- **Estado**: 🔲 Pendiente
+**Criterios de aceptación**:
+- [ ] `Task` contiene: `Id Guid` (`UNIQUEIDENTIFIER` PK); `Title string` (`NVARCHAR(255) NOT NULL`); `Description string?` (`NVARCHAR(MAX) NULL`); `Status TaskStatus` (`TINYINT NOT NULL`); `ExternalId int?` (`INT NULL`); `ProjectId`, `OrganizationId` y `CreatedById Guid` requeridos (`UNIQUEIDENTIFIER` FK); `AssigneeId` y `ReleaseId Guid?` nullable (`UNIQUEIDENTIFIER` FK); `StartDate DateTime` (`DATETIME2 NOT NULL`); `DueDate`, `ClosedAt` y `DeletedAt DateTime?` (`DATETIME2 NULL`); e `IsDeleted bool` (`BIT NOT NULL`, default 0 en persistencia).
+- [ ] `TaskStatus` contiene exactamente `ToDo = 1`, `InProgress = 2`, `InReview = 3`, `Done = 4` y `Blocked = 5`, y admite conversión a `TINYINT`.
+- [ ] `Task` no tiene `ClientId`; el Client se deriva exclusivamente de `ProjectId` y su Project.
+- [ ] `ExternalId` es nullable y no incorpora integración ADO ni regla de unicidad.
+- [ ] `Release` contiene `Id Guid`, `Name string` (`NVARCHAR(50) NOT NULL`), `ProjectId Guid` y `OrganizationId Guid`, ambas FK requeridas; no tiene `Status`.
+- [ ] No se implementan reglas funcionales de archivado, borrado ni aislamiento.
+- [ ] `dotnet build Mycroft.slnx` termina sin errores.
 
-### Objetivo
-
-> Crear Task y Release con los campos documentados, preservando como byte los estados cuyos valores numéricos siguen sin definición.
-
-### Archivos a Crear
-
-| Archivo | Capa | Descripción |
-|---------|------|-------------|
-| `Mycroft.Server/Domain/Entities/Workspace/Task.cs` | Domain | Propiedades persistentes de Tasks. |
-| `Mycroft.Server/Domain/Entities/Workspace/Release.cs` | Domain | Propiedades persistentes de Releases. |
-
-### Archivos a Modificar
-
-| Archivo | Cambio |
-|---------|--------|
-| Ninguno | Crear entidades en la carpeta Domain nueva del proyecto actual. |
-
-### Criterios de Aceptación
-
-- [ ] CA-1: Las propiedades reflejan los campos, tipos y nulabilidad de CA-3 y CA-4 de la spec.
-- [ ] CA-2: Los campos `Status` conservan almacenamiento compatible con `TINYINT`; no se inventan valores enum.
-- [ ] CA-3: No se añaden reglas de borrado, transición de estado o sincronización ADO no definidas en el esquema aprobado.
-- [ ] CA-4: `dotnet build Mycroft.slnx` termina sin errores.
-
-### Dependencias
-
-- **Requiere completar antes**: TASK-004 y aclaración de estados, tenant y campos funcionales divergentes.
-- **Bloquea**: TASK-008.
-
-### Contexto Técnico Requerido
-
+**Contexto a leer**:
 - `.github/context/architecture.md`
 - `.github/context/coding-standards.md`
 - `.github/context/database/DB_Module_Workspace.md`
+- `.github/context/database/DB_Module_Core_Tracking.md`
 - `.github/specs/EP00-base-de-datos-y-persistencia/HU-00.2-workspace/spec.md`
 
-### Notas de Implementación
+## Infrastructure
 
-> No usar el nombre de tipo CLR `Task` sin resolver colisiones con `System.Threading.Tasks.Task`; mantener el nombre de entidad exigido y usar namespace explícito.
+### [TASK-011] [Creación] Configurar Clients con Fluent API
 
-## TASK-007: Configurar persistencia de Projects
+**Capa**: Infrastructure
+**Tipo Azure DevOps**: Task
+**Dependencias**: TASK-010; HU-00.1 TASK-003 (configuración Identity, completada)
+**Criterios de aceptación cubiertos**: CA-1, CA-6, CA-7, CA-9
+**Estimación**: 1-2 horas
 
-### Metadata
+**Archivos**:
+- Crear: `Mycroft.Server/Infrastructure/Persistence/Configurations/Workspace/ClientConfiguration.cs`
+- Modificar: `Mycroft.Server/Infrastructure/Persistence/MycroftDbContext.cs`
 
-- **HU**: HU-00.2 — Persistencia del workspace
-- **Épica**: EP00 — Base de datos y persistencia
-- **Capa**: Infrastructure
-- **Tipo Azure DevOps**: Task
-- **Story Points**: 2
-- **Estado**: 🔲 Pendiente
+**Descripción**: Configurar la tabla `Clients` por Fluent API y añadir `DbSet<Client>` al `MycroftDbContext` único existente. Definir PK `Id`, columnas `Id UNIQUEIDENTIFIER`, `Name NVARCHAR(150) NOT NULL` y `OrganizationId UNIQUEIDENTIFIER NOT NULL`, además de la clave candidata/única `(Id, OrganizationId)` que será principal de la FK compuesta de Projects. Configurar FK `Clients.OrganizationId -> Organizations.Id`.
 
-### Objetivo
+**Criterios de aceptación**:
+- [ ] `Clients.Id` es PK `UNIQUEIDENTIFIER`; `Name` es `NVARCHAR(150) NOT NULL`; `OrganizationId` es `UNIQUEIDENTIFIER NOT NULL`.
+- [ ] Se configura la clave candidata/única `(Clients.Id, Clients.OrganizationId)` además de la PK `Id`.
+- [ ] `Clients.OrganizationId -> Organizations.Id` tiene `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`.
+- [ ] No existe índice único sobre `Name` ni sobre `(OrganizationId, Name)`.
+- [ ] Se actualiza el contexto único existente; no se añade lógica funcional ni enforcement adicional de aislamiento.
+- [ ] `dotnet build Mycroft.slnx` termina sin errores.
 
-> Configurar Projects y ProjectUser con Fluent API, incluida la clave compuesta, las FK y el mapeo de columnas aprobados.
-
-### Archivos a Crear
-
-| Archivo | Capa | Descripción |
-|---------|------|-------------|
-| `Mycroft.Server/Infrastructure/Persistence/Configurations/Workspace/ProjectConfiguration.cs` | Infrastructure | Mapeo, índices y relación de Projects. |
-| `Mycroft.Server/Infrastructure/Persistence/Configurations/Workspace/ProjectUserConfiguration.cs` | Infrastructure | Clave compuesta y FK de ProjectUser. |
-
-### Archivos a Modificar
-
-| Archivo | Cambio |
-|---------|--------|
-| `Mycroft.Server/Infrastructure/Persistence/MycroftDbContext.cs` | Añadir DbSets para Project y ProjectUser. |
-
-### Criterios de Aceptación
-
-- [ ] CA-1: Se mapean tabla, columnas, longitudes, defaults y clave compuesta según la spec.
-- [ ] CA-2: Se configura la FK Organization y las relaciones Project–User solo con el tenant/cardinalidad aprobados.
-- [ ] CA-3: No se configura `ON DELETE` por convención sin decisión explícita del PO.
-- [ ] CA-4: `dotnet build Mycroft.slnx` termina sin errores.
-
-### Dependencias
-
-- **Requiere completar antes**: TASK-001, TASK-005 y TASK-004.
-- **Bloquea**: TASK-009.
-
-### Contexto Técnico Requerido
-
+**Contexto a leer**:
 - `.github/context/architecture.md`
 - `.github/context/coding-standards.md`
 - `.github/context/database/DB_Module_Workspace.md`
+- `.github/context/database/DB_Module_Identity.md`
 - `.github/specs/EP00-base-de-datos-y-persistencia/HU-00.2-workspace/spec.md`
 
-### Notas de Implementación
+### [TASK-007] [Creación] Configurar Projects y ProjectUser con Fluent API
 
-> Usar Fluent API en `Infrastructure/Persistence/Configurations`. No añadir restricciones sobre presupuesto si no están aprobadas.
+**Capa**: Infrastructure
+**Tipo Azure DevOps**: Task
+**Dependencias**: TASK-005, TASK-011; HU-00.1 TASK-003 (configuración Identity, completada)
+**Criterios de aceptación cubiertos**: CA-1, CA-2, CA-6, CA-7, CA-9
+**Estimación**: 1-2 horas
 
-## TASK-008: Configurar persistencia de Tasks y Releases
+**Archivos**:
+- Crear: `Mycroft.Server/Infrastructure/Persistence/Configurations/Workspace/ProjectConfiguration.cs`
+- Crear: `Mycroft.Server/Infrastructure/Persistence/Configurations/Workspace/ProjectUserConfiguration.cs`
+- Modificar: `Mycroft.Server/Infrastructure/Persistence/MycroftDbContext.cs`
 
-### Metadata
+**Descripción**: Mapear `Projects` y `ProjectUser` por Fluent API y añadir ambos DbSet al contexto existente. Configurar la FK de Project a Client como FK compuesta `(Projects.ClientId, Projects.OrganizationId) -> (Clients.Id, Clients.OrganizationId)` usando la clave candidata de `Clients`. Esta restricción de base de datos garantiza la igualdad de Organization.
 
-- **HU**: HU-00.2 — Persistencia del workspace
-- **Épica**: EP00 — Base de datos y persistencia
-- **Capa**: Infrastructure
-- **Tipo Azure DevOps**: Task
-- **Story Points**: 3
-- **Estado**: 🔲 Pendiente
+**Criterios de aceptación**:
+- [ ] `Projects` tiene `Id UNIQUEIDENTIFIER` PK; `Name NVARCHAR(150) NOT NULL`; `BudgetHours DECIMAL(10,2) NOT NULL DEFAULT 0`; `OrganizationId UNIQUEIDENTIFIER NOT NULL`; `ClientId UNIQUEIDENTIFIER NOT NULL`; `IsArchived BIT NOT NULL DEFAULT 0`; `IsDeleted BIT NOT NULL DEFAULT 0`; y `CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()`.
+- [ ] Existe FK `Projects.OrganizationId -> Organizations.Id` con `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`.
+- [ ] Existe la FK compuesta exacta `(Projects.ClientId, Projects.OrganizationId) -> (Clients.Id, Clients.OrganizationId)` con `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`; no se sustituye por FK simple a Client.
+- [ ] No se añade `Projects.StartDate` ni unicidad para el nombre de Client.
+- [ ] `ProjectUser` tiene PK compuesta `(ProjectId, UserId)`, ambas columnas `UNIQUEIDENTIFIER NOT NULL`, y FK `ProjectId -> Projects.Id` y `UserId -> Users.Id`; ambas usan `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`.
+- [ ] No se crea relación Client-Task ni se implementan reglas operativas de archivado, borrado o aislamiento.
+- [ ] `dotnet build Mycroft.slnx` termina sin errores.
 
-### Objetivo
-
-> Configurar Tasks y Releases con Fluent API, relaciones, defaults e índices documentados.
-
-### Archivos a Crear
-
-| Archivo | Capa | Descripción |
-|---------|------|-------------|
-| `Mycroft.Server/Infrastructure/Persistence/Configurations/Workspace/TaskConfiguration.cs` | Infrastructure | Mapeo, FK e índices de Tasks. |
-| `Mycroft.Server/Infrastructure/Persistence/Configurations/Workspace/ReleaseConfiguration.cs` | Infrastructure | Mapeo y unicidad por Project/Name. |
-
-### Archivos a Modificar
-
-| Archivo | Cambio |
-|---------|--------|
-| `Mycroft.Server/Infrastructure/Persistence/MycroftDbContext.cs` | Añadir DbSets para Task y Release. |
-
-### Criterios de Aceptación
-
-- [ ] CA-1: Se crean `IDX_Tasks_Project_Status`, `IDX_Tasks_Assignee_Active`, `IDX_Releases_Project_Name` y el índice de ExternalId únicamente con la definición aprobada.
-- [ ] CA-2: Se mapean FK y columnas exactamente como el esquema aprobado.
-- [ ] CA-3: Los valores `Status` no se convierten a enum persistido hasta recibir sus valores numéricos.
-- [ ] CA-4: No se asume `ON DELETE` ni unicidad de `ExternalId` mientras estén pendientes.
-- [ ] CA-5: `dotnet build Mycroft.slnx` termina sin errores.
-
-### Dependencias
-
-- **Requiere completar antes**: TASK-001, TASK-006, TASK-004 y respuestas a las decisiones bloqueantes de HU-00.2.
-- **Bloquea**: TASK-009.
-
-### Contexto Técnico Requerido
-
+**Contexto a leer**:
 - `.github/context/architecture.md`
 - `.github/context/coding-standards.md`
 - `.github/context/database/DB_Module_Workspace.md`
+- `.github/context/database/DB_Module_Identity.md`
 - `.github/specs/EP00-base-de-datos-y-persistencia/HU-00.2-workspace/spec.md`
 
-### Notas de Implementación
+### [TASK-012] [Creación] Configurar Releases e índice único
 
-> El índice de `ExternalId` carece de definición completa en el diccionario. No fijar unicidad, filtro ni columnas adicionales sin respuesta.
+**Capa**: Infrastructure
+**Tipo Azure DevOps**: Task
+**Dependencias**: TASK-006, TASK-007; HU-00.1 TASK-003 (configuración Identity, completada)
+**Criterios de aceptación cubiertos**: CA-4, CA-5, CA-6, CA-7, CA-9
+**Estimación**: 1-2 horas
 
-## TASK-009: Generar migración de Workspace
+**Archivos**:
+- Crear: `Mycroft.Server/Infrastructure/Persistence/Configurations/Workspace/ReleaseConfiguration.cs`
+- Modificar: `Mycroft.Server/Infrastructure/Persistence/MycroftDbContext.cs`
 
-### Metadata
+**Descripción**: Mapear `Releases` con `Id UNIQUEIDENTIFIER` PK, `Name NVARCHAR(50) NOT NULL`, `ProjectId UNIQUEIDENTIFIER NOT NULL` y `OrganizationId UNIQUEIDENTIFIER NOT NULL`; añadir su DbSet al contexto único. Configurar las FK y el índice único documentado.
 
-- **HU**: HU-00.2 — Persistencia del workspace
-- **Épica**: EP00 — Base de datos y persistencia
-- **Capa**: Infrastructure
-- **Tipo Azure DevOps**: Task
-- **Story Points**: 2
-- **Estado**: 🔲 Pendiente
+**Criterios de aceptación**:
+- [ ] `Releases` contiene solo los campos aprobados y no tiene columna `Status`.
+- [ ] `Releases.ProjectId -> Projects.Id` y `Releases.OrganizationId -> Organizations.Id` son FK requeridas con `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`.
+- [ ] Se crea `IDX_Releases_Project_Name` único sobre `(ProjectId, Name)`.
+- [ ] No se implementa autocreación funcional ni gestión de Releases de RF14.
+- [ ] `dotnet build Mycroft.slnx` termina sin errores.
 
-### Objetivo
-
-> Generar la migración manual para Projects, ProjectUser, Tasks y Releases con las relaciones e índices aprobados.
-
-### Archivos a Crear
-
-| Archivo | Capa | Descripción |
-|---------|------|-------------|
-| `Mycroft.Server/Infrastructure/Persistence/Migrations/<timestamp>_AddWorkspaceSchema.cs` | Infrastructure | Operaciones Up/Down de Workspace. |
-| `Mycroft.Server/Infrastructure/Persistence/Migrations/<timestamp>_AddWorkspaceSchema.Designer.cs` | Infrastructure | Metadatos generados. |
-
-### Archivos a Modificar
-
-| Archivo | Cambio |
-|---------|--------|
-| `Mycroft.Server/Infrastructure/Persistence/Migrations/MycroftDbContextModelSnapshot.cs` | Reflejar el esquema acumulado aprobado. |
-
-### Criterios de Aceptación
-
-- [ ] CA-1: La migración depende de Identity y añade solo el esquema aprobado para esta HU.
-- [ ] CA-2: `Down` revierte el esquema Workspace sin eliminar objetos de Identity.
-- [ ] CA-3: No se aplica automáticamente al iniciar la API; la aplicación en SQL Server es manual.
-- [ ] CA-4: `dotnet build Mycroft.slnx` termina sin errores.
-
-### Dependencias
-
-- **Requiere completar antes**: TASK-007, TASK-008 y TASK-004.
-- **Bloquea**: TASK-012, TASK-013, TASK-014, TASK-016.
-
-### Contexto Técnico Requerido
-
+**Contexto a leer**:
 - `.github/context/architecture.md`
 - `.github/context/coding-standards.md`
 - `.github/context/database/DB_Module_Workspace.md`
+- `.github/context/database/DB_Module_Identity.md`
 - `.github/specs/EP00-base-de-datos-y-persistencia/HU-00.2-workspace/spec.md`
 
-### Notas de Implementación
+### [TASK-008] [Creación] Configurar Tasks, FK e índices aprobados
 
-> Generar contra `MycroftDbContext`. No aplicar la migración a una base de datos real en esta tarea.
+**Capa**: Infrastructure
+**Tipo Azure DevOps**: Task
+**Dependencias**: TASK-006, TASK-007, TASK-012; HU-00.1 TASK-003 (configuración Identity, completada)
+**Criterios de aceptación cubiertos**: CA-3, CA-5, CA-6, CA-7, CA-8, CA-9
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Crear: `Mycroft.Server/Infrastructure/Persistence/Configurations/Workspace/TaskConfiguration.cs`
+- Modificar: `Mycroft.Server/Infrastructure/Persistence/MycroftDbContext.cs`
+
+**Descripción**: Mapear todos los campos, relaciones e índices de `Tasks` con Fluent API y añadir su DbSet al contexto existente. Las FK de Task son: `ProjectId -> Projects.Id`, `OrganizationId -> Organizations.Id`, `CreatedById -> Users.Id`, `AssigneeId -> Users.Id` (nullable) y `ReleaseId -> Releases.Id` (nullable). Todas deben impedir cascadas.
+
+**Criterios de aceptación**:
+- [ ] Se configuran los tipos SQL y nulabilidad de CA-3: `Id UNIQUEIDENTIFIER` PK; `Title NVARCHAR(255) NOT NULL`; `Description NVARCHAR(MAX) NULL`; `Status TINYINT NOT NULL`; `ExternalId INT NULL`; `ProjectId`, `OrganizationId`, `CreatedById UNIQUEIDENTIFIER NOT NULL`; `AssigneeId`, `ReleaseId UNIQUEIDENTIFIER NULL`; `StartDate DATETIME2 NOT NULL`; `DueDate`, `ClosedAt`, `DeletedAt DATETIME2 NULL`; `IsDeleted BIT NOT NULL DEFAULT 0`.
+- [ ] `Status` persiste los valores `1 = ToDo`, `2 = InProgress`, `3 = InReview`, `4 = Done`, `5 = Blocked` como `TINYINT`.
+- [ ] Las cinco FK indicadas (`ProjectId`, `OrganizationId`, `CreatedById`, `AssigneeId`, `ReleaseId`) usan `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`, incluidas las dos nullable.
+- [ ] Se crean `IDX_Tasks_Project_Status` sobre `(ProjectId, Status)` e `IDX_Tasks_Assignee_Active` sobre `AssigneeId` filtrado por `IsDeleted = 0`; no se crea índice para `ExternalId`.
+- [ ] `Tasks` no contiene `ClientId`: el Client se deriva de `Tasks.ProjectId -> Projects.ClientId` y no puede sustituirse desde Task.
+- [ ] No se modifica `TimeEntries`: el historial se relaciona por `TimeEntries.TaskId` y el Project se deriva por `Tasks.ProjectId`; no se añade `TimeEntries.ProjectId`.
+- [ ] No se implementan sincronización ADO, archivado, borrado ni enforcement funcional de aislamiento.
+- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+
+**Contexto a leer**:
+- `.github/context/architecture.md`
+- `.github/context/coding-standards.md`
+- `.github/context/database/DB_Module_Workspace.md`
+- `.github/context/database/DB_Module_Identity.md`
+- `.github/context/database/DB_Module_Core_Tracking.md`
+- `.github/specs/EP00-base-de-datos-y-persistencia/HU-00.2-workspace/spec.md`
+
+### [TASK-009] [Migración] Generar y verificar la migración manual de Workspace
+
+**Capa**: Infrastructure
+**Tipo Azure DevOps**: Task
+**Dependencias**: TASK-007, TASK-008, TASK-011, TASK-012; HU-00.1 TASK-004 (migración Identity, completada)
+**Criterios de aceptación cubiertos**: CA-1, CA-2, CA-3, CA-4, CA-5, CA-6, CA-7, CA-8, CA-9
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Crear: `Mycroft.Server/Infrastructure/Persistence/Migrations/<timestamp>_AddWorkspaceSchema.cs`
+- Crear: `Mycroft.Server/Infrastructure/Persistence/Migrations/<timestamp>_AddWorkspaceSchema.Designer.cs`
+- Modificar: `Mycroft.Server/Infrastructure/Persistence/Migrations/MycroftDbContextModelSnapshot.cs`
+
+**Descripción**: Generar manualmente con EF Core la migración de `Clients`, `Projects`, `ProjectUser`, `Tasks` y `Releases` sobre el `MycroftDbContext` y el esquema Identity existente. Revisar `Up`, `Down`, el snapshot y el SQL generado para confirmar todas las columnas, constraints, claves e índices del alcance. La migración no se aplica automáticamente al iniciar la API.
+
+**Criterios de aceptación**:
+- [ ] `Up` y el snapshot contienen PKs, tipos, nulabilidad, defaults e índices de CA-1 a CA-5; incluye la clave candidata `(Clients.Id, Clients.OrganizationId)`.
+- [ ] La migración incluye la FK compuesta `(Projects.ClientId, Projects.OrganizationId) -> (Clients.Id, Clients.OrganizationId)` y la FK independiente `Projects.OrganizationId -> Organizations.Id`.
+- [ ] Toda FK de Workspace queda con `ON DELETE NO ACTION`: Client-Organization; Project-Organization y Project-Client compuesta; ProjectUser-Project y ProjectUser-User; Task-Project, Task-Organization, Task-CreatedBy, Task-Assignee y Task-Release; Release-Project y Release-Organization.
+- [ ] La verificación del esquema migrado/SQL generado confirma las constraints y FK indicadas, incluidos los nombres/columnas de la FK compuesta; no hay acciones en cascada.
+- [ ] `Down` elimina únicamente los objetos de Workspace añadidos y conserva el esquema Identity.
+- [ ] No se añaden `Tasks.ClientId`, `Releases.Status`, `Projects.StartDate`, un índice de `Tasks.ExternalId` ni unicidad para nombres de Client dentro de Organization.
+- [ ] No se altera el esquema de `TimeEntries` ni se añaden reglas operativas de archivado, borrado o aislamiento.
+- [ ] La migración es manual, actualiza el snapshot acumulado y no se autoaplica al iniciar la API.
+- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+
+**Contexto a leer**:
+- `.github/context/architecture.md`
+- `.github/context/coding-standards.md`
+- `.github/context/database/DB_Module_Workspace.md`
+- `.github/context/database/DB_Module_Identity.md`
+- `.github/context/database/DB_Module_Core_Tracking.md`
+- `.github/specs/EP00-base-de-datos-y-persistencia/HU-00.2-workspace/spec.md`
+
+## Capas fuera de alcance
+
+- **Application, Mycroft.Server/API y Frontend**: no se requieren casos de uso, endpoints ni interfaz; el alta/gestión de Clients desde menú queda fuera de esta HU.
+- **DI y repositorios**: no se crean servicios, repositorios ni dependencias que requieran registro.
+- **Tests**: no se crean tareas de tests.
+- **Integración ADO**: no se implementa sincronización ni índice para `ExternalId`.
+- **Reglas operativas**: no se implementan archivado, borrado, aislamiento tenant ni enforcement funcional. La FK compuesta solo garantiza en base de datos la igualdad de Organization entre Project y Client.

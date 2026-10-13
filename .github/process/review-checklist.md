@@ -80,7 +80,7 @@ Mycroft.Server / API
 - [ ] ¿La elección entre EF Core y Dapper está justificada por el caso de uso?
 - [ ] ¿Existe un único `MycroftDbContext`?
 - [ ] ¿Las configuraciones de entidades usan Fluent API cuando es necesario?
-- [ ] ¿Las migraciones se ejecutan manualmente y no al iniciar la API?
+- [ ] ¿Las migraciones se generan/revisan como artefactos y solo el pipeline de CI las aplica?
 - [ ] ¿Los repositorios tienen interfaces y están en Infrastructure?
 - [ ] ¿Las operaciones async aceptan y propagan `CancellationToken` cuando aplica?
 - [ ] Si se usa Dapper, ¿las consultas SQL están centralizadas como constantes cuando mejora la claridad?

@@ -36,7 +36,7 @@
 - ✅ El código actual contiene un único `MycroftDbContext`, en `Infrastructure/Persistence/`, y solo DbSets/configuración de Identity por ahora. La migración propuesta se genera contra ese contexto; no propone otro DbContext.
 - ✅ TASK-009 exige crear la migración y su Designer, actualizar `MycroftDbContextModelSnapshot` acumulado y revisar `Up`, SQL generado y `Down`.
 - ✅ TASK-009 exige que `Down` quite solo objetos Workspace y conserve Identity. El snapshot actual contiene Identity; su ampliación en la migración es coherente con el estado observado.
-- ✅ La tarea declara aplicación manual y prohíbe autoaplicar. En `Program.cs` actual se registra el contexto, pero no se encontró `Database.Migrate()`, `MigrateAsync()` ni `EnsureCreated()`.
+- ✅ La tarea declara aplicación exclusiva por CI y prohíbe autoaplicar. En `Program.cs` actual se registra el contexto, pero no se encontró `Database.Migrate()`, `MigrateAsync()` ni `EnsureCreated()`.
 - ✅ Las restricciones de tabla, claves, defaults e índices solicitadas están incluidas en los criterios de migración. EF Core es adecuado para mapeos y migraciones; no hay lecturas que requieran Dapper.
 
 ### Contextos y alcance

@@ -7,7 +7,7 @@ Este requisito regula el manejo de documentos y evidencias multimedia dentro de 
 | Atributo | Prioridad | Justificación Negocio | Implicación Arquitectónica |
 | :--- | :--- | :--- | :--- |
 | **Formatos Restringidos** | **Must-Have** | Seguridad y control de compatibilidad. | C#: Validación de tipos MIME. |
-| **Límite de 10MB** | **Must-Have** | Control de costes y rendimiento de red. | C#: Validación en Request Size. |
+| **Límite de 10 MiB** | **Must-Have** | Control de costes y rendimiento de red. | C#: Validación del archivo. |
 | **Visor Lightbox** | **Should-Have** | UX: Revisión rápida sin salir de la tarea. | React: Componente de UI compartido. |
 | **Almacenamiento Seguro** | **Must-Have** | Integridad y organización de archivos. | Docker: Volúmenes persistentes. |
 
@@ -28,8 +28,8 @@ Este requisito regula el manejo de documentos y evidencias multimedia dentro de 
   * **Entonces** el sistema bloquea la subida y muestra un mensaje: *"Formato no permitido. Solo se aceptan PDF, PNG y JPG"*.
 * **CA 1.2: Límite de tamaño.**
   * **Dado** que el usuario selecciona un archivo válido.
-  * **Cuando** el tamaño excede los **10MB**.
-  * **Entonces** el sistema detiene la transferencia y avisa: *"El archivo supera el límite de 10MB"*.
+  * **Cuando** el tamaño excede los **10 MiB (10,485,760 bytes)**.
+  * **Entonces** el sistema detiene la transferencia y avisa: *"El archivo supera el límite de 10 MiB"*. Cada petición contiene exactamente un archivo; el máximo es inclusivo por archivo y pueden enviarse varios adjuntos con peticiones separadas.
 * **CA 1.3: Previsualización y Descarga.**
   * **Dado** que un archivo ya ha sido subido con éxito.
   * **Cuando** el usuario hace clic sobre él.
@@ -42,13 +42,13 @@ Este requisito regula el manejo de documentos y evidencias multimedia dentro de 
 
 ### 3.1. Frontend (React 19 / Componente Lightbox)
 * **Librería recomendada:** Utilizar una librería ligera como `react-18-image-lightbox` o similar para manejar el zoom, la rotación y el cierre con la tecla `Esc`.
-* **Validación en Cliente:** Implementar una validación previa en el input de tipo archivo para evitar que el usuario suba archivos pesados innecesariamente (ahorro de ancho de banda).
+* **Validación en Cliente:** Implementar una validación previa del archivo antes de cada petición para evitar transferencias innecesarias. Una petición no agrupa varios archivos.
 
 ### 3.2. Backend (C# .NET 10 / File Handling)
 * **Validación de Seguridad:** No confiar únicamente en la extensión del archivo. El backend debe validar el **Magic Number** o el **MIME Type** del stream de datos para asegurar que un archivo `.jpg` es realmente una imagen y no un ejecutable renombrado.
 * **Estructura de Almacenamiento:** * Los archivos deben guardarse con un nombre único (GUID) en el servidor.
   * El nombre original del archivo y su relación con la tarea/comentario debe persistirse en la base de datos SQL Server.
-* **Configuración de Kestrel:** Ajustar el `MaxRequestBodySize` en .NET para permitir peticiones de hasta 10.5MB (dejando margen para la metadata).
+* **Configuración de Kestrel:** Ajustar el límite de petición para permitir un archivo de hasta 10 MiB más el overhead multipart/metadata. El límite de negocio es por archivo; cada petición contiene uno y no hay límite agregado de negocio entre peticiones separadas.
 
 ### 3.3. Infraestructura (Docker)
 * **Persistencia:** Los archivos deben residir en un **Docker Volume** externo al contenedor del API para asegurar que no se pierdan durante un despliegue (Zero Downtime).

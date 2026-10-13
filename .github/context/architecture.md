@@ -162,7 +162,7 @@ Mycroft utiliza **Base de Datos Compartida con Esquema Compartido**:
 - **Base de datos**: SQL Server (Microsoft SQL Server)
 - **Arquitectura objetivo**: Nodo Master (escritura) + Réplica de Lectura (consultas)
 - **Conexión**: Un solo `DbContext` llamado `MycroftDbContext`
-- **Migraciones**: Manuales mediante EF Core Migrations
+- **Migraciones**: Se generan y revisan como artefactos EF Core; únicamente el pipeline de CI las aplica. No se aplican desde desarrollo ni al iniciar la API.
 
 ### 4.2. Entity Framework Core (Commands)
 

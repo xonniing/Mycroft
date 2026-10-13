@@ -25,7 +25,7 @@
 
 ### Entity Framework Core
 - ✅ Existe una tarea de migración dependiente de las configuraciones.
-- ✅ Se usa el contexto único y la migración se aplica manualmente.
+- ✅ Se usa el contexto único y la migración se aplica exclusivamente mediante CI.
 
 ### Validación, Mappers y Documentación
 - ✅ No se crean DTOs, servicios, endpoints o frontend; validadores, mappers y anotaciones no aplican.

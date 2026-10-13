@@ -17,6 +17,8 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.HasKey(user => user.Id);
 
+        builder.HasAlternateKey(user => new { user.Id, user.OrganizationId });
+
         builder.Property(user => user.Id)
             .ValueGeneratedNever();
 

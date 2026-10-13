@@ -236,7 +236,7 @@ La spec validada y sus criterios actuales contienen las decisiones aprobadas del
 - `.github/context/database/DB_Module_Core_Tracking.md`
 - `.github/specs/EP00-base-de-datos-y-persistencia/HU-00.2-workspace/spec.md`
 
-### [TASK-009] [Migración] Generar y verificar la migración manual de Workspace
+### [TASK-009] [Migración] Generar y verificar la migración de Workspace para CI
 
 **Capa**: Infrastructure
 **Tipo Azure DevOps**: Task
@@ -259,7 +259,7 @@ La spec validada y sus criterios actuales contienen las decisiones aprobadas del
 - [ ] `Down` elimina únicamente los objetos de Workspace añadidos y conserva el esquema Identity.
 - [ ] No se añaden `Tasks.ClientId`, `Releases.Status`, `Projects.StartDate`, un índice de `Tasks.ExternalId` ni unicidad para nombres de Client dentro de Organization.
 - [ ] No se altera el esquema de `TimeEntries` ni se añaden reglas operativas de archivado, borrado o aislamiento.
-- [ ] La migración es manual, actualiza el snapshot acumulado y no se autoaplica al iniciar la API.
+- [ ] La migración se genera/revisa y actualiza el snapshot acumulado; únicamente CI la aplica y no hay auto-migración al iniciar la API.
 - [ ] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:

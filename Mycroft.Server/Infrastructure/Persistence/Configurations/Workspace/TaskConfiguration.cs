@@ -19,6 +19,8 @@ internal sealed class TaskConfiguration : IEntityTypeConfiguration<WorkspaceTask
 
         builder.HasKey(task => task.Id);
 
+        builder.HasAlternateKey(task => new { task.Id, task.OrganizationId });
+
         builder.Property(task => task.Id)
             .ValueGeneratedNever();
 

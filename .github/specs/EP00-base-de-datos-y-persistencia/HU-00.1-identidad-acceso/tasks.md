@@ -223,7 +223,7 @@
 
 - [x] CA-1: La migración crea las tablas, columnas, FK, índices filtrados y CHECK constraint aprobados en la spec revisada.
 - [x] CA-2: `Down` revierte los objetos introducidos por la migración.
-- [x] CA-3: No se ejecuta `Database.Migrate()` al arrancar la API; la aplicación en SQL Server es manual.
+- [x] CA-3: No se ejecuta `Database.Migrate()` al arrancar la API; únicamente el pipeline de CI aplica la migración en SQL Server.
 - [x] CA-4: `CreatedAt` queda `NOT NULL` con default `SYSUTCDATETIME()`.
 - [x] CA-5: `dotnet build Mycroft.slnx` termina sin errores.
 

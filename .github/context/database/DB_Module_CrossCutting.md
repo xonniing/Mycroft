@@ -18,7 +18,7 @@ Historial inmutable de acciones críticas y purgado de datos (RF 06).
 | **`OrganizationId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Tenant (Aislamiento global). |
 | **`ActionType`** | `NVARCHAR(50)` | Not Null | Ej: `SOFT_DELETE`, `HARD_PURGE`, `STATUS_CHANGED`. |
 | **`TaskSnapshot`** | `NVARCHAR(MAX)` | Not Null | Volcado de Título, Descripción y nombres de adjuntos en el momento de la acción. |
-| **`CreatedAt`** | `DATETIME2` | Not Null, Default UTC | Momento exacto de la acción. |
+| **`CreatedAt`** | `DATETIME2` | Not Null, Default `SYSUTCDATETIME()` | Momento exacto de la acción. |
 
 ### 2.2. Tabla: `SystemLogs` (Telemetría Técnica)
 Captura de excepciones y fallos de integración (RF 03, RF 05).
@@ -32,7 +32,28 @@ Captura de excepciones y fallos de integración (RF 03, RF 05).
 | **`ExceptionDetails`**| `NVARCHAR(MAX)` | Nullable | StackTrace completo para debugging. |
 | **`TraceId`** | `NVARCHAR(100)` | Nullable | ID de correlación de la petición HTTP. |
 | **`OrganizationId`** | `UNIQUEIDENTIFIER` | Nullable | Tenant (Si el error ocurrió dentro del contexto de un cliente). |
-| **`CreatedAt`** | `DATETIME2` | Not Null, Default UTC | Cuándo ocurrió el fallo. |
+| **`CreatedAt`** | `DATETIME2` | Not Null, Default `SYSUTCDATETIME()` | Cuándo ocurrió el fallo. |
+
+`SystemLogs.OrganizationId` es nullable y no tiene FK a `Organizations`.
+
+### 2.3. Formato de `UserActionLogs.TaskSnapshot`
+
+`TaskSnapshot` es un objeto JSON almacenado como `NVARCHAR(MAX)`, con este contrato inicial versionado:
+
+```json
+{
+	"schemaVersion": 1,
+	"title": "Título original",
+	"description": null,
+	"attachmentNames": ["requisitos.pdf"]
+}
+```
+
+- `schemaVersion` es el entero `1`.
+- `title` es el título de la tarea al registrar la acción.
+- `description` es la descripción original o `null` cuando no existe.
+- `attachmentNames` es una lista de nombres originales de adjuntos; si no hay adjuntos, es una lista vacía.
+- `TaskId`, `OrganizationId`, `UserId`, `ActionType` y `CreatedAt` permanecen en sus columnas y no se duplican en el snapshot.
 
 ---
 
@@ -46,4 +67,5 @@ Para garantizar que las consultas de auditoría y la monitorización de errores 
 ---
 
 ## 🛡️ 4. Reglas de Negocio (Domain Constraints)
-1. **Inmutabilidad Absoluta:** Las tablas `UserActionLogs` y `SystemLogs` son de **Solo Inserción (Append-Only)**. El código de la aplicación (EF Core / Dapper) no debe tener permisos de `UPDATE` ni `DELETE` sobre estas tablas bajo ninguna circunstancia.
+1. **Inmutabilidad Absoluta:** Las tablas `UserActionLogs` y `SystemLogs` son de **Solo Inserción (Append-Only)**. La identidad SQL compartida por la aplicación runtime y las migraciones CI tiene permisos de lectura e inserción, pero no de `UPDATE` ni `DELETE` sobre estas tablas.
+2. **Gestión de permisos:** La provisión de roles y permisos SQL pertenece a la configuración operativa del despliegue; no se incorpora a las migraciones EF Core ni se aplica al iniciar la API. Deben verificarse los permisos efectivos de ambas identidades.

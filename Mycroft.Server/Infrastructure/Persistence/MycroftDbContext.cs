@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Mycroft.Server.Domain.Entities.CoreTracking;
+using Mycroft.Server.Domain.Entities.CrossCutting;
 using Mycroft.Server.Domain.Entities.Identity;
 using Mycroft.Server.Domain.Entities.Workspace;
 using WorkspaceTask = Mycroft.Server.Domain.Entities.Workspace.Task;
@@ -24,6 +25,8 @@ public sealed class MycroftDbContext(DbContextOptions<MycroftDbContext> options)
     public DbSet<Comment> Comments => Set<Comment>();
     public DbSet<Attachment> Attachments => Set<Attachment>();
     public DbSet<UserAbsence> UserAbsences => Set<UserAbsence>();
+    public DbSet<UserActionLog> UserActionLogs => Set<UserActionLog>();
+    public DbSet<SystemLog> SystemLogs => Set<SystemLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -27,7 +27,7 @@ Este módulo es el "Caja Negra" de Mycroft. Registra cada acción crítica reali
 * **CA 1.2: Integridad del Log.**
   * **Dado** que se genera el log
   * **Cuando** se guarda el registro
-  * **Entonces** debe contener obligatoriamente: `IdUser` (quién), `IdTask` (qué), `TaskTitle` (título original) y `TaskDescription` (contenido original).
+  * **Entonces** debe contener obligatoriamente `UserId` (quién), `TaskId` (qué), `OrganizationId` (tenant), `ActionType`, `TaskSnapshot` y `CreatedAt`. `TaskSnapshot` conserva el título, la descripción y los nombres de adjuntos originales conforme al diccionario Cross-Cutting.
 
 ---
 
@@ -35,13 +35,14 @@ Este módulo es el "Caja Negra" de Mycroft. Registra cada acción crítica reali
 
 ### 3.1. Backend (C# .NET 10 / Entity Framework Interceptors)
 * **Estructura de la Tabla `UserActionLogs`:**
-  * `LogId` (Guid, PK)
-  * `UserId` (Guid, FK a Users)
-  * `TaskId` (Guid, Referencia)
-  * `TaskTitle` (String)
-  * `TaskDescription` (Text/LongString)
-  * `ActionDate` (DateTime, Default GetUtcDate())
-* **Implementación (Interceptors):**
-  * Para asegurar que NADA se borre sin dejar rastro, se recomienda usar un **EF Core Interceptor** o un **Domain Event**.
-  * Antes de que el `SaveChanges` complete el borrado lógico de una `Task`, el interceptor debe extraer el título y la descripción de la entidad que está en memoria y mapearlos al nuevo objeto `UserActionLog`.
-* **Aislamiento Multi-Tenant:** La tabla de logs DEBE incluir también el `CustomerId` para que cada empresa solo pueda auditar sus propios logs.
+  * `Id` (`UNIQUEIDENTIFIER`, PK)
+  * `UserId` (`UNIQUEIDENTIFIER`, nullable, FK a Users)
+  * `TaskId` (`UNIQUEIDENTIFIER`, requerido, sin FK estricta)
+  * `OrganizationId` (`UNIQUEIDENTIFIER`, requerido, FK a Organizations)
+  * `ActionType` (`NVARCHAR(50)`, requerido)
+  * `TaskSnapshot` (`NVARCHAR(MAX)`, requerido)
+  * `CreatedAt` (`DATETIME2`, requerido, default `SYSUTCDATETIME()`)
+* **Contenido de `TaskSnapshot`:** Guardar JSON con `schemaVersion` igual a `1`, `title`, `description` (nullable) y `attachmentNames` (lista vacía si no hay adjuntos). `TaskId`, `OrganizationId`, `UserId`, `ActionType` y `CreatedAt` se guardan en sus columnas, no dentro del snapshot.
+* **Registro del evento:** La inserción del log al procesar el borrado lógico pertenece a la HU que implemente RF05. El registro y el cambio de borrado lógico deben confirmarse en la misma transacción y el flujo debe evitar duplicar el evento.
+* **Aislamiento Multi-Tenant:** La tabla de logs incluye `OrganizationId` para asociar cada registro con su organización, conforme al diccionario Cross-Cutting.
+* **Permisos Append-Only:** La identidad SQL compartida por la aplicación runtime y las migraciones CI tiene permisos de lectura e inserción, pero no de `UPDATE` ni `DELETE` sobre `UserActionLogs` y `SystemLogs`. La provisión de permisos se gestiona fuera de la migración EF Core.

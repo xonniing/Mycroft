@@ -522,9 +522,9 @@ Las tareas de pruebas no convierten un criterio en satisfecho por estar planific
 **Descripción**: Generar la migración con el único DbContext y revisar Up/Down, snapshot y script SQL. Down revierte exclusivamente Core Tracking. El script es artefacto de revisión/pipeline; solo CI aplica migraciones.
 
 **Criterios de aceptación**:
-- [ ] Migración/snapshot reflejan las cuatro tablas, candidate keys, FK/constraints tenant e índices; todas las FK son NoAction.
-- [ ] TimeEntries referencia Task sin ProjectId; no existen RelatedType/RelatedId, CommentAttachment ni StoragePath.
-- [ ] Esta tarea solo genera/revisa la migración y no la aplica localmente; únicamente CI la aplica. No se agrega `Database.Migrate()` al inicio de la API; `dotnet build Mycroft.slnx` termina sin errores.
+- [x] Migración/snapshot reflejan las cuatro tablas, candidate keys, FK/constraints tenant e índices; todas las FK son NoAction.
+- [x] TimeEntries referencia Task sin ProjectId; no existen RelatedType/RelatedId, CommentAttachment ni StoragePath.
+- [x] Esta tarea solo genera/revisa la migración y no la aplica localmente; únicamente CI la aplica. No se agrega `Database.Migrate()` al inicio de la API; `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; los cuatro `.github/context/database/DB_Module_*.md`; `.github/copilot-instructions.md`; spec HU-00.3; `HU-00.2/TASK-009` y migraciones actuales.
 

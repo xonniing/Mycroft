@@ -44,10 +44,10 @@ La spec validada y sus criterios actuales contienen las decisiones aprobadas del
 **Descripción**: Modelar `Client` con exactamente `Id Guid`, `Name string` y `OrganizationId Guid`, que corresponden a `Id UNIQUEIDENTIFIER` como PK, `Name NVARCHAR(150) NOT NULL` y `OrganizationId UNIQUEIDENTIFIER NOT NULL` con FK a `Organizations.Id`. La entidad pertenece a una Organization; nombres repetidos en una misma Organization son válidos. No añadir operaciones de catálogo ni gestión/alta desde menú.
 
 **Criterios de aceptación**:
-- [ ] La entidad contiene únicamente `Id`, `Name` y `OrganizationId`; sus tipos CLR corresponden a los tipos SQL indicados.
-- [ ] No se incorpora unicidad para `Name` dentro de una Organization ni lógica de menú.
-- [ ] Domain no depende de EF Core ni de Infrastructure.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] La entidad contiene únicamente `Id`, `Name` y `OrganizationId`; sus tipos CLR corresponden a los tipos SQL indicados.
+- [x] No se incorpora unicidad para `Name` dentro de una Organization ni lógica de menú.
+- [x] Domain no depende de EF Core ni de Infrastructure.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -70,11 +70,11 @@ La spec validada y sus criterios actuales contienen las decisiones aprobadas del
 **Descripción**: Modelar `Project` con `Id Guid`, `Name string`, `BudgetHours decimal`, `OrganizationId Guid`, `ClientId Guid`, `IsArchived bool`, `IsDeleted bool` y `CreatedAt DateTime`; corresponden respectivamente a `UNIQUEIDENTIFIER`, `NVARCHAR(150)`, `DECIMAL(10,2)`, `UNIQUEIDENTIFIER`, `UNIQUEIDENTIFIER`, `BIT`, `BIT` y `DATETIME2`. `Name`, `BudgetHours`, `OrganizationId`, `ClientId`, ambos flags y `CreatedAt` son requeridos. Modelar `ProjectUser` únicamente con `ProjectId Guid` y `UserId Guid`, que forman la PK compuesta y sus respectivas FK. No incluir `Project.StartDate`.
 
 **Criterios de aceptación**:
-- [ ] `Project` contiene los campos, tipos y nulabilidad indicados; `BudgetHours` es requerido y se representa como decimal(10,2) en SQL.
-- [ ] `Project.ClientId` es requerido. Su relación al Client de la misma Organization se garantiza en Infrastructure mediante la FK compuesta aprobada.
-- [ ] `ProjectUser` contiene solo `ProjectId` y `UserId`, ambos `Guid` requeridos.
-- [ ] No se implementan reglas de archivado, borrado ni aislamiento tenant.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] `Project` contiene los campos, tipos y nulabilidad indicados; `BudgetHours` es requerido y se representa como decimal(10,2) en SQL.
+- [x] `Project.ClientId` es requerido. Su relación al Client de la misma Organization se garantiza en Infrastructure mediante la FK compuesta aprobada.
+- [x] `ProjectUser` contiene solo `ProjectId` y `UserId`, ambos `Guid` requeridos.
+- [x] No se implementan reglas de archivado, borrado ni aislamiento tenant.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -99,13 +99,13 @@ La spec validada y sus criterios actuales contienen las decisiones aprobadas del
 **Descripción**: Modelar `Task` con los campos de CA-3 y `Release` con los de CA-4. `Task` usa el Client de su Project transitivamente: no tiene `ClientId` ni relación independiente con Client. Definir `TaskStatus` con los valores numéricos aprobados. `Release` no contiene `Status`.
 
 **Criterios de aceptación**:
-- [ ] `Task` contiene: `Id Guid` (`UNIQUEIDENTIFIER` PK); `Title string` (`NVARCHAR(255) NOT NULL`); `Description string?` (`NVARCHAR(MAX) NULL`); `Status TaskStatus` (`TINYINT NOT NULL`); `ExternalId int?` (`INT NULL`); `ProjectId`, `OrganizationId` y `CreatedById Guid` requeridos (`UNIQUEIDENTIFIER` FK); `AssigneeId` y `ReleaseId Guid?` nullable (`UNIQUEIDENTIFIER` FK); `StartDate DateTime` (`DATETIME2 NOT NULL`); `DueDate`, `ClosedAt` y `DeletedAt DateTime?` (`DATETIME2 NULL`); e `IsDeleted bool` (`BIT NOT NULL`, default 0 en persistencia).
-- [ ] `TaskStatus` contiene exactamente `ToDo = 1`, `InProgress = 2`, `InReview = 3`, `Done = 4` y `Blocked = 5`, y admite conversión a `TINYINT`.
-- [ ] `Task` no tiene `ClientId`; el Client se deriva exclusivamente de `ProjectId` y su Project.
-- [ ] `ExternalId` es nullable y no incorpora integración ADO ni regla de unicidad.
-- [ ] `Release` contiene `Id Guid`, `Name string` (`NVARCHAR(50) NOT NULL`), `ProjectId Guid` y `OrganizationId Guid`, ambas FK requeridas; no tiene `Status`.
-- [ ] No se implementan reglas funcionales de archivado, borrado ni aislamiento.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] `Task` contiene: `Id Guid` (`UNIQUEIDENTIFIER` PK); `Title string` (`NVARCHAR(255) NOT NULL`); `Description string?` (`NVARCHAR(MAX) NULL`); `Status TaskStatus` (`TINYINT NOT NULL`); `ExternalId int?` (`INT NULL`); `ProjectId`, `OrganizationId` y `CreatedById Guid` requeridos (`UNIQUEIDENTIFIER` FK); `AssigneeId` y `ReleaseId Guid?` nullable (`UNIQUEIDENTIFIER` FK); `StartDate DateTime` (`DATETIME2 NOT NULL`); `DueDate`, `ClosedAt` y `DeletedAt DateTime?` (`DATETIME2 NULL`); e `IsDeleted bool` (`BIT NOT NULL`, default 0 en persistencia).
+- [x] `TaskStatus` contiene exactamente `ToDo = 1`, `InProgress = 2`, `InReview = 3`, `Done = 4` y `Blocked = 5`, y admite conversión a `TINYINT`.
+- [x] `Task` no tiene `ClientId`; el Client se deriva exclusivamente de `ProjectId` y su Project.
+- [x] `ExternalId` es nullable y no incorpora integración ADO ni regla de unicidad.
+- [x] `Release` contiene `Id Guid`, `Name string` (`NVARCHAR(50) NOT NULL`), `ProjectId Guid` y `OrganizationId Guid`, ambas FK requeridas; no tiene `Status`.
+- [x] No se implementan reglas funcionales de archivado, borrado ni aislamiento.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -131,12 +131,12 @@ La spec validada y sus criterios actuales contienen las decisiones aprobadas del
 **Descripción**: Configurar la tabla `Clients` por Fluent API y añadir `DbSet<Client>` al `MycroftDbContext` único existente. Definir PK `Id`, columnas `Id UNIQUEIDENTIFIER`, `Name NVARCHAR(150) NOT NULL` y `OrganizationId UNIQUEIDENTIFIER NOT NULL`, además de la clave candidata/única `(Id, OrganizationId)` que será principal de la FK compuesta de Projects. Configurar FK `Clients.OrganizationId -> Organizations.Id`.
 
 **Criterios de aceptación**:
-- [ ] `Clients.Id` es PK `UNIQUEIDENTIFIER`; `Name` es `NVARCHAR(150) NOT NULL`; `OrganizationId` es `UNIQUEIDENTIFIER NOT NULL`.
-- [ ] Se configura la clave candidata/única `(Clients.Id, Clients.OrganizationId)` además de la PK `Id`.
-- [ ] `Clients.OrganizationId -> Organizations.Id` tiene `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`.
-- [ ] No existe índice único sobre `Name` ni sobre `(OrganizationId, Name)`.
-- [ ] Se actualiza el contexto único existente; no se añade lógica funcional ni enforcement adicional de aislamiento.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] `Clients.Id` es PK `UNIQUEIDENTIFIER`; `Name` es `NVARCHAR(150) NOT NULL`; `OrganizationId` es `UNIQUEIDENTIFIER NOT NULL`.
+- [x] Se configura la clave candidata/única `(Clients.Id, Clients.OrganizationId)` además de la PK `Id`.
+- [x] `Clients.OrganizationId -> Organizations.Id` tiene `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`.
+- [x] No existe índice único sobre `Name` ni sobre `(OrganizationId, Name)`.
+- [x] Se actualiza el contexto único existente; no se añade lógica funcional ni enforcement adicional de aislamiento.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -161,13 +161,13 @@ La spec validada y sus criterios actuales contienen las decisiones aprobadas del
 **Descripción**: Mapear `Projects` y `ProjectUser` por Fluent API y añadir ambos DbSet al contexto existente. Configurar la FK de Project a Client como FK compuesta `(Projects.ClientId, Projects.OrganizationId) -> (Clients.Id, Clients.OrganizationId)` usando la clave candidata de `Clients`. Esta restricción de base de datos garantiza la igualdad de Organization.
 
 **Criterios de aceptación**:
-- [ ] `Projects` tiene `Id UNIQUEIDENTIFIER` PK; `Name NVARCHAR(150) NOT NULL`; `BudgetHours DECIMAL(10,2) NOT NULL DEFAULT 0`; `OrganizationId UNIQUEIDENTIFIER NOT NULL`; `ClientId UNIQUEIDENTIFIER NOT NULL`; `IsArchived BIT NOT NULL DEFAULT 0`; `IsDeleted BIT NOT NULL DEFAULT 0`; y `CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()`.
-- [ ] Existe FK `Projects.OrganizationId -> Organizations.Id` con `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`.
-- [ ] Existe la FK compuesta exacta `(Projects.ClientId, Projects.OrganizationId) -> (Clients.Id, Clients.OrganizationId)` con `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`; no se sustituye por FK simple a Client.
-- [ ] No se añade `Projects.StartDate` ni unicidad para el nombre de Client.
-- [ ] `ProjectUser` tiene PK compuesta `(ProjectId, UserId)`, ambas columnas `UNIQUEIDENTIFIER NOT NULL`, y FK `ProjectId -> Projects.Id` y `UserId -> Users.Id`; ambas usan `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`.
-- [ ] No se crea relación Client-Task ni se implementan reglas operativas de archivado, borrado o aislamiento.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] `Projects` tiene `Id UNIQUEIDENTIFIER` PK; `Name NVARCHAR(150) NOT NULL`; `BudgetHours DECIMAL(10,2) NOT NULL DEFAULT 0`; `OrganizationId UNIQUEIDENTIFIER NOT NULL`; `ClientId UNIQUEIDENTIFIER NOT NULL`; `IsArchived BIT NOT NULL DEFAULT 0`; `IsDeleted BIT NOT NULL DEFAULT 0`; y `CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()`.
+- [x] Existe FK `Projects.OrganizationId -> Organizations.Id` con `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`.
+- [x] Existe la FK compuesta exacta `(Projects.ClientId, Projects.OrganizationId) -> (Clients.Id, Clients.OrganizationId)` con `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`; no se sustituye por FK simple a Client.
+- [x] No se añade `Projects.StartDate` ni unicidad para el nombre de Client.
+- [x] `ProjectUser` tiene PK compuesta `(ProjectId, UserId)`, ambas columnas `UNIQUEIDENTIFIER NOT NULL`, y FK `ProjectId -> Projects.Id` y `UserId -> Users.Id`; ambas usan `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`.
+- [x] No se crea relación Client-Task ni se implementan reglas operativas de archivado, borrado o aislamiento.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -191,11 +191,11 @@ La spec validada y sus criterios actuales contienen las decisiones aprobadas del
 **Descripción**: Mapear `Releases` con `Id UNIQUEIDENTIFIER` PK, `Name NVARCHAR(50) NOT NULL`, `ProjectId UNIQUEIDENTIFIER NOT NULL` y `OrganizationId UNIQUEIDENTIFIER NOT NULL`; añadir su DbSet al contexto único. Configurar las FK y el índice único documentado.
 
 **Criterios de aceptación**:
-- [ ] `Releases` contiene solo los campos aprobados y no tiene columna `Status`.
-- [ ] `Releases.ProjectId -> Projects.Id` y `Releases.OrganizationId -> Organizations.Id` son FK requeridas con `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`.
-- [ ] Se crea `IDX_Releases_Project_Name` único sobre `(ProjectId, Name)`.
-- [ ] No se implementa autocreación funcional ni gestión de Releases de RF14.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] `Releases` contiene solo los campos aprobados y no tiene columna `Status`.
+- [x] `Releases.ProjectId -> Projects.Id` y `Releases.OrganizationId -> Organizations.Id` son FK requeridas con `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`.
+- [x] Se crea `IDX_Releases_Project_Name` único sobre `(ProjectId, Name)`.
+- [x] No se implementa autocreación funcional ni gestión de Releases de RF14.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -219,14 +219,14 @@ La spec validada y sus criterios actuales contienen las decisiones aprobadas del
 **Descripción**: Mapear todos los campos, relaciones e índices de `Tasks` con Fluent API y añadir su DbSet al contexto existente. Las FK de Task son: `ProjectId -> Projects.Id`, `OrganizationId -> Organizations.Id`, `CreatedById -> Users.Id`, `AssigneeId -> Users.Id` (nullable) y `ReleaseId -> Releases.Id` (nullable). Todas deben impedir cascadas.
 
 **Criterios de aceptación**:
-- [ ] Se configuran los tipos SQL y nulabilidad de CA-3: `Id UNIQUEIDENTIFIER` PK; `Title NVARCHAR(255) NOT NULL`; `Description NVARCHAR(MAX) NULL`; `Status TINYINT NOT NULL`; `ExternalId INT NULL`; `ProjectId`, `OrganizationId`, `CreatedById UNIQUEIDENTIFIER NOT NULL`; `AssigneeId`, `ReleaseId UNIQUEIDENTIFIER NULL`; `StartDate DATETIME2 NOT NULL`; `DueDate`, `ClosedAt`, `DeletedAt DATETIME2 NULL`; `IsDeleted BIT NOT NULL DEFAULT 0`.
-- [ ] `Status` persiste los valores `1 = ToDo`, `2 = InProgress`, `3 = InReview`, `4 = Done`, `5 = Blocked` como `TINYINT`.
-- [ ] Las cinco FK indicadas (`ProjectId`, `OrganizationId`, `CreatedById`, `AssigneeId`, `ReleaseId`) usan `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`, incluidas las dos nullable.
-- [ ] Se crean `IDX_Tasks_Project_Status` sobre `(ProjectId, Status)` e `IDX_Tasks_Assignee_Active` sobre `AssigneeId` filtrado por `IsDeleted = 0`; no se crea índice para `ExternalId`.
-- [ ] `Tasks` no contiene `ClientId`: el Client se deriva de `Tasks.ProjectId -> Projects.ClientId` y no puede sustituirse desde Task.
-- [ ] No se modifica `TimeEntries`: el historial se relaciona por `TimeEntries.TaskId` y el Project se deriva por `Tasks.ProjectId`; no se añade `TimeEntries.ProjectId`.
-- [ ] No se implementan sincronización ADO, archivado, borrado ni enforcement funcional de aislamiento.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] Se configuran los tipos SQL y nulabilidad de CA-3: `Id UNIQUEIDENTIFIER` PK; `Title NVARCHAR(255) NOT NULL`; `Description NVARCHAR(MAX) NULL`; `Status TINYINT NOT NULL`; `ExternalId INT NULL`; `ProjectId`, `OrganizationId`, `CreatedById UNIQUEIDENTIFIER NOT NULL`; `AssigneeId`, `ReleaseId UNIQUEIDENTIFIER NULL`; `StartDate DATETIME2 NOT NULL`; `DueDate`, `ClosedAt`, `DeletedAt DATETIME2 NULL`; `IsDeleted BIT NOT NULL DEFAULT 0`.
+- [x] `Status` persiste los valores `1 = ToDo`, `2 = InProgress`, `3 = InReview`, `4 = Done`, `5 = Blocked` como `TINYINT`.
+- [x] Las cinco FK indicadas (`ProjectId`, `OrganizationId`, `CreatedById`, `AssigneeId`, `ReleaseId`) usan `DeleteBehavior.NoAction` / SQL `ON DELETE NO ACTION`, incluidas las dos nullable.
+- [x] Se crean `IDX_Tasks_Project_Status` sobre `(ProjectId, Status)` e `IDX_Tasks_Assignee_Active` sobre `AssigneeId` filtrado por `IsDeleted = 0`; no se crea índice para `ExternalId`.
+- [x] `Tasks` no contiene `ClientId`: el Client se deriva de `Tasks.ProjectId -> Projects.ClientId` y no puede sustituirse desde Task.
+- [x] No se modifica `TimeEntries`: el historial se relaciona por `TimeEntries.TaskId` y el Project se deriva por `Tasks.ProjectId`; no se añade `TimeEntries.ProjectId`.
+- [x] No se implementan sincronización ADO, archivado, borrado ni enforcement funcional de aislamiento.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -252,15 +252,15 @@ La spec validada y sus criterios actuales contienen las decisiones aprobadas del
 **Descripción**: Generar manualmente con EF Core la migración de `Clients`, `Projects`, `ProjectUser`, `Tasks` y `Releases` sobre el `MycroftDbContext` y el esquema Identity existente. Revisar `Up`, `Down`, el snapshot y el SQL generado para confirmar todas las columnas, constraints, claves e índices del alcance. La migración no se aplica automáticamente al iniciar la API.
 
 **Criterios de aceptación**:
-- [ ] `Up` y el snapshot contienen PKs, tipos, nulabilidad, defaults e índices de CA-1 a CA-5; incluye la clave candidata `(Clients.Id, Clients.OrganizationId)`.
-- [ ] La migración incluye la FK compuesta `(Projects.ClientId, Projects.OrganizationId) -> (Clients.Id, Clients.OrganizationId)` y la FK independiente `Projects.OrganizationId -> Organizations.Id`.
-- [ ] Toda FK de Workspace queda con `ON DELETE NO ACTION`: Client-Organization; Project-Organization y Project-Client compuesta; ProjectUser-Project y ProjectUser-User; Task-Project, Task-Organization, Task-CreatedBy, Task-Assignee y Task-Release; Release-Project y Release-Organization.
-- [ ] La verificación del esquema migrado/SQL generado confirma las constraints y FK indicadas, incluidos los nombres/columnas de la FK compuesta; no hay acciones en cascada.
-- [ ] `Down` elimina únicamente los objetos de Workspace añadidos y conserva el esquema Identity.
-- [ ] No se añaden `Tasks.ClientId`, `Releases.Status`, `Projects.StartDate`, un índice de `Tasks.ExternalId` ni unicidad para nombres de Client dentro de Organization.
-- [ ] No se altera el esquema de `TimeEntries` ni se añaden reglas operativas de archivado, borrado o aislamiento.
-- [ ] La migración se genera/revisa y actualiza el snapshot acumulado; únicamente CI la aplica y no hay auto-migración al iniciar la API.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] `Up` y el snapshot contienen PKs, tipos, nulabilidad, defaults e índices de CA-1 a CA-5; incluye la clave candidata `(Clients.Id, Clients.OrganizationId)`.
+- [x] La migración incluye la FK compuesta `(Projects.ClientId, Projects.OrganizationId) -> (Clients.Id, Clients.OrganizationId)` y la FK independiente `Projects.OrganizationId -> Organizations.Id`.
+- [x] Toda FK de Workspace queda con `ON DELETE NO ACTION`: Client-Organization; Project-Organization y Project-Client compuesta; ProjectUser-Project y ProjectUser-User; Task-Project, Task-Organization, Task-CreatedBy, Task-Assignee y Task-Release; Release-Project y Release-Organization.
+- [x] La verificación del esquema migrado/SQL generado confirma las constraints y FK indicadas, incluidos los nombres/columnas de la FK compuesta; no hay acciones en cascada.
+- [x] `Down` elimina únicamente los objetos de Workspace añadidos y conserva el esquema Identity.
+- [x] No se añaden `Tasks.ClientId`, `Releases.Status`, `Projects.StartDate`, un índice de `Tasks.ExternalId` ni unicidad para nombres de Client dentro de Organization.
+- [x] No se altera el esquema de `TimeEntries` ni se añaden reglas operativas de archivado, borrado o aislamiento.
+- [x] La migración se genera/revisa y actualiza el snapshot acumulado; únicamente CI la aplica y no hay auto-migración al iniciar la API.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`

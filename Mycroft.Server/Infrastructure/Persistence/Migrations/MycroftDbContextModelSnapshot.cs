@@ -178,6 +178,91 @@ namespace Mycroft.Server.Infrastructure.Persistence.Migrations
                     b.ToTable("UserAbsence", (string)null);
                 });
 
+            modelBuilder.Entity("Mycroft.Server.Domain.Entities.CrossCutting.SystemLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("ExceptionDetails")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("TraceId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TraceId")
+                        .HasDatabaseName("IDX_SystemLogs_TraceId");
+
+                    b.HasIndex("Level", "CreatedAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("IDX_SystemLogs_Level_Date");
+
+                    b.ToTable("SystemLogs", (string)null);
+                });
+
+            modelBuilder.Entity("Mycroft.Server.Domain.Entities.CrossCutting.UserActionLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ActionType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TaskId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TaskSnapshot")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("OrganizationId", "TaskId", "CreatedAt")
+                        .IsDescending(false, false, true)
+                        .HasDatabaseName("IDX_UserActionLogs_Tenant_Task");
+
+                    b.ToTable("UserActionLogs", (string)null);
+                });
+
             modelBuilder.Entity("Mycroft.Server.Domain.Entities.Identity.Organization", b =>
                 {
                     b.Property<Guid>("Id")
@@ -542,6 +627,20 @@ namespace Mycroft.Server.Infrastructure.Persistence.Migrations
                         .HasPrincipalKey("Id", "OrganizationId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Mycroft.Server.Domain.Entities.CrossCutting.UserActionLog", b =>
+                {
+                    b.HasOne("Mycroft.Server.Domain.Entities.Identity.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Mycroft.Server.Domain.Entities.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction);
                 });
 
             modelBuilder.Entity("Mycroft.Server.Domain.Entities.Identity.User", b =>

@@ -1,5 +1,6 @@
 {
   "terminal.integrated.env.windows": {
     "PATH": "${env:LOCALAPPDATA}\\Programs\\DockerDesktop\\resources\\bin;${env:PATH}"
-  }
+  },
+  "chat.agent.maxRequests": 100
 }

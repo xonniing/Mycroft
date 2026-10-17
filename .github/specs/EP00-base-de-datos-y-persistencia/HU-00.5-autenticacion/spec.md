@@ -28,7 +28,7 @@
 1. El usuario envía su email y contraseña para iniciar sesión; el flujo no ofrece registro ni recuperación de contraseña.
 2. El sistema localiza una cuenta existente y activa y comprueba la contraseña contra el hash almacenado. Identity define el hash BCrypt con coste 12.
 3. Tras validar las credenciales, el sistema genera un OTP numérico de 6 dígitos y lo envía a `Users.Email` mediante `IEmailService`, con proveedor configurable y sin fijar un vendor. El código vence a los 15 minutos y solo puede usarse una vez.
-4. El usuario presenta el OTP. Se permiten como máximo 5 intentos por código; el reenvío solo está disponible una vez transcurridos 60 segundos y cada reenvío invalida el código anterior.
+4. El usuario presenta el OTP. Se permiten como máximo 5 intentos fallidos acumulados durante el flujo, también entre reenvíos; cada reenvío solo está disponible tras 60 segundos e invalida el código anterior sin reiniciar el contador.
 5. Tras validar el segundo factor, el sistema emite únicamente un access token JWT con TTL de una hora y los claims `UserId`, `OrganizationId`, `Role` y `AccountType`. `Role` y `AccountType` se serializan como los valores numéricos de sus enums `TINYINT`.
 6. En solicitudes autenticadas posteriores, el sistema valida el JWT y proporciona un contrato confiable del usuario actual. Este contrato permite obtener, como mínimo, `UserId` y `OrganizationId`; `Role` y `AccountType` provienen de los claims del JWT.
 7. HU-00.3 consume la identidad desde ese contrato autenticado. Ninguna operación usa un `UserId` recibido en el payload como identidad del actor.
@@ -38,7 +38,7 @@
 **FA-1: Segundo factor por email**
 1. El login requiere completar el segundo factor por email para todo usuario que autentique en esta HU.
 2. El OTP se envía a `Users.Email` mediante `IEmailService`; su proveedor es configurable y se seleccionará sin fijar vendor.
-3. El OTP es numérico, de 6 dígitos, válido por 15 minutos, de uso único y admite como máximo 5 intentos. El reenvío solo puede solicitarse después de 60 segundos e invalida el código previo.
+3. El OTP es numérico, de 6 dígitos, válido por 15 minutos y de uso único. Se permiten como máximo 5 intentos fallidos acumulados durante el flujo; reenviar después de 60 segundos invalida el código previo y conserva el contador.
 
 **FA-2: Tenant de la cuenta existente**
 1. Para cualquier cuenta activa ya provisionada, el tenant del usuario se obtiene de `Users.OrganizationId`.
@@ -51,7 +51,7 @@
 2. La respuesta usa un mensaje genérico («Usuario no autorizado») para no enumerar cuentas ni estados.
 
 **FE-2: Límite de intentos o reutilización del OTP**
-1. El código deja de ser aceptable tras su uso único o al agotarse el máximo de 5 intentos.
+1. El código deja de ser aceptable tras su uso único o al agotarse el máximo acumulado de 5 intentos fallidos, incluso si hubo reenvíos.
 2. El sistema no autentica ni emite un JWT si el código ya fue utilizado o se agotaron sus intentos.
 
 **FE-3: JWT inválido o expirado**
@@ -66,7 +66,7 @@
 
 - [ ] CA-1: El alcance de HU-00.5 cubre login/autenticación de una cuenta existente y activa, emisión y validación de JWT y un contrato confiable del usuario actual. No incluye provisioning, registro de cuentas ni recuperación de contraseña.
 - [ ] CA-2: La cuenta debe existir y tener `IsDeleted = false`; la contraseña se verifica contra un `PasswordHash` BCrypt utilizable, con coste 12 según el contexto de Identity. El provisioning externo debe dejar ese hash disponible; su mecanismo concreto queda fuera de HU-00.5.
-- [ ] CA-3: El login exige un OTP numérico de 6 dígitos enviado a `Users.Email` mediante `IEmailService`, con proveedor configurable y sin vendor prescrito. Verificarlo acredita la posesión de esa dirección y no requiere enrollment adicional ni nuevas columnas/flujo de enrollment. El código vence a los 15 minutos, es de uso único y admite como máximo 5 intentos. El reenvío solo está disponible después de 60 segundos y cada reenvío invalida el código anterior. No se emite un JWT antes de la verificación exitosa.
+- [ ] CA-3: El login exige un OTP numérico de 6 dígitos enviado a `Users.Email` mediante `IEmailService`, con proveedor configurable y sin vendor prescrito. Verificarlo acredita la posesión de esa dirección y no requiere enrollment adicional ni nuevas columnas/flujo de enrollment. El código vence a los 15 minutos y es de uso único; se permiten como máximo 5 intentos fallidos acumulados durante el flujo. El reenvío solo está disponible después de 60 segundos, invalida el código anterior y conserva el contador. No se emite un JWT antes de la verificación exitosa.
 - [ ] CA-4: El JWT contiene exactamente los claims funcionales `UserId`, `OrganizationId`, `Role` y `AccountType`. `OrganizationId` procede de `Users.OrganizationId`; `Role` y `AccountType` se serializan como valores numéricos de los enums `TINYINT` correspondientes.
 - [ ] CA-5: Se emite únicamente un access token con TTL de una hora; no se emite refresh token.
 - [ ] CA-6: Las solicitudes protegidas se autentican mediante validación del JWT. El contrato confiable del usuario actual expone al menos `UserId` y `OrganizationId` derivados de identidad autenticada; `Role` y `AccountType` proceden de los claims del JWT.
@@ -90,7 +90,7 @@
 > Decisiones explícitas del PO para HU-00.5:
 >
 > - Esta HU autentica solo cuentas activas ya provisionadas; provisioning/registro queda fuera. El provisioning externo debe dejar `PasswordHash` BCrypt utilizable y su mecanismo concreto no forma parte de esta HU.
-> - El segundo factor es obligatorio y usa OTP numérico de 6 dígitos, válido 15 minutos, de uso único y con máximo 5 intentos por código. Solo se permite reenviar tras 60 segundos y cada reenvío invalida el código anterior.
+> - El segundo factor es obligatorio y usa OTP numérico de 6 dígitos, válido 15 minutos y de uso único. El usuario aclaró el 2026-10-17 que el máximo de 5 intentos fallidos se acumula entre reenvíos; reenviar solo se permite tras 60 segundos, invalida el código anterior y no reinicia el contador.
 > - El OTP se envía a `Users.Email` mediante `IEmailService` y un proveedor configurable, sin seleccionar vendor concreto, conforme a RF17. Verificarlo acredita la posesión de esa dirección; no requiere enrollment adicional ni nuevas columnas/flujo de enrollment. Un fallo de entrega debe producir un resultado no-success; no se prescriben HTTP específico ni cantidad de reintentos.
 > - El JWT incluye `UserId`, `OrganizationId`, `Role` y `AccountType`.
 > - `Role` y `AccountType` se serializan como valores numéricos de sus enums `TINYINT`. Se emite solo access token, con TTL de una hora y sin refresh token.
@@ -114,7 +114,7 @@
 | # | HU | Descripción | Impacto |
 |---|-----|-------------|---------|
 | 1 | HU-00.5 | Definir técnicamente firma/validación JWT y gestión segura de configuración (issuer/audience, algoritmo, claves, rotación y secretos). | 🛠️ Para Decomposer/Clarifier |
-| 2 | HU-00.5 | Definir el mecanismo técnico para mantener y validar estado del OTP, uso único, máximo de intentos e invalidación al reenviar, respetando los parámetros PO aprobados. | 🛠️ Para Decomposer/Clarifier |
+| 2 | HU-00.5 | Definir el mecanismo técnico para mantener y validar estado del OTP, uso único, máximo de intentos e invalidación al reenviar, respetando los parámetros aprobados. | ✅ Resuelta: estado terminal, lock transaccional y contador acumulado entre reenvíos aprobados el 2026-10-17. |
 
 ## Preguntas para el PO
 

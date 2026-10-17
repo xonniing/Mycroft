@@ -1,73 +1,75 @@
 # Informe de Coherencia — HU-00.5
 
 ## Resumen Ejecutivo
-- Estado general: ⚠️ Coherente para continuar la planificación; quedan gates técnicos de seguridad que deben cerrarse antes de iniciar las tareas indicadas.
-- Bloqueantes arquitectónicos encontrados: 0.
-- Advertencias: 6.
-- Gaps técnicos residuales: 2 (JWT y concurrencia/consumo OTP); no son preguntas funcionales para el PO.
+- Estado general: ⚠️ Implementación de T01–T16 presente; cierre de HU pendiente de validaciones de integración y entorno.
+- Bloqueantes arquitectónicos: 0.
+- T06/T07: parciales únicamente por falta de ejercicio HTTP con API y SMTP reales; la implementación aplica los resultados esperados en código.
+- T03: implementación y artefactos de persistencia presentes; no validada contra SQL Server.
+- T13: implementada con las rutas acordadas por el usuario: `POST /api/v1/identity/login`, `POST /api/v1/identity/otp/verify` y `POST /api/v1/identity/otp/resend`. Credenciales/OTP rechazados reciben `401` genérico («Usuario no autorizado»). La decisión está cerrada, no es una pregunta pendiente.
+- T15 y T16: code review sin hallazgos. T16 además pasa build/lint y smoke de navegador con API mock.
+- No hay tests automatizados. No se usaron la aplicación ni un servidor SMTP reales; no se comprobó configuración/secrets locales ni se aplicaron migraciones.
+
+## Alcance de la revisión
+
+Se contrastaron `spec.md`, `tasks.md`, este informe, `.github/copilot-instructions.md`, los contextos disponibles (`architecture.md`, `coding-standards.md` y los módulos existentes bajo `context/database/`), código backend/frontend de identidad y RF01/RF17. No existen `.github/context/database.md`, `dependency-injection.md`, `frontend-architecture.md` ni `frontend-standards.md`.
+
+La revisión de implementación es estática salvo los resultados de build/lint y smoke mock de T16 indicados aquí. No se arrancó la API ni se conectó a SQL Server o SMTP.
 
 ## Validaciones ✅
 
 ### Spec ↔ Tasks
-- ✅ Los diez criterios de aceptación tienen trazabilidad explícita en las tareas EP00-HU005-T01 a T16.
-- ✅ El alcance respeta las decisiones PO: cuenta provisionada externamente, OTP obligatorio de seis dígitos a `Users.Email` mediante `IEmailService`, TTL de 15 minutos, cinco intentos, uso único, reenvío tras 60 segundos invalidando el anterior, tenant de `Users.OrganizationId`, cuatro claims, enums numéricos, access token de una hora sin refresh y error 401 genérico.
-- ✅ No se incluyen registro, provisioning, resolución de tenant por dominio ni recuperación de contraseña. Los errores de entrega no autentican y no emiten JWT.
+- ✅ CA-1 a CA-10 tienen trazabilidad con tareas. El alcance sigue limitado a cuentas existentes y activas; no incluye registro, provisioning ni recuperación.
+- ✅ Los parámetros técnicos JWT y el estado OTP quedan concretados en tareas y código. No quedan preguntas funcionales del PO.
+- ✅ T13 implementa las tres rutas acordadas. Login y MFA son anónimos, usan servicios de Application y no acceden directamente a repositorios, `DbContext` ni SQL.
 
-### Arquitectura Backend
-- ✅ Las tareas respetan Domain → Application → Infrastructure → API. Domain no referencia infraestructura; las implementaciones de repositorios e integraciones quedan en Infrastructure.
-- ✅ Los contratos de repositorio y de aplicación se expresan mediante interfaces. Los Controllers dependen de Application, no de `DbContext`, repositorios ni SQL.
-- ✅ La consulta puntual de usuario y el estado OTP usan EF Core; no hay lectura masiva que exija Dapper.
-- ✅ Se contemplan validadores de login, verificación y reenvío OTP, ubicados en Application y registrados explícitamente.
+### Arquitectura y backend
+- ✅ T10 registra explícitamente `IAuthenticationService` y `IOtpVerificationService`, los tres validators de login/verificación/reenvío y `TimeProvider.System` en Application DI.
+- ✅ T11 registra el lock de desafíos como scoped; repositorio y lock comparten el lifetime apropiado. Se reutiliza un único `MycroftDbContext` y no se aplican migraciones al iniciar.
+- ✅ T12 configura JwtBearer con firma RSA-SHA256, issuer, audience, expiración y algoritmo permitido; habilita fallback authorization y ejecuta `UseAuthentication()` antes de `UseAuthorization()`.
+- ✅ T15 registra `HttpCurrentUser` scoped y obtiene los cuatro claims del principal autenticado, validando GUID y enums numéricos. No toma la identidad del request.
+- ✅ Los servicios Application consumen interfaces; las implementaciones de repositorio e integraciones permanecen en Infrastructure. Los Controllers solo invocan servicios Application.
+- ✅ T13 aplica el mismo `401` genérico a credenciales y OTP rechazados, sin enumerar cuentas. No declara endpoints fuera del alcance.
 
-### Entity Framework Core y Acceso a Datos
-- ✅ T03 incluye configuración Fluent API, reutilización de `MycroftDbContext`, repositorio y migración/snapshot para los desafíos OTP.
-- ✅ T03 y T11 indican generar y revisar la migración sin aplicarla; no se propone actualización de base de datos ni auto-migración al arranque.
-- ✅ Las lecturas/escrituras se realizan mediante interfaces de repositorio; no se propone acceso directo a `DbContext` desde Controllers.
+### Frontend
+- ✅ T16 incluye servicio API, hook y UI de credenciales/OTP/reenvío bajo `features/auth`, además del proxy local `/api`.
+- ✅ El token se mantiene en estado en memoria, sin persistencia en almacenamiento web; el cliente muestra el mensaje genérico de `401`.
+- ✅ El smoke de navegador con API mock confirma login → OTP → éxito, `401` genérico, token no persistido y viewport 390×844 sin overflow.
+- ✅ `npm run build` y `npm run lint` pasan. No se añadió dependencia frontend ni uso de `any`.
 
-### Inyección de Dependencias
-- ✅ T10 registra manualmente servicios y validadores de Application; T11 registra repositorios e integraciones de Infrastructure; T12/T15 conectan servicios web y middleware sin assembly scanning.
-- ✅ No se inyectan implementaciones concretas en Application ni Controllers.
+## Estado por tarea
 
-### Arquitectura Frontend y Convenciones
-- ✅ T16 ubica servicio, tipos, hook y componente dentro de `features/auth/{services,types,hooks,components}`.
-- ✅ Los nombres previstos respetan PascalCase para componentes y `use` + camelCase para hooks. La llamada HTTP queda en el servicio, no en el componente.
-- ✅ El cliente contempla carga, error, éxito, reenvío con cuenta regresiva y almacenamiento del access token solo en memoria.
-
-### Manejo de errores y contratos
-- ✅ T06/T07/T13 mantienen genérica la respuesta de credenciales y OTP inválidos, sin enumerar cuentas; el fallo de entrega produce no-success y no JWT.
-- ✅ T14/T15 derivan `UserId`, `OrganizationId`, `Role` y `AccountType` del principal validado, no del payload.
-- ✅ No se requiere mapper Entity ↔ DTO explícito en las tareas descritas; no se identifica una omisión de mapper verificable.
+| Tarea | Estado | Evidencia / límite |
+|---|---|---|
+| T01–T02 | Implementadas | Modelo Domain y contratos Application presentes; sin tests automatizados. |
+| T03 | Implementada; validación pendiente | Repositorio, lock, configuración y migración están en el código. No se validó contra SQL Server ni se aplicó la migración. |
+| T04–T05 | Implementadas | Consulta de cuentas activas, BCrypt y generación/protección OTP presentes; sin prueba con entorno real. |
+| T06–T07 | Parciales | Servicios, validadores, límites OTP y traducción HTTP están implementados. Falta probar el flujo contra API y SMTP reales; no es una brecha arquitectónica. |
+| T08 | Implementada; integración no ejercitada | Adaptador SMTP configurable presente; no se usó servidor SMTP real. |
+| T09 | Implementada; corrección de rotación revisada estáticamente | La validación ahora acepta claves públicas anteriores sin exportar material privado y rechaza claves anteriores que contengan material privado. `dotnet build` pasa; no se pudo ejecutar una prueba PEM en runtime en este entorno. |
+| T10–T12 | Implementadas | DI explícita, registros scoped, validación Bearer y fallback authorization presentes. No se ejercitó el host real. |
+| T13 | Implementada | Controller con login, verify y resend en las rutas acordadas, acceso anónimo y 401 genérico. |
+| T14–T15 | Implementadas | Contrato `ICurrentUser`, adaptador HTTP y registro scoped presentes. Code review de T15 sin hallazgos; sin prueba runtime automatizada. |
+| T16 | Implementada y validada en cliente mock | Build/lint y smoke de navegador indicados arriba; no acredita integración con API ni transporte real. Code review sin hallazgos. |
 
 ## Advertencias ⚠️
 
-### Consistencia de fuentes
-- ⚠️ RF01 aún contradice la HU aprobada en resolución de tenant por dominio, registro personal, claims descritos en criterios antiguos y propósito del OTP. Para HU-00.5 prevalece la spec validada y las decisiones PO indicadas; conviene armonizar RF01 en una actualización documental posterior. No modificar RF01 forma parte de esta revisión.
-
-### Frontend
-- ⚠️ RF01 exige `useMutation` de TanStack Query para login, pero el paquete no está instalado en `mycroft.client/package.json` y T16 prohíbe añadir dependencias frontend. Aclarar en el backlog si se autoriza esa dependencia o si la especificación técnica de RF01 no aplica al cliente actual.
-
-### Verificación y documentación
-- ⚠️ El backlog no incluye pruebas automatizadas. `tasks.md` indica que no existe infraestructura de tests; aun así, OTP de un solo uso, límite de intentos, concurrencia, errores genéricos y validación JWT quedan cubiertos solo por criterios/build/lint. Añadir o planificar pruebas de comportamiento cuando exista el harness.
-- ⚠️ Las tareas no mencionan XML comments, metadata/Swagger en el Controller ni JSDoc para funciones exportadas. Aplicar la guía cuando esos contratos públicos lo requieran.
-- ⚠️ No están disponibles `.github/context/database.md`, `.github/context/dependency-injection.md`, `.github/context/frontend-architecture.md` ni `.github/context/frontend-standards.md`. Se revisaron los contextos existentes `architecture.md`, `coding-standards.md` y `database/DB_Module_Identity.md`, además del paquete y la estructura de la HU; las conclusiones sobre los documentos ausentes no se pueden verificar directamente.
-- ⚠️ T08 propaga fallos de entrega, pero no especifica logging estructurado ni límites explícitos para evitar registrar OTP, credenciales, tokens o datos personales. Definirlo al implementar conforme a los estándares de seguridad y logging.
+- ⚠️ No hay tests automatizados. El smoke mock de T16 verifica el comportamiento del cliente, no el contrato integrado con la API.
+- ⚠️ Falta ejercicio end-to-end con API y SMTP reales para cerrar T06/T07; SMTP real tampoco se usó para T08.
+- ⚠️ T03 no tiene validación contra SQL Server/CI. La migración sigue siendo un artefacto sin aplicar, de acuerdo con las reglas del repositorio.
+- ⚠️ No se comprobó la configuración local de `Authentication:Jwt`, `Authentication:Otp`, `Authentication:Email`, `DefaultConnection` ni los secrets. El defecto de validación de `PreviousPublicKeys` encontrado en code review está corregido estáticamente y el build pasa; la aceptación/rechazo de claves anterior/privada no se ejercitó en runtime porque Windows PowerShell 5.1 no expone las APIs PEM usadas por .NET y `pwsh` no está instalado. Validar la rotación efectiva en un entorno configurado.
+- ⚠️ Los advisories GHSA-846f-f764-76mx (High) y GHSA-2fmv-rv2c-59x7 (Moderate) de `System.Security.Cryptography.Pkcs` quedan remediados mediante el override directo a 9.0.21 en `Mycroft.Server.csproj`. El advisory independiente de `source-map-js` 1.2.1 sigue pendiente de remediación.
+- ⚠️ Los contextos `database.md`, `dependency-injection.md`, `frontend-architecture.md` y `frontend-standards.md` no existen; se usaron los documentos locales disponibles.
 
 ## Bloqueantes ❌
-- Ninguno según los criterios de bloqueo del agente: no se detecta acceso a `DbContext` desde Controllers, falta de DI para interfaces nuevas, ausencia de migración para la entidad nueva, violación de capas ni inyección de implementaciones concretas.
 
-## Riesgos Técnicos Residuales
-
-### JWT — gate previo a T09/T12
-- La spec deja algoritmo, issuer/audience, claves, rotación y origen/gestión de secretos a definición técnica; T09 y T12 condicionan su ejecución a que Clarifier registre esos valores. Las tareas exigen configuración segura y fail-closed, pero el informe no inventa parámetros criptográficos.
-- Acción: registrar la decisión técnica y validarla contra los requisitos de seguridad antes de iniciar T09/T12. Es un gate de implementación de esas tareas, no una pregunta al PO ni un bloqueante arquitectónico del backlog completo.
-
-### OTP — concretar atomicidad de estado/consumo antes de T03/T07
-- La solución prevista sí está delimitada: desafío persistido en SQL Server, digest HMAC, caducidad, contador, marcas de consumo/invalidez y repositorio EF Core. Falta concretar el mecanismo de concurrencia que hará atómicos el consumo, incremento de intentos y reemplazo al reenviar.
-- Acción: documentar en T03/T07 el mecanismo de persistencia/concurrencia elegido y verificar emisión/reenvío concurrentes, quinto intento y consumo único. No requiere una decisión funcional adicional del PO.
+- No se identifican bloqueantes arquitectónicos: no hay acceso de Controller a `DbContext`/SQL, dependencias de capas invertidas, inyección de implementaciones concretas ni omisión de registros DI para servicios/repositorios de la HU.
+- La dependencia T16 → T13 está resuelta; las rutas de verificación y reenvío son una decisión acordada, no un gate abierto.
+- Las verificaciones de SQL Server, SMTP, configuración y tests son pendientes de evidencia/integración, no defectos arquitectónicos. Los advisories son un gate de seguridad de rama, no un bloqueo de arquitectura de esta HU.
 
 ## Preguntas ❓
-- No quedan preguntas funcionales pendientes para el PO. Los dos puntos abiertos anteriores son decisiones técnicas que deben cerrarse en el backlog/implementación antes de ejecutar sus tareas condicionadas.
 
----
+- Ninguna. Los paths de T13 ya fueron decididos: `/api/v1/identity/login`, `/api/v1/identity/otp/verify` y `/api/v1/identity/otp/resend`.
 
-**Acción requerida**: mantener T09/T12 condicionadas a la decisión de configuración JWT y cerrar el mecanismo atómico OTP antes de implementar T03/T07. No iniciar esas tareas con los parámetros de seguridad o las garantías de consumo sin concretar.
+## Conclusión y estado completo de HU
+
+La HU está implementada en el repositorio de T01 a T16, con T06/T07 parciales solo por falta de ejercicio HTTP/SMTP real. No quedan bloqueantes arquitectónicos y el gate anterior de T13/T16 está cerrado. El cierre completo de HU requiere obtener evidencia de integración real para T06/T07, validar T03 en SQL Server mediante el proceso autorizado y resolver/revisar los advisories de dependencias. No se aplicaron migraciones ni se utilizó SQL Server durante esta revisión.

@@ -71,3 +71,40 @@ Los contextos separados `.github/context/database.md`, `dependency-injection.md`
 **Acción requerida:** mantener la secuencia de ejecución de los consumidores de identidad tras los entregables HU-00.5 y sus gates técnicos aplicables; no iniciar la integración de endpoints antes de T14/T15.
 
 **Único archivo modificado:** `.github/specs/EP00-base-de-datos-y-persistencia/HU-00.3-core-tracking-colaboracion/clarifier-report.md`.
+
+---
+
+## Auditoría de implementación (2026-10-17)
+
+**Branch:** `feature/master_add_entities_V5`. Esta sección complementa la revisión de coherencia del 2026-10-12; no sustituye evidencia de CI ni de SQL Server.
+
+### Estado por tarea
+
+| Estado | Tareas | Evidencia o gap principal |
+|---|---|---|
+| Completa por revisión estática | T01-T04 | Entidades Domain para imputación, comentarios, adjuntos y ausencias. |
+| Pendiente | T05-T09 | Orquestación de tracking/ausencias/comentarios/adjuntos y registro de Application; depende en parte de `ICurrentUser` de HU-00.5. |
+| Completa por revisión estática | T10-T14 | Claves candidatas y configuraciones EF Core para las cuatro tablas de Core Tracking. |
+| Parcial | T15-T16 | Lock/transacción y repositorio existen; faltan prueba SQL Server reproducible y la traducción completa del conflicto a HTTP 409. |
+| Pendiente | T18 | Falta query Dapper del hilo de comentarios y fábrica SQL. |
+| Completa por revisión estática | T17, T19 | Repositorio de ausencias y repositorio de metadatos de adjuntos. La concurrencia de ausencias sigue pendiente de prueba SQL. |
+| Pendiente | T20-T21 | Falta storage persistente, inspección de firmas Magic Number y registro explícito de Infrastructure. |
+| Completa como artefacto | T22 | Migración, Designer, snapshot y script generados y revisados estáticamente; no aplicados ni verificados en SQL Server/CI. |
+| Pendiente | T23-T24 | APIs y flujos HTTP de tracking, comentarios y adjuntos; dependen de Application y, para el actor autenticado, de HU-00.5. |
+| Pendiente | T25-T26 | Interfaces frontend de imputaciones/ausencias y colaboración/adjuntos. |
+| Pendiente | T27-T31 | Proyecto/workflow de pruebas, pruebas Domain, integridad SQL, concurrencia y borrado reintentable. |
+| Completa por revisión documental | T32 | El diccionario ya declara CLR `DateOnly` y SQL `DATE`. |
+| Pendiente | T33-T35 | Configuración Vitest y pruebas de los flujos frontend. |
+
+**Balance:** 13 completas por revisión estática/documental, 2 parciales y 20 pendientes. Este balance no equivale al cierre de HU-00.3: CA-4 y CA-5 requieren evidencia reproducible que todavía no existe.
+
+### Bloqueos y validación
+
+- ❌ HU-00.3 no está implementada de extremo a extremo: faltan los flujos de Application/API, carga y almacenamiento real de archivos, UI y suites de pruebas exigidas para sus criterios funcionales.
+- ⚠️ Las tareas consumidoras de identidad no pueden sustituir `ICurrentUser` ni el principal JWT con un `UserId` del payload o claims simulados. T05-T08 y T23-T24 deben seguir la dependencia declarada de HU-00.5/T14-T15; T09/T12 de HU-00.5 requieren resolver antes sus decisiones de seguridad JWT.
+- ✅ `dotnet build Mycroft.slnx`, `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` pasaron localmente en la revisión, con advisories NuGet reportados.
+- ⚠️ No hay proyecto de tests ni script frontend de tests en el branch auditado; no se ejecutaron pruebas. La migración se revisó estáticamente; no se aplicó ni se consultó SQL Server o CI.
+- ⚠️ La revisión reportó `System.Security.Cryptography.Pkcs` 9.0.11 y `source-map-js` con advisories de seguridad. Deben revisarse a nivel de rama antes de aprobarla; no son hallazgos funcionales específicos de HU-00.3.
+- ⚠️ No están disponibles `.github/context/database.md`, `dependency-injection.md`, `frontend-architecture.md` ni `frontend-standards.md`; se usaron los contextos existentes.
+
+**Conclusión de auditoría:** ❌ HU-00.3 no se puede cerrar todavía. Se puede avanzar en tareas sin dependencia de autenticación, pero completar los consumidores de identidad requiere hacer primero HU-00.5/T14-T15 y resolver sus gates técnicos. La integración funcional de esta HU debe reanudarse después de esos entregables; no se recomienda cambiar la spec para fingir independencia.

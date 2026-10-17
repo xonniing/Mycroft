@@ -1,14 +1,14 @@
 # Informe de Coherencia — HU-00.2
 
-**Revisión:** 2026-10-12, spec, tasks y contexto local vigentes.
+**Revisión de coherencia:** 2026-10-12. **Auditoría de implementación:** 2026-10-17, branch `feature/master_add_entities_V5`.
 
 ## Resumen Ejecutivo
-- Estado general: ✅ **Apta para implementar** la persistencia descrita en la HU.
-- Bloqueantes: **0**.
+- Estado general: ⚠️ **Implementación del esquema verificada estáticamente; aplicación SQL Server/CI no verificada.**
+- Hallazgos bloqueantes de HU-00.2: **0 funcionales**. La rama tiene una alerta de dependencia vulnerable fuera del alcance funcional de esta HU.
 - Advertencias: **4**.
 - Preguntas no bloqueantes: **1**, relativa a la integridad entre Task y Release del mismo Project.
 - Los dos bloqueos del informe anterior quedan resueltos por decisiones PO explícitas y por su representación en spec y tasks. No se mantienen como hallazgos actuales.
-- El esquema de Workspace aún no está implementado. La revisión valida el diseño y los criterios de la tarea de migración contra el contexto EF existente; no certifica una migración Workspace que todavía no existe.
+- La implementación actual incluye entidades, configuraciones, migración `20261012114927_AddWorkspaceSchema`, Designer, snapshot acumulado y SQL generado. La revisión estática no certifica la aplicación de la migración en SQL Server ni su ejecución en CI.
 
 ## Validaciones ✅
 
@@ -60,4 +60,12 @@
 
 ---
 
-**Acción requerida:** ninguna para desbloquear HU-00.2. La implementación posterior debe cumplir los criterios de TASK-009 y atender las advertencias dentro del alcance funcional correspondiente. No se inició implementación.
+## Auditoría de implementación (2026-10-17)
+
+- ✅ Se contrastaron TASK-010, TASK-005, TASK-006, TASK-011, TASK-007, TASK-012, TASK-008 y TASK-009 con las entidades, configuraciones Fluent API, migración, snapshot y SQL generado. No se encontraron incumplimientos funcionales de CA-1 a CA-9.
+- ✅ `dotnet build Mycroft.slnx`, `npm run build --prefix mycroft.client`, `npm run lint --prefix mycroft.client` y `dotnet ef migrations has-pending-model-changes` finalizaron correctamente en el branch auditado.
+- ⚠️ El build reportó `System.Security.Cryptography.Pkcs` 9.0.11 con advisories de severidad alta y moderada. Es un hallazgo de seguridad de la rama, no una discrepancia funcional de HU-00.2; debe resolverse antes de aprobar la rama.
+- ⚠️ No hay proyectos de tests detectados. No se ejecutaron tests ni se verificó la migración contra SQL Server, el servidor objetivo o CI.
+- ⚠️ No existen `.github/context/database.md`, `dependency-injection.md`, `frontend-architecture.md` ni `frontend-standards.md`; se usaron los contextos locales disponibles y aplicables.
+
+**Acción requerida:** mantener las tareas de implementación marcadas conforme a la evidencia del branch; conservar explícita la validación pendiente de SQL Server/CI. Resolver el advisory de dependencia antes de aprobar la rama. Las advertencias funcionales documentales de este informe permanecen asignadas a sus respectivos alcances futuros.

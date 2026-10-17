@@ -4,4 +4,5 @@
     <Deploy />
   </Project>
   <Project Path="Mycroft.Server/Mycroft.Server.csproj" />
+  <Project Path="tests/Unit/Mycroft.Server.UnitTests.csproj" />
 </Solution>

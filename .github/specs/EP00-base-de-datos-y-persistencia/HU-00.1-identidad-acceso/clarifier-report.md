@@ -50,3 +50,7 @@
 - No quedan preguntas bloqueantes abiertas para esta HU.
 
 **Acción requerida**: iniciar TASK-001 a TASK-004 en el orden establecido; las advertencias restantes no bloquean la implementación.
+
+## Addendum — Política de aplicación de migraciones (2026-10-18)
+
+La validación anterior refleja la política vigente el 2026-10-12. Desde la aclaración PO del 2026-10-18, GitHub Actions aplica automáticamente migraciones al entorno de Azure SQL y el desarrollador puede aplicarlas manualmente a SQL Server local. Se mantiene la prohibición de auto-migración al iniciar la API y Copilot no aplica ni ejecuta migraciones.

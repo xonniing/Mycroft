@@ -28,7 +28,7 @@
 3. El usuario publica comentarios en una tarea; el sistema conserva autoría y fecha UTC y presenta el hilo en orden cronológico. Solo el autor puede editar o eliminar su comentario. La proyección del hilo incluye `FullName`; `AvatarUrl` queda fuera del alcance.
 4. El usuario adjunta archivos a una tarea o a un comentario; el sistema valida formato y tamaño por archivo, guarda el archivo en el volumen persistente configurado y registra sus metadatos con exactamente un padre.
 5. El usuario registra una ausencia de días completos, indicando tipo y rango inclusivo; el sistema rechaza rangos que se solapen con otra ausencia del mismo usuario e impide imputaciones cuyo intervalo toque cualquier fecha local cubierta. `StartDate` y `EndDate` usan SQL `DATE` y CLR `DateOnly`.
-6. Se genera y revisa la migración de esta HU. La migración solo se aplica mediante el pipeline de CI.
+6. Se genera y revisa la migración de esta HU. GitHub Actions la aplica automáticamente a Azure SQL; el desarrollador puede aplicarla manualmente a su SQL Server local cuando lo necesite.
 
 ### Flujos Alternativos
 
@@ -84,7 +84,7 @@
 - [ ] CA-10: Existe `UserAbsence` con `Id`, `UserId`, `OrganizationId`, `StartDate`, `EndDate`, `AbsenceType` y `CreatedAt`; tiene FK reales a User y Organization y constraints compuestas de tenant. `StartDate` y `EndDate` representan días completos con extremos inclusivos y se mapean a SQL `DATE` y CLR `DateOnly`; `AbsenceType` codifica `Vacation = 1` y `SickLeave = 2`; `CreatedAt` se registra en UTC. No se persisten detalles médicos. No se permiten rangos de ausencia inclusivos solapados para el mismo usuario. No se acepta una imputación si cualquiera de las fechas locales tocadas por su intervalo, convertido a la zona configurada del servidor, está cubierta por una ausencia; se consideran también los intervalos que cruzan medianoche.
 - [ ] CA-11: Los adjuntos aceptados son PDF, PNG o JPG; el backend verifica el MIME real o Magic Number, además de la validación del cliente. Cada archivo se carga en una petición independiente; se admiten múltiples archivos mediante peticiones separadas. El tamaño máximo inclusivo es `10,485,760 bytes (10 MiB)` por archivo, nunca la suma de la petición. `FileSize` se almacena en bytes.
 - [ ] CA-12: `TimeEntries` referencia `Tasks` mediante `TaskId`; no se agrega `ProjectId`, pues el proyecto se deriva mediante `Tasks.ProjectId` según HU-00.2.
-- [ ] CA-13: Esta HU genera y revisa su migración, pero no la aplica a ninguna base de datos. La aplicación corresponde exclusivamente al pipeline de CI; no se ejecuta `database update` ni se agrega auto-migración al iniciar la API.
+- [ ] CA-13: Esta HU genera y revisa su migración. GitHub Actions la aplica automáticamente a Azure SQL durante el despliegue. El desarrollador puede aplicar migraciones manualmente a SQL Server local de Docker mediante una acción explícita; no se ejecutan automáticamente al iniciar la API, levantar Compose ni arrancar la aplicación.
 
 ### Mockups / Referencias Visuales
 
@@ -113,7 +113,7 @@
 > - Las reglas funcionales de rangos, fechas futuras, duración, ausencias, solapamiento de imputaciones incluso concurrente, inmutabilidad de `TimeEntries`, existencia de padres y propiedad/autorización de comentarios forman parte de esta HU. Decomposer ampliará tareas para implementarlas y verificarlas; no se aprueba aquí una estrategia técnica de concurrencia.
 > - Canon RF aprobado: RF06 = auditoría (`RF06_Audit_Logs`), RF07 = sincronización Azure DevOps (`RF07_Sync_Azure_Dev_Ops`) y RF11 = Time Tracking (`RF11_Time_Tracking`). El solapamiento pertenece a RF11 y no es un requisito autónomo RF07.
 > - Los IDs de tarea son locales a cada HU; las dependencias entre HUs se cualifican con HU y task ID. HU-00.4 depende de `HU-00.3/EP00-HU003-T22`.
-> - Esta HU genera y revisa su migración. Solo el pipeline de CI la aplica; quedan prohibidos `database update` y la auto-migración al iniciar la API.
+> - Aclaración PO del 2026-10-18 — migraciones: GitHub Actions aplica automáticamente las migraciones a Azure SQL durante el despliegue. El desarrollador puede aplicarlas manualmente a SQL Server local de Docker cuando lo necesite; no se ejecutan al levantar Compose ni al iniciar la API. Copilot no aplica migraciones ni ejecuta `database update`.
 
 ### Esquema acordado
 

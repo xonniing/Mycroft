@@ -55,3 +55,43 @@ Este requisito garantiza la paridad total entre los entornos de desarrollo, test
 
 ### 3.3. Seguridad en Contenedores
 * **Usuario No-Root:** Configurar el contenedor para que el proceso de la aplicación se ejecute con un usuario de privilegios limitados para mitigar riesgos de escalada de privilegios en el host.
+
+### 3.4 Base de datos local para desarrollo
+
+El servicio `sqlserver` del Compose puede levantarse de forma independiente. El contenedor proporciona SQL Server y persistencia; no aplica migraciones ni crea automáticamente el esquema de Mycroft.
+
+Desde PowerShell, en la raíz del repositorio, inicia únicamente SQL Server:
+
+```powershell
+docker compose up -d sqlserver
+docker compose ps sqlserver
+```
+
+Conéctate desde SSMS al servidor `localhost,1433` con autenticación SQL Server, usuario `sa` y el valor local de `MSSQL_SA_PASSWORD` definido en `.env`. No compartas ni commits `.env`. En SSMS, crea una base de datos llamada `mycroftdb` si todavía no existe:
+
+```sql
+CREATE DATABASE [mycroftdb];
+```
+
+Para aplicar manualmente las migraciones pendientes a esa base local, desde PowerShell:
+
+```powershell
+$securePassword = Read-Host "MSSQL_SA_PASSWORD local" -AsSecureString
+$saPassword = [System.Net.NetworkCredential]::new("", $securePassword).Password
+$env:CONNECTION_STRING = "Server=localhost,1433;Database=mycroftdb;User Id=sa;Password=$saPassword;TrustServerCertificate=True;Encrypt=False"
+Set-Location .\Mycroft.Server
+dotnet ef database update --connection "$env:CONNECTION_STRING"
+Remove-Item Env:CONNECTION_STRING
+Remove-Variable securePassword, saPassword
+Set-Location ..
+```
+
+`dotnet ef` debe estar instalado con una versión compatible con EF Core 10. Si falta la herramienta, instálala una vez con `dotnet tool install --global dotnet-ef --version 10.0.11`. El comando de actualización es una acción explícita del desarrollador y solo debe apuntar a `localhost,1433`; no uses aquí la connection string de Azure. GitHub Actions conserva su aplicación automática de migraciones a Azure SQL. No se aplican migraciones al ejecutar `docker compose up`, al iniciar la API ni desde Copilot.
+
+Para parar el servidor local y conservar sus datos:
+
+```powershell
+docker compose stop sqlserver
+```
+
+No uses `docker compose down -v` si quieres conservar el volumen de datos.

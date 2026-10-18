@@ -85,7 +85,7 @@ Antes de realizar modificaciones, lee obligatoriamente:
 ### Migraciones de base de datos
 
 - Copilot puede generar archivos de migración EF Core cuando una tarea lo requiera, pero no debe aplicarlos a ninguna base de datos ni ejecutar `dotnet ef database update` o scripts equivalentes.
-- La aplicación de migraciones a bases de datos corresponde exclusivamente al pipeline de integración continua configurado para ello.
+- GitHub Actions aplica automáticamente las migraciones a Azure SQL durante el despliegue. El desarrollador puede aplicarlas manualmente a su SQL Server local de Docker mediante una acción explícita; nunca se ejecutan automáticamente al levantar Compose.
 - No agregar aplicación automática de migraciones al iniciar la API (`Database.Migrate()` o equivalente).
 
 ---

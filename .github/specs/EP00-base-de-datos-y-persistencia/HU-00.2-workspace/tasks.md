@@ -259,7 +259,7 @@ La spec validada y sus criterios actuales contienen las decisiones aprobadas del
 - [x] `Down` elimina únicamente los objetos de Workspace añadidos y conserva el esquema Identity.
 - [x] No se añaden `Tasks.ClientId`, `Releases.Status`, `Projects.StartDate`, un índice de `Tasks.ExternalId` ni unicidad para nombres de Client dentro de Organization.
 - [x] No se altera el esquema de `TimeEntries` ni se añaden reglas operativas de archivado, borrado o aislamiento.
-- [x] La migración se genera/revisa y actualiza el snapshot acumulado; únicamente CI la aplica y no hay auto-migración al iniciar la API.
+- [x] La migración se genera/revisa y actualiza el snapshot acumulado; CI la aplica automáticamente al entorno de despliegue. El desarrollador puede aplicarla manualmente a SQL Server local; no hay auto-migración al iniciar la API.
 - [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:

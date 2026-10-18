@@ -108,3 +108,19 @@ Los contextos separados `.github/context/database.md`, `dependency-injection.md`
 - ⚠️ No están disponibles `.github/context/database.md`, `dependency-injection.md`, `frontend-architecture.md` ni `frontend-standards.md`; se usaron los contextos existentes.
 
 **Conclusión de auditoría:** ❌ HU-00.3 no se puede cerrar todavía. Se puede avanzar en tareas sin dependencia de autenticación, pero completar los consumidores de identidad requiere hacer primero HU-00.5/T14-T15 y resolver sus gates técnicos. La integración funcional de esta HU debe reanudarse después de esos entregables; no se recomienda cambiar la spec para fingir independencia.
+
+---
+
+## Aclaración de planificación — Aplicación manual local de migraciones (2026-10-18)
+
+**Decisión PO:** GitHub Actions conserva la aplicación automática de migraciones a Azure SQL durante el despliegue. El desarrollador puede aplicar migraciones manualmente a SQL Server local de Docker cuando lo necesite. No se permite auto-migración al iniciar la API ni al levantar Compose; Copilot no ejecuta ni aplica migraciones.
+
+### Coherencia validada
+
+- ✅ CA-13 distingue la aplicación automática de CI en Azure de la acción manual local del desarrollador.
+- ✅ T36 asigna la documentación del flujo local y fija `localhost,1433` como destino, sin reutilizar la connection string de Azure ni exponer credenciales.
+- ✅ T22 continúa generando y revisando la migración; no la aplica. El workflow de despliegue existente conserva su destino Azure.
+- ✅ Las guías de agente/proceso y las tareas vigentes de migración se alinean con la excepción local manual.
+- ✅ La API y Compose no aplican migraciones automáticamente.
+
+**Bloqueantes de planificación para este cambio:** 0. T36 queda pendiente de implementación. No se ejecutaron builds, tests, comandos EF ni migraciones; la base local no se inició ni modificó.

@@ -217,7 +217,7 @@ Cuando una spec cree o modifique entidades, el `decomposer` debe incluir, cuando
 2. Tarea de configuración Fluent API.
 3. Tarea de repositorio.
 4. Tarea de registro DI.
-5. Tarea para generar y revisar la migración EF Core; su aplicación corresponde exclusivamente al pipeline de CI.
+5. Tarea para generar y revisar la migración EF Core; especifica si CI la aplica automáticamente al entorno de despliegue y si el desarrollador puede aplicarla manualmente a SQL Server local. Nunca planifiques auto-migración al iniciar la API.
 6. Criterio de validación con build.
 
 La tecnología debe quedar indicada en `tasks.md`:

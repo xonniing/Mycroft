@@ -132,7 +132,7 @@
 
 ### Objetivo
 
-> Generar y revisar la migración para las tablas e índices de auditoría y telemetría aprobados; solo CI la aplica.
+> Generar y revisar la migración para las tablas e índices de auditoría y telemetría aprobados; CI la aplica automáticamente al entorno de despliegue y el desarrollador puede aplicarla manualmente a SQL Server local.
 
 ### Archivos a Crear
 
@@ -168,7 +168,7 @@
 
 ### Notas de Implementación
 
-> La migración se genera contra el único `MycroftDbContext` y se revisa como artefacto; solo el pipeline de CI puede aplicarla. No ejecutar comandos locales para aplicar migraciones ni añadir auto-migración al iniciar la API.
+> La migración se genera contra el único `MycroftDbContext` y se revisa como artefacto. GitHub Actions la aplica automáticamente a Azure SQL; el desarrollador puede aplicarla manualmente a SQL Server local. No añadir auto-migración al iniciar la API.
 
 ## TASK-020: Provisionar permisos append-only para identidad compartida
 

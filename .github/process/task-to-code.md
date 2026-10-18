@@ -136,14 +136,14 @@ Reglas principales:
 - Dapper se usa para consultas complejas u optimizadas.
 - Existe un único `MycroftDbContext`.
 - Las entidades usan Fluent API cuando corresponde.
-- Las migraciones se generan y revisan como artefactos EF Core; únicamente el pipeline de CI las aplica.
+- Las migraciones se generan y revisan como artefactos EF Core; CI las aplica automáticamente al entorno de despliegue y el desarrollador puede aplicarlas manualmente a SQL Server local cuando la spec lo permita.
 - No se aplican migraciones automáticamente desde `Program.cs`.
 - Los repositorios exponen interfaces y se registran mediante DI.
 
 Cuando una tarea modifique persistencia, incluye cuando sea aplicable:
 
 - Configuración Fluent API.
-- Generación y revisión de migración EF Core; su aplicación corresponde exclusivamente a CI.
+- Generación y revisión de migración EF Core; identifica explícitamente la aplicación automática por CI al entorno de despliegue y, si está aprobada, la aplicación manual a SQL Server local.
 - Registro del DbContext o repositorio en DI.
 - Tests de integración si el riesgo lo justifica.
 

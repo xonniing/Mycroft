@@ -2,11 +2,11 @@
 
 ## Resumen
 - Estado de la spec fuente: **Validada por PO el 2026-10-12**. Este backlog reemplaza los IDs y el alcance del backlog anterior.
-- Estado de planificación: **Descompuesta; las tareas que requieren el actor autenticado dependen de `HU-00.5/EP00-HU005-T14` y `HU-00.5/EP00-HU005-T15`**. Se incorporan las decisiones PO del 2026-10-12; este backlog no modifica spec ni reporte.
-- Total de tareas: 35.
+- Estado de planificación: **Descompuesta; las tareas que requieren el actor autenticado dependen de `HU-00.5/EP00-HU005-T14` y `HU-00.5/EP00-HU005-T15`**. Se incorporan las decisiones PO del 2026-10-12 y la aclaración sobre migraciones locales del 2026-10-18.
+- Total de tareas: 36.
 - Capas afectadas: Domain, Application, Infrastructure, Mycroft.Server/API y Frontend, como carpetas/capas temporales dentro del único proyecto backend existente `Mycroft.Server` y del proyecto cliente `mycroft.client`.
-- Archivos previstos: 88 nuevos y 14 existentes modificados (rutas únicas; cada tarea enumera sus rutas).
-- Estimación: 35-70 horas (4.5-9 días laborables).
+- Archivos previstos: 88 nuevos y 15 existentes modificados (rutas únicas; cada tarea enumera sus rutas).
+- Estimación: 36-72 horas (4.5-9 días laborables).
 - Persistencia: EF Core para escrituras; Dapper para la consulta del hilo según arquitectura, con paquete/fábrica explícitos en T18 porque no existen actualmente.
 - Frontend: React/TypeScript existente y `fetch`; no se añaden dependencias de producción. Vitest ya está declarado como framework del proyecto JavaScript; T33 incorpora el mínimo runner/UI testing que falta.
 - Tests: se crean proyecto xUnit y workflow CI SQL Server; T33 añade ejecución CI de tests UI. Compose ya ofrece SQL Server local, pero no existe hoy proyecto de tests ni workflow de pruebas.
@@ -27,7 +27,7 @@
 | CA-10 | EP00-HU003-T04, EP00-HU003-T06, EP00-HU003-T14, EP00-HU003-T15, EP00-HU003-T17, EP00-HU003-T22, EP00-HU003-T23, EP00-HU003-T25, EP00-HU003-T28, EP00-HU003-T30, EP00-HU003-T34 |
 | CA-11 | EP00-HU003-T03, EP00-HU003-T08, EP00-HU003-T19, EP00-HU003-T20, EP00-HU003-T22, EP00-HU003-T24, EP00-HU003-T26, EP00-HU003-T31, EP00-HU003-T35 |
 | CA-12 | EP00-HU003-T11, EP00-HU003-T16, EP00-HU003-T22, EP00-HU003-T23 |
-| CA-13 | EP00-HU003-T22 |
+| CA-13 | EP00-HU003-T22, EP00-HU003-T36 |
 
 Las tareas de pruebas no convierten un criterio en satisfecho por estar planificadas: CA-4 y CA-5 requieren ejecución reproducible y resultados verificables.
 
@@ -519,12 +519,12 @@ Las tareas de pruebas no convierten un criterio en satisfecho por estar planific
 - Crear: `Mycroft.Server/Infrastructure/Persistence/Migrations/Scripts/<timestamp>_AddCoreTrackingSchema.sql`
 - Modificar: `Mycroft.Server/Infrastructure/Persistence/Migrations/MycroftDbContextModelSnapshot.cs`
 
-**Descripción**: Generar la migración con el único DbContext y revisar Up/Down, snapshot y script SQL. Down revierte exclusivamente Core Tracking. El script es artefacto de revisión/pipeline; solo CI aplica migraciones.
+**Descripción**: Generar la migración con el único DbContext y revisar Up/Down, snapshot y script SQL. Down revierte exclusivamente Core Tracking. El script es artefacto de revisión/pipeline; CI aplica automáticamente las migraciones a Azure SQL. T36 documenta la aplicación manual explícita en SQL Server local.
 
 **Criterios de aceptación**:
 - [x] Migración/snapshot reflejan las cuatro tablas, candidate keys, FK/constraints tenant e índices; todas las FK son NoAction.
 - [x] TimeEntries referencia Task sin ProjectId; no existen RelatedType/RelatedId, CommentAttachment ni StoragePath.
-- [x] Esta tarea solo genera/revisa la migración y no la aplica localmente; únicamente CI la aplica. No se agrega `Database.Migrate()` al inicio de la API; `dotnet build Mycroft.slnx` termina sin errores.
+- [x] Esta tarea genera/revisa la migración sin aplicarla. CI la aplica automáticamente a Azure SQL; T36 permite al desarrollador aplicarla manualmente a SQL Server local. No se agrega `Database.Migrate()` al inicio de la API ni ejecución al levantar Compose; `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; los cuatro `.github/context/database/DB_Module_*.md`; `.github/copilot-instructions.md`; spec HU-00.3; `HU-00.2/TASK-009` y migraciones actuales.
 
@@ -834,11 +834,31 @@ Las tareas de pruebas no convierten un criterio en satisfecho por estar planific
 
 **Contexto a leer**: `.github/context/coding-standards.md`; spec HU-00.3; RF03; RF16; RNF06; `mycroft.client/src/features/collaboration/`.
 
+### [EP00-HU003-T36] [Documentación] Preparar el flujo manual de migraciones en SQL local
+**Capa**: Infrastructure / Developer Experience
+**Tipo Azure DevOps**: Task
+**Dependencias**: `EP00-HU003-T22`
+**Criterios de aceptación cubiertos**: CA-13
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Modificar: `.github/docs/non-functional-requirement/RNF04_Docker.md`
+
+**Descripción**: Documentar cómo levantar únicamente SQL Server mediante Compose y cómo el desarrollador puede crear/aplicar manualmente el esquema acumulado de EF Core en el contenedor local cuando lo necesite. No añadir automatización a Compose, al arranque de la API ni a scripts ejecutados automáticamente. Mantener sin cambios el workflow que aplica migraciones a Azure SQL.
+
+**Criterios de aceptación**:
+- [ ] La guía usa el servicio Compose `sqlserver`, conserva la persistencia existente y conecta desde el host a `localhost,1433`.
+- [ ] La aplicación local se realiza solo por un comando explícito del desarrollador dirigido a la base local; la guía no usa la connection string de Azure ni expone credenciales.
+- [ ] El proceso no aplica migraciones al iniciar la API ni al levantar Compose; GitHub Actions sigue aplicándolas automáticamente a Azure SQL.
+
+**Contexto a leer**: `.github/context/architecture.md`; `.github/copilot-instructions.md`; `docker-compose.yml`; `Mycroft.Server/Infrastructure/Persistence/MycroftDbContextFactory.cs`; workflow `.github/workflows/deploy-aca.yml`.
+
 ## Puntos abiertos
 
+- **Migración local manual**: T36 debe documentar el arranque exclusivo del servicio SQL Server local y la aplicación manual de las migraciones contra `localhost`; no se automatiza desde Compose ni desde la API. GitHub Actions conserva la aplicación automática a Azure SQL.
 - **Riesgo residual aceptado por PO: reconciliación de archivos huérfanos (T08/T20)**. La HU mantiene compensación inmediata tras fallos y registra los fallos de compensación; nunca responde éxito si la carga no completó. No se añade un barrido ni mecanismo durable de reconciliación a este alcance. Un objeto puede quedar huérfano si falla también la limpieza compensatoria; su detección y recuperación quedan fuera de HU-00.3 y requieren planificación independiente, sin borrar objetos mientras puedan pertenecer a cargas activas.
 - **Dependencia externa: autenticación**. El contrato confiable de usuario actual y su adaptador al principal JWT validado se planifican en `HU-00.5/EP00-HU005-T14` y `HU-00.5/EP00-HU005-T15`; la integración de endpoints que obtienen actor autenticado (T05–T08, T23–T24) depende de esos entregables. HU-00.1 aporta persistencia de Identity, no autenticación. No se simulan JWT/Claims como sustituto ni se acepta `UserId` del payload.
 - **Dapper en el estado actual**: `Mycroft.Server.csproj` no incluye Dapper y no existe connection factory. La decisión arquitectónica para el listado puro de Comments es Dapper con JOIN a Users y solo `FullName`; T18 crea paquete/fábrica y T21 registra la dependencia. Mantener toda consulta SQL tras interfaces de repositorio/servicio, nunca en Controllers; no añadir `AvatarUrl`.
 - **Pruebas aún no verificadas**: no hay actualmente proyecto xUnit, workflow de pruebas ni runner UI instalado. T27 crea el workflow SQL Server y T33 añade Vitest/UI; el `.esproj` ya declara Vitest y las guías locales prescriben React Testing Library. CA-4/CA-5 y las pruebas de T28-T35 no se consideran satisfechas hasta que sus suites pasen reproduciblemente en CI.
 - **Validación y documentación**: T05-T09 asignan validadores FluentValidation para campos requeridos y su registro manual, conservando las invariantes de Domain; T23-T24 asignan metadata OpenAPI/XML con soporte ya presente, sin paquete Swagger adicional; T25-T26 limitan JSDoc a funciones exportadas con reglas/efectos no obvios. Estos criterios siguen pendientes de implementación.
-- **Migraciones**: esta HU genera y revisa migración, snapshot y script. Solo CI aplica migraciones; no ejecutar ni planificar `database update` local, aplicar scripts manualmente ni auto-migrar al iniciar la API.
+- **Migraciones**: esta HU genera y revisa migración, snapshot y script. CI las aplica automáticamente a Azure SQL; el desarrollador puede aplicarlas manualmente a SQL Server local siguiendo T36. No se auto-aplican al iniciar la API ni al levantar Compose; Copilot no ejecuta ni aplica migraciones.

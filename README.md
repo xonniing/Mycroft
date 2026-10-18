@@ -5,38 +5,40 @@
 [![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927?logo=microsoft-sql-server&logoColor=white)](https://www.microsoft.com/sql-server)
 [![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 
-**Mycroft** es una plataforma SaaS B2B corporativa "Enterprise-Grade" de alto rendimiento para la gestión de proyectos, control de tiempos (Time Tracking) e integración bidireccional asíncrona con Azure DevOps. El sistema está diseñado sobre un modelo de multi-tenancy estricto que garantiza el aislamiento absoluto de los datos por empresa cliente (Organization/Tenant), operando con latencias óptimas mediante una arquitectura desacoplada y soberana.
+**Mycroft** es una plataforma SaaS B2B para gestión de proyectos, seguimiento de trabajo y control horario. El repositorio está en desarrollo: actualmente concentra su implementación en los modelos y la persistencia de varios dominios y en el flujo de autenticación con segundo factor. Las funciones de producto descritas en los requisitos no deben interpretarse como todas disponibles.
 
 ---
 
-## 🏗️ Stack Tecnológico Principal
+## Stack Tecnológico
 
-| Componente | Tecnología | Versión | Uso clave |
-| :--- | :--- | :--- | :--- |
-| **Backend API** | .NET Core | 10.0 | API soberana, control de lógica y orquestación |
-| **Lenguaje** | C# | 12 | Sintaxis moderna, tipado estricto, alto rendimiento |
-| **Base de Datos** | SQL Server | 2022-latest | Base de datos relacional transaccional soberana |
-| **ORM Escritura** | EF Core | 10.0 | Operaciones transaccionales y protección de dominio |
-| **ORM Lectura** | Dapper | 2.x | Consultas de lectura directa ultrarrápidas |
-| **Frontend** | React | 19.0 | SPA reactiva y desacoplada |
-| **Gestión Estado** | TanStack Query | v5 | Sincronización automática de Server-State y UI Optimista |
-| **Estilos UI** | Tailwind CSS | v4 | Utility-first CSS para diseño moderno y responsive |
-| **Contenedores** | Docker | Compose v3 | Entorno local homogéneo y desplegable |
+| Componente | Tecnología | Uso |
+| :--- | :--- | :--- |
+| API | ASP.NET Core sobre .NET 10 | API REST y alojamiento de los archivos estáticos del cliente |
+| Lenguaje backend | C# 12 | Código de API, dominio y persistencia |
+| Persistencia | Entity Framework Core 10 | Contexto SQL Server, configuraciones y migraciones |
+| Base de datos | SQL Server 2022 | Persistencia relacional y servicio disponible en Docker Compose |
+| Validación | FluentValidation 12 | Validación de solicitudes en Application |
+| Autenticación | JWT Bearer y OTP por correo | Acceso en dos pasos para cuentas existentes |
+| Cliente | React 19, TypeScript 6 y Vite 8 | SPA con interfaz de autenticación |
+| Pruebas | xUnit, Vitest y Testing Library | Pruebas unitarias de backend y cliente |
+| Contenedores | Docker y Docker Compose | Construcción de API/cliente y servicio de SQL Server |
 
 ---
 
-## 📐 Pilares de la Arquitectura
+## Estado del Desarrollo
 
-Mycroft no utiliza capas técnicas genéricas, sino una arquitectura adaptada a las necesidades reales de escalabilidad y mantenibilidad:
+- **Identidad y organizaciones:** entidades y persistencia base implementadas.
+- **Workspace:** entidades, configuraciones EF Core y migración generada; la verificación contra SQL Server/CI es independiente de la revisión estática.
+- **Auditoría:** entidades, mappings y artefactos de migración para logs implementados. El enforcement operativo de permisos append-only se configura fuera de EF Core.
+- **Autenticación:** la API y la SPA incluyen login, OTP por email, reenvío y emisión de access token. El flujo requiere configuración de JWT, OTP y SMTP; siguen pendientes las validaciones de integración con servicios reales y SQL Server.
+- **Core Tracking:** existen modelos y parte de la persistencia, pero la HU no está completa: faltan flujos de API, almacenamiento de adjuntos, partes de concurrencia e interfaz de usuario.
+- **Dashboard, gestión funcional de tareas y sincronización Azure DevOps:** forman parte de los requisitos del producto, pero no están implementados de extremo a extremo.
 
-1. **Modular Monolith & Vertical Slicing**: El código se agrupa en torno a dominios de negocio (módulos independientes como Identity, Workspace, Tracking y Cross-Cutting) en lugar de capas puramente técnicas.
-2. **Clean Architecture**: Dentro de cada "rodaja vertical", las dependencias fluyen estrictamente hacia el interior:
-   `Domain ➔ Application ➔ Infrastructure ➔ API (Endpoints)`
-3. **CQRS Híbrido**:
-   - **Escrituras (Commands)**: Gestionadas por Entity Framework Core, validando reglas de dominio complejas mediante Smart Enums y value objects ($< 600\text{ms}$).
-   - **Lecturas (Queries)**: Resueltas mediante Dapper, ejecutando SQL parametrizado de alto rendimiento proyectando directamente a Flat DTOs ($< 300\text{ms}$).
-4. **Pipeline Automatizado con MediatR**: Las peticiones de negocio son interceptadas automáticamente por Behaviors transversales para logging de telemetría y validaciones pre-ejecución con FluentValidation.
-5. **Anti-Corruption Layer (ACL) para Azure DevOps**: Un adaptador aislado gestiona la sincronización bidireccional asíncrona mediante políticas de resiliencia avanzadas (Polly retry + circuit breaker) para proteger el dominio soberano del proyecto.
+Las migraciones EF Core se generan como artefactos y no se aplican automáticamente al iniciar la API.
+
+## Arquitectura Actual
+
+`Mycroft.Server` es un único proyecto ASP.NET Core. Las carpetas `Domain`, `Application` e `Infrastructure` organizan el código dentro de ese host; no son proyectos compilados independientes. EF Core es el mecanismo de persistencia usado actualmente. Dapper, MediatR, TanStack Query, Tailwind CSS y Polly aparecen en documentación de arquitectura o requisitos, pero no forman parte del stack de dependencias actual.
 
 ---
 
@@ -46,20 +48,17 @@ El espacio de trabajo está organizado de forma limpia separando el frontend del
 
 ```text
 Mycroft/
-├── Dockerfile                             # Multi-stage de producción
-├── Mycroft.slnx                           # Solución moderna de .NET 10
-├── Mycroft.Server/                        # Proyecto de Backend (ASP.NET Core Web API)
-│   ├── Controllers/                       # Capa Endpoints
-│   ├── Properties/                        # Configuraciones de lanzamiento local
-│   ├── appsettings.json                   # Propiedades de configuración de la API
-│   └── Program.cs                         # Punto de entrada y composición de DI
-├── mycroft.client/                        # Proyecto de Frontend (React SPAs con Vite)
-│   ├── public/                            # Recursos públicos estáticos
-│   ├── src/                               # Código fuente TypeScript
-│   └── package.json                       # Dependencias React 19 y scripts
-└── .github/                               # Repositorio de especificaciones técnicas
-    ├── context/                           # Políticas, estándares de código y base de datos
-    └── docs/                              # Requisitos funcionales, no funcionales e índice
+├── Dockerfile
+├── docker-compose.yml                     # API y SQL Server
+├── Mycroft.slnx
+├── Mycroft.Server/                        # Host ASP.NET Core; capas como carpetas
+│   ├── Application/
+│   ├── Controllers/
+│   ├── Domain/
+│   └── Infrastructure/                    # EF Core, migraciones y seguridad
+├── mycroft.client/                        # React, TypeScript, Vite y feature auth
+├── tests/Unit/                             # Pruebas unitarias backend
+└── .github/                               # Contexto, requisitos y specs de EP00
 ```
 
 ---
@@ -67,43 +66,48 @@ Mycroft/
 ## 🚦 Primeros Pasos
 
 ### Prerrequisitos
-- [.NET Core SDK 10](https://dotnet.microsoft.com/download) instalado localmente.
-- [Node.js](https://nodejs.org/) (versión LTS recomendada).
-- [Docker Desktop](https://www.docker.com/products/docker-desktop) instalado y en ejecución.
+- [.NET SDK 10](https://dotnet.microsoft.com/download).
+- [Node.js](https://nodejs.org/) y npm (Node 20 se usa en la imagen de build).
+- [Docker Desktop](https://www.docker.com/products/docker-desktop), si vas a usar Compose.
 
 ---
 
-### Opción A: Despliegue Rápido (Docker Compose)
-Desde la raíz del proyecto, ejecuta el siguiente comando para levantar la base de datos de SQL Server, la API y el cliente React:
+### Docker Compose
+
+Desde la raíz, crea `.env` a partir de `.env.example` y define una contraseña segura para SQL Server. La API también necesita los valores de `Authentication:Jwt` y `Authentication:Otp`; el login requiere además la configuración SMTP. No guardes secretos en Git.
 
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
-- **Aplicación Frontend**: accesible en `http://localhost:3000`
-- **Documentación de API / Swagger**: accesible en `http://localhost:5000/swagger`
-- **Base de Datos SQL Server**: accesible en el puerto local `1433`
+
+Compose inicia `sqlserver` y `mycroft-api`. El Dockerfile compila el cliente React y lo incluye en la imagen de la API; no hay un contenedor frontend separado.
+
+- **Aplicación y API:** `http://localhost:8080`
+- **SQL Server:** puerto `1433`
+- **OpenAPI:** `/openapi/v1.json`, solo en entorno Development. No se configura Swagger UI.
 
 ---
 
 ### Opción B: Ejecución Manual en Desarrollo
 
-#### 1. Base de Datos (SQL Server)
-Levanta únicamente el contenedor de persistencia:
+#### 1. SQL Server
+
+Levanta el servicio de base de datos definido en Compose:
+
 ```bash
-docker compose up mycroft-db -d
+docker compose up sqlserver -d
 ```
 
-#### 2. Configuración y Ejecución del Backend
-Navega al directorio del backend y configura las variables de conexión en `Mycroft.Server/appsettings.Development.json` o mediante User Secrets de .NET:
+#### 2. API y cliente
+
+Configura `ConnectionStrings:DefaultConnection`, `Authentication:Jwt` y `Authentication:Otp` mediante User Secrets o variables de entorno. Para probar el login, configura también el transporte SMTP. Después, desde la raíz:
 
 ```bash
-cd Mycroft.Server
 dotnet restore
 dotnet run
 ```
 
-#### 3. Configuración y Ejecución del Frontend
-Navega al directorio del cliente, instala las dependencias de Node.js y arranca el entorno de desarrollo con Vite:
+El perfil de desarrollo de ASP.NET Core utiliza el proxy SPA de Vite. También puedes ejecutar el cliente por separado:
 
 ```bash
 cd mycroft.client
@@ -111,14 +115,16 @@ npm install
 npm run dev
 ```
 
+Para validar el cliente, ejecuta `npm run build`, `npm run lint` y `npm run test` desde `mycroft.client`. Para las pruebas unitarias de backend, ejecuta `dotnet test Mycroft.slnx`.
+
 ---
 
 ## 📖 Centro de Documentación y Especificaciones
 
-Toda la lógica de negocio, arquitectura y modelos de datos están completamente autodocumentados dentro de la carpeta `.github`. Puedes examinar cada aspecto utilizando el siguiente índice estructurado:
+La carpeta `.github` contiene requisitos funcionales, decisiones de arquitectura, diccionarios de datos y especificaciones de historias de usuario. Los requisitos describen el alcance previsto; consulta el estado de desarrollo anterior para distinguirlo de lo que está implementado.
 
 ### 🧩 Arquitectura de Referencia
-- **Visión Técnica Detallada**: consulta [.github/context/architecture.md](.github/context/architecture.md) para comprender los patrones de CQRS, Behaviors y Single Source of Truth (SSoT) entre el cliente y el servidor.
+- **Visión técnica y objetivo arquitectónico**: [.github/context/architecture.md](.github/context/architecture.md).
 - **Estilo Arquitectónico Global**: revisa [.github/docs/architecture/Arquitectura_Mycroft.md](.github/docs/architecture/Arquitectura_Mycroft.md).
 - **Convenciones y Estándares de Código**: se detallan políticas estrictas de estilo en [.github/context/coding-standards.md](.github/context/coding-standards.md).
 
@@ -135,8 +141,8 @@ Accede directamente a la definición detallada de cada requerimiento funcional r
 - **RF 02: Dashboard Principal** ➔ [.github/docs/functional-requirement/RF02_Dashboard_Home.md](.github/docs/functional-requirement/RF02_Dashboard_Home.md)
 - **RF 03: Motor de Gestión de Tareas** ➔ [.github/docs/functional-requirement/RF03_Task_Engine.md](.github/docs/functional-requirement/RF03_Task_Engine.md)
 - **RF 04: Asistente con IA Grok** ➔ [.github/docs/functional-requirement/RF04_AI_Assistant_Task.md](.github/docs/functional-requirement/RF04_AI_Assistant_Task.md)
-- **RF 05: Sistema de Papelera y Borrado Lógico** ➔ [.github/docs/functional-requirement/RF05_Trash_System.md](.github/docs/functional-requirement/RF05_Trash_System.md)
-- **RF 06: Auditoría de Acciones críticas** ➔ [.github/docs/functional-requirement/RF06_Action_Auditing.md](.github/docs/functional-requirement/RF06_Action_Auditing.md)
+- **RF 05: Sistema de Papelera y Borrado Lógico** ➔ [.github/docs/functional-requirement/RF05_Trash_Management.md](.github/docs/functional-requirement/RF05_Trash_Management.md)
+- **RF 06: Auditoría de Acciones críticas** ➔ [.github/docs/functional-requirement/RF06_Audit_Logs.md](.github/docs/functional-requirement/RF06_Audit_Logs.md)
 - **RF 07: Sincronización con Azure DevOps** ➔ [.github/docs/functional-requirement/RF07_Sync_Azure_Dev_Ops.md](.github/docs/functional-requirement/RF07_Sync_Azure_Dev_Ops.md)
 - **RF 08: Grid de Tareas Complejo** ➔ [.github/docs/functional-requirement/RF08_Task_Grid_Filter.md](.github/docs/functional-requirement/RF08_Task_Grid_Filter.md)
 - **RF 09: Planificador tipo Calendario** ➔ [.github/docs/functional-requirement/RF09_Calendar_Planning.md](.github/docs/functional-requirement/RF09_Calendar_Planning.md)
@@ -155,14 +161,14 @@ Conoce los estándares de ingeniería aplicados:
 - **RNF 02: Rendimiento y Acuerdo de Nivel de Servicio (SLA)** ➔ [.github/docs/non-functional-requirement/RNF02_Performance_CQRS.md](.github/docs/non-functional-requirement/RNF02_Performance_CQRS.md)
 - **RNF 03: Mitigaciones de Seguridad y Vulnerabilidades** ➔ [.github/docs/non-functional-requirement/RNF03_Secutiry_Auditing.md](.github/docs/non-functional-requirement/RNF03_Secutiry_Auditing.md)
 - **RNF 04: Configuración de Orquestación Docker** ➔ [.github/docs/non-functional-requirement/RNF04_Docker.md](.github/docs/non-functional-requirement/RNF04_Docker.md)
-- **RNF 05: Resiliencia del Cliente Azure DevOps** ➔ [.github/docs/non-functional-requirement/RNF05_Resilience_ADO.md](.github/docs/non-functional-requirement/RNF05_Resilience_ADO.md)
+- **RNF 05: Resiliencia del Cliente Azure DevOps** ➔ [.github/docs/non-functional-requirement/RNF05_Azure_DevOps_Resilience.md](.github/docs/non-functional-requirement/RNF05_Azure_DevOps_Resilience.md)
 - **RNF 06: Motor y Validación de Archivos Adjuntos** ➔ [.github/docs/non-functional-requirement/RNF06_File_Management.md](.github/docs/non-functional-requirement/RNF06_File_Management.md)
 
 ---
 
 ## 🎯 Reglas de Oro del Proyecto
 Para mantener la integridad estructural del código, cualquier contribución debe cumplir estrictamente estos puntos:
-1. **Extender, Nunca Duplicar**: Antes de levantar servicios, lógica de mapeo o repositorios adicionales, valide si la abstracción genérica de la entidad ya está modelada en el módulo de infraestructura de dominio.
+1. **Extender, nunca duplicar**: Reutiliza las entidades, servicios y repositorios existentes antes de añadir nuevas abstracciones.
 2. **Dependencias Hacia Adentro**: Las capas internas jamás dependen de las externas. La lógica de negocio (`Domain` / `Application`) tiene que permanecer pura, aislada de drivers específicos de persistencia, bibliotecas gráficas o conexiones de red externas.
-3. **Validación Temprana**: Use el pipeline de MediatR para abortar peticiones estructuralmente defectuosas en la API antes de instanciar o solicitar recursos transaccionales a SQL Server.
-4. **Soberanía Absoluta del Dato**: Mycroft persiste y rige sus tiempos y estructuras Kanban localmente. Las integraciones con Azure DevOps representan una sincronización externa de valor añadido, controlada preventivamente en resiliencia por el patrón *Anti-Corruption Layer*.
+3. **Validación temprana**: valida las entradas antes de ejecutar operaciones de persistencia y conserva las reglas de dominio en sus capas correspondientes.
+4. **Soberanía del dato**: el objetivo es mantener los datos de trabajo en Mycroft y aislar las futuras integraciones externas detrás de adaptadores.

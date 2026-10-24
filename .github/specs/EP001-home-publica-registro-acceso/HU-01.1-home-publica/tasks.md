@@ -1,13 +1,14 @@
 # Tareas — HU-01.1 Home pública de Mycroft
 
 ## Resumen
-- Total de tareas: 2.
-- Capas afectadas: Frontend.
+- Total de tareas: 3.
+- Capas afectadas: Frontend, Mycroft.Server y configuración de desarrollo.
 - Archivos a crear: 3.
-- Archivos a modificar: 4.
-- Estimación total: 2-4 horas (0.25-0.5 días laborables).
+- Archivos a modificar: 6.
+- Archivos a eliminar: 3.
+- Estimación total: 3-6 horas (0.375-0.75 días laborables).
 - Validación PO: spec aprobada el 2026-10-23; dirección visual Azure/pastel confirmada y registrada en `spec.md` el 2026-10-24.
-- Conteo: se modifican 4 archivos preexistentes y se crean 3; `PublicHomePage.tsx` se crea en T01 y se amplía en T02.
+- Conteo: se modifican 6 archivos preexistentes, se crean 3 y se eliminan 3; `PublicHomePage.tsx` se crea en T01 y se amplía en T02.
 
 ## Trazabilidad de criterios
 
@@ -20,10 +21,12 @@
 | CA-5 | EP001-HU-01.1-T02 |
 | CA-6 | EP001-HU-01.1-T01 |
 | CA-7 | EP001-HU-01.1-T01 |
+| CA-8 | EP001-HU-01.1-T03 |
 | FE-1 | EP001-HU-01.1-T02 |
 
 ## Tabla de contenidos
 - [Frontend](#frontend)
+- [Configuración de desarrollo](#configuración-de-desarrollo)
 
 ## Frontend
 
@@ -97,6 +100,46 @@ Crear la landing pública en español con una presentación breve del producto, 
 - `mycroft.client/src/features/auth/components/AuthPage.tsx`
 - `mycroft.client/src/features/auth/components/AuthPage.test.tsx`
 
+## Configuración de desarrollo
+
+### [EP001-HU-01.1-T03] [Configuración] Abrir la Home pública desde los perfiles de desarrollo
+
+**Capa**: Mycroft.Server / Frontend (configuración de desarrollo)  
+**Tipo Azure DevOps**: Task  
+**Dependencias**: EP001-HU-01.1-T01, EP001-HU-01.1-T02  
+**Criterios de aceptación cubiertos**: CA-8  
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Modificar: `Mycroft.Server/Properties/launchSettings.json`
+- Modificar: `mycroft.client/vite.config.ts`
+- Eliminar: `Mycroft.Server/Controllers/WeatherForecastController.cs`
+- Eliminar: `Mycroft.Server/WeatherForecast.cs`
+- Eliminar: `Mycroft.Server/Mycroft.Server.http`
+
+**Descripción**:
+Configurar los perfiles `http` y `https` para abrir el navegador en `/` al iniciar en desarrollo. Retirar el endpoint y modelo WeatherForecast de plantilla, la petición de ejemplo del archivo `.http` y el proxy obsoleto `^/weatherforecast` de Vite. Conservar intacto el proxy `^/api`. El backend ya configura `UseDefaultFiles`, `UseStaticFiles` y `MapFallbackToFile("/index.html").AllowAnonymous()`; no duplicar ni modificar ese fallback salvo que la validación revele que no sirve la SPA. No crear pruebas de integración nuevas: el inicio del perfil y la resolución de la Home requieren comprobación HTTP/manual.
+
+**Criterios de aceptación**:
+- [ ] Los perfiles `http` y `https` habilitan la apertura del navegador y establecen `/` como URL inicial.
+- [ ] Se eliminan el controlador y modelo WeatherForecast de plantilla y la petición de ejemplo contenida en `Mycroft.Server.http`.
+- [ ] Vite ya no configura el proxy `^/weatherforecast` y conserva el proxy `^/api` sin cambios.
+- [ ] Se conserva el fallback SPA existente; al iniciar con cada perfil de desarrollo, la solicitud HTTP a `/` sirve `index.html` y el navegador muestra la Home pública de T01/T02. Una recarga directa en `/` continúa mostrando la Home.
+- [ ] `dotnet build Mycroft.slnx` y `dotnet test Mycroft.slnx` terminan sin errores; `npm run build --prefix mycroft.client`, `npm run lint --prefix mycroft.client` y `npm test --prefix mycroft.client` terminan sin errores.
+- [ ] La comprobación del perfil de inicio y del renderizado de la Home queda documentada como verificación manual HTTP/navegador; no se atribuye a una prueba de integración inexistente.
+
+**Contexto a leer**:
+- `.github/context/architecture.md`
+- `.github/context/coding-standards.md`
+- `.github/copilot-instructions.md`
+- `.github/specs/EP001-home-publica-registro-acceso/HU-01.1-home-publica/spec.md`
+- `Mycroft.Server/Properties/launchSettings.json`
+- `Mycroft.Server/Program.cs`
+- `Mycroft.Server/Controllers/WeatherForecastController.cs`
+- `Mycroft.Server/WeatherForecast.cs`
+- `Mycroft.Server/Mycroft.Server.http`
+- `mycroft.client/vite.config.ts`
+
 ---
 
-**Advertencia de contexto**: no existen `.github/context/frontend-architecture.md` ni `.github/context/frontend-standards.md`; se aplican las convenciones disponibles y la estructura feature-based definida en las instrucciones.
+**Advertencia de contexto**: no existen `.github/context/frontend-architecture.md`, `.github/context/frontend-standards.md`, `.github/context/dependency-injection.md` ni un archivo individual `.github/context/database.md`; sí existen documentos de base de datos bajo `.github/context/database/`. Los contextos frontend ausentes se suplen con las convenciones disponibles y la estructura feature-based de las instrucciones; DI y base de datos no aplican a esta tarea.

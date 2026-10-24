@@ -24,7 +24,7 @@
 ### Flujo Principal
 
 1. Un visitante sin sesión accede a `/`.
-2. El sistema muestra la presentación pública de Mycroft, sus capacidades principales y una sección breve de seguridad.
+2. Al iniciar la aplicación en desarrollo, el navegador abre la ruta raíz `/` y el sistema muestra la Home pública de Mycroft, sus capacidades principales y una sección breve de seguridad.
 3. El visitante selecciona la acción para registrarse y navega a `/register`, o selecciona iniciar sesión y navega a `/login`.
 4. El diseño conserva la dirección visual de la interfaz actual de acceso de Mycroft.
 
@@ -52,6 +52,7 @@
 - [ ] CA-5: La interfaz es utilizable en viewport móvil y escritorio y usa una dirección visual moderna, amigable y ligera: azul Azure con neutros y acentos pastel, manteniendo consistencia con la marca Mycroft sin replicar otras interfaces.
 - [ ] CA-6: Una sesión autenticada que accede a `/` se redirige a `/dashboard`.
 - [ ] CA-7: Mientras RF02 esté pendiente, `/dashboard` está protegido y muestra únicamente el estado provisional de sesión descrito en HU-01.3; no implementa grid, KPIs ni creación de tareas de RF02/RF03.
+- [ ] CA-8: Al iniciar la aplicación con el perfil de desarrollo, el navegador abre `/` y presenta la Home pública para navegar; la respuesta del endpoint de ejemplo WeatherForecast no se utiliza como página de entrada.
 
 ### Mockups / Referencias Visuales
 
@@ -69,6 +70,8 @@
 > La Home solicitada para EP001 es la página pública de entrada, no el dashboard autenticado. Debe presentar brevemente el producto, incluir capacidades y seguridad, y enlazar a registro/login. Se omite el footer legal/contacto mientras no existan contenidos o URLs aprobados. Se usan `/`, `/register`, `/login` y `/dashboard`.
 
 > Dirección visual actualizada el 2026-10-24: azul Azure y tonos neutros/pastel; composición abierta, moderna y amigable, sin panel verde oscuro dominante ni réplica de Notion.
+
+> Inicio de aplicación actualizado el 2026-10-24: el perfil de desarrollo abre la ruta raíz `/`, que presenta la Home pública como entrada de navegación.
 
 ## Ambigüedades Detectadas
 

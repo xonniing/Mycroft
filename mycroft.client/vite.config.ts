@@ -9,10 +9,11 @@ import { env } from 'process';
 const target = env.ASPNETCORE_HTTPS_PORT ? `https://localhost:${env.ASPNETCORE_HTTPS_PORT}` :
     env.ASPNETCORE_URLS ? env.ASPNETCORE_URLS.split(';')[0] : 'https://localhost:7276';
 
-// Configuración de certificados exclusivamente para desarrollo local si estamos corriendo 'vite serve'
-let localHttpsConfig = undefined;
+export default defineConfig(({ command }) => {
+    // Configuración de certificados exclusivamente para desarrollo local.
+    let localHttpsConfig = undefined;
 
-if (env.NODE_ENV !== 'production' && process.argv.includes('serve')) {
+    if (env.NODE_ENV !== 'production' && command === 'serve') {
     const baseFolder =
         env.APPDATA !== undefined && env.APPDATA !== ''
             ? `${env.APPDATA}/ASP.NET/https`
@@ -48,10 +49,10 @@ if (env.NODE_ENV !== 'production' && process.argv.includes('serve')) {
             cert: fs.readFileSync(certFilePath),
         };
     }
-}
+    }
 
-// https://vitejs.dev/config/
-export default defineConfig({
+    // https://vitejs.dev/config/
+    return {
     plugins: [react()],
     resolve: {
         alias: {
@@ -63,13 +64,10 @@ export default defineConfig({
             '^/api': {
                 target,
                 secure: false
-            },
-            '^/weatherforecast': {
-                target,
-                secure: false
             }
         },
         port: parseInt(env.DEV_SERVER_PORT || '50906'),
         https: localHttpsConfig
     }
+    };
 });

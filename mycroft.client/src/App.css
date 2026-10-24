@@ -523,6 +523,20 @@ button {
     }
 }
 
+body:has(.public-home) {
+    min-width: 0;
+    background-color: #f7f9fc;
+    background-image: none;
+}
+
+#root:has(.public-home) {
+    display: block;
+    width: 100%;
+    min-height: 100svh;
+    padding: 0;
+    place-items: unset;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

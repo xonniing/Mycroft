@@ -4,15 +4,16 @@
 - Estado general: ⚠️ **Sin bloqueantes; implementable con advertencias no bloqueantes.**
 - Bloqueantes: 0.
 - Advertencias: 2.
-- Revisión vigente: 2026-10-24. Se cotejaron `spec.md`, `tasks.md`, las instrucciones del repositorio, los contextos disponibles, RF02, las tareas de HU-01.3 y el estado actualizado de implementación comunicado para esta revisión.
+- Revisión vigente: 2026-10-24. Se cotejaron `spec.md`, `tasks.md`, las instrucciones del repositorio, los contextos disponibles, RF02 y las tareas relacionadas de HU-01.3.
 - Validaciones reportadas para esta actualización: Vitest 20/20 en 4 archivos; lint y build frontend exitosos.
+- CA-8/T03: las tareas especifican `launchBrowser` y URL inicial `/` para los perfiles `http` y `https`, retirada del ejemplo WeatherForecast, conservación del proxy `^/api` y comprobación HTTP/manual de la Home y del fallback SPA. Estas comprobaciones de T03 están planificadas; no se ejecutaron durante esta revisión.
 - Playwright visual real en viewports de 320, 360, 390, 681, 720, 760, 820, 1024 y 1440 px: `document.scrollWidth <= document.documentElement.clientWidth` en todos; ninguna fila de capacidades desborda. Capturas móviles a 390 px confirmaron el layout.
 - No se modificaron `spec.md`, `tasks.md`, código ni tests. El único archivo actualizado es este informe.
 
 ## Validaciones ✅
 
 ### Spec ↔ Tasks y trazabilidad CA
-- ✅ La matriz de `tasks.md` asigna tareas a CA-1–CA-7 y FE-1. T01 establece el routing público; T02 construye la Home y cubre sus acciones y estados no disponibles.
+- ✅ La matriz de `tasks.md` asigna tareas a CA-1–CA-8 y FE-1. T01 establece el routing público; T02 construye la Home y cubre sus acciones y estados no disponibles; T03 cubre CA-8.
 - ✅ CA-1–CA-5 tienen requisitos detallados en T01/T02, coherentes con la presentación en español, capacidades, seguridad, ausencia de enlaces legales/contacto y dirección visual confirmada por el PO.
 - ✅ La modificación visual está especificada en `spec.md` y `tasks.md`: azul Azure con neutros y acentos pastel; bloque de seguridad centrado; y footer con marca, copyright y tagline.
 - ✅ La sección de seguridad no muestra rótulo «IDENTIDAD/SEGURIDAD», logo ni CTA; el título y la descripción están centrados.
@@ -29,12 +30,17 @@
 - ✅ Lint y build frontend reportados como exitosos.
 - ✅ CA-5 — Validación responsive real con Playwright en anchos de 320, 360, 390, 681, 720, 760, 820, 1024 y 1440 px; el ancho de scroll del documento no supera el ancho del viewport en ninguno. Ninguna fila de capacidades desborda y las capturas a 390 px confirman el layout móvil.
 - ✅ El resumen de archivos de T01/T02 es consistente: cuatro archivos preexistentes modificados y tres creados; `PublicHomePage.tsx` se crea en T01 y se amplía en T02.
+- ✅ CA-8 queda cubierto por T03: ambos perfiles de desarrollo deben abrir el navegador en `/`; la raíz debe servir la SPA y renderizar la Home, y WeatherForecast no será la página de entrada.
+- ✅ T03 define como validaciones ejecutables `dotnet build`, `dotnet test`, build/lint/test del cliente, y como validación manual separada el inicio con cada perfil, la respuesta HTTP de `/`, la Home renderizada y su recarga directa. No atribuye la comprobación manual a una prueba automatizada inexistente.
+- ✅ La unidad de T03 es coherente: configura el punto de entrada del servidor de desarrollo y elimina la ruta/proxy de plantilla que deja de usarse, conservando el proxy de API y el fallback SPA existentes. Las eliminaciones son limpieza relacionada, aunque por sí solas no son necesarias para satisfacer CA-8.
+- ✅ Conteo consolidado de rutas únicas en las tres tareas: 6 modificadas, 3 creadas y 3 eliminadas. T01 crea `PublicHomePage.tsx` y T02 la amplía; no se cuenta como un archivo preexistente modificado. T03 añade 2 modificaciones (`launchSettings.json`, `vite.config.ts`) y 3 eliminaciones (controlador, modelo y `.http` de WeatherForecast).
 
 ### Arquitectura y alcance
-- ✅ Las tareas son exclusivamente frontend; no introducen persistencia, acceso a datos, servicios backend ni cambios que requieran DI o migraciones.
+- ✅ T01/T02 implementan la Home en frontend; T03 se limita a configuración de desarrollo del host y Vite y a retirar artefactos de plantilla. Ninguna tarea introduce persistencia, acceso a datos ni servicios que requieran DI o migraciones.
 - ✅ La Home y los tipos de ruta siguen el patrón feature-based disponible. La lógica de acceso reutiliza el servicio/API y el hook de autenticación existentes.
 - ✅ RF02 distingue el dashboard operativo de esta Home pública; HU-01.3-T03 mantiene el placeholder sin grid, KPIs ni datos operativos.
 - ✅ CA-6 y CA-7 aparecen en la trazabilidad de HU-01.1 y sus comportamientos detallados están asignados a tareas dependientes de HU-01.3.
+- ✅ T03 modifica configuración de desarrollo del host .NET y de Vite, no agrega capas, acceso a datos ni dependencias de ejecución nuevas. El `Program.cs` existente conserva `UseDefaultFiles`, `UseStaticFiles` y `MapFallbackToFile("/index.html").AllowAnonymous()`; la tarea prohíbe duplicar o alterar ese fallback salvo que la validación detecte que no sirve la SPA.
 
 ### FE-1 — evaluación del bloqueo previo
 - ✅ Se retira el bloqueo previo: ya no es correcto afirmar que falta cubrir el acceso. Hay evidencia tanto del CTA hacia `/login` como del fallo del servicio de login con mensaje y sin éxito simulado.
@@ -53,4 +59,4 @@
 
 - ❓ ¿Cuáles son las URLs legales aprobadas que el PO proporcionará? No se incluyeron todavía; CA-4 exige no inventar destinos y mantener los enlaces fuera de la página hasta recibirlas.
 
-**Conclusión:** FE-1 queda cubierto por los criterios de T02 y las pruebas reportadas. CA-5 cuenta con validación responsive real en los viewports indicados, sin desbordamientos y con capturas móviles confirmatorias. La HU puede avanzar sin bloqueantes; los enlaces legales siguen omitidos conforme a CA-4 hasta recibir URLs aprobadas. Permanecen dos advertencias: la atribución de CA-6/CA-7 a tareas de HU-01.3 y la ausencia de los contextos frontend específicos.
+**Conclusión:** FE-1 queda cubierto por los criterios de T02 y las pruebas reportadas; CA-8 está trazado a T03 con criterios de configuración, build/tests y verificación HTTP/manual explícitos. Mezclar launch settings, el proxy Vite y la retirada del ejemplo WeatherForecast es una unidad de implementación coherente para preparar la Home como entrada de desarrollo y retirar la ruta de plantilla obsoleta. El conteo de archivos es correcto: 6 modificados, 3 creados y 3 eliminados. No hay bloqueantes. Se mantienen las dos advertencias existentes de CA-6/CA-7 y contextos frontend faltantes; los enlaces legales continúan pendientes según CA-4. La comprobación de arranque y navegación de T03 todavía debe realizarse al implementar.

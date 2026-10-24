@@ -1,6 +1,0 @@
-@Mycroft.Server_HostAddress = http://localhost:5212
-
-GET {{Mycroft.Server_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

@@ -7,7 +7,7 @@ Mycroft es un sistema web de gestión de incidencias, tareas y proyectos para ne
 
 ### Administrador de Organización
 Este actor es el punto de entrada de una nueva empresa en Mycroft. Su responsabilidad no es gestionar tareas del día a día, sino asegurar que el ecosistema corporativo esté configurado correctamente. El administrador puede:
-* Gestionar el dominio. Define qué dominios están autorizados para el auto registro o login vía SSO.
+* La gestión de dominios y el acceso corporativo/SSO quedan fuera del MVP actual.
 * Alta, baja y modificación de Managers y Empleados. Es quien decide quien entra y quien sale del sistema.
 * Configura el Organization URL de Azure DevOps y los tokens de acceso globales (PAT) si la integración no es a nivel de usuario individual.
 * Visualiza el uso total de la plataforma.
@@ -63,10 +63,12 @@ Actor técnico que representa la lógica automatizada y el motor de Mycroft. Sus
 * **Audit Log (Registro de Auditoría)**: Historial inalterable que almacena quién realizó cambios críticos en el sistema y en qué momento.
 * **Interoperabilidad**: Capacidad del sistema para exportar datos en formatos estándar como CSV, Excel o mediante una API.
 
-## 3. Flujo de Acceso y Seguridad (Login)
-* **Login Obligatorio**: El sistema requiere autenticación previa para cualquier acción. No existen vistas públicas para tickets ni tareas.
-* **Validación de Dominio**: Solo se permite el acceso si el email del usuario ha sido pre-registrado por el Admin y pertenece a un dominio autorizado.
-* **Segundo Factor (2FA)**: Una vez validadas las credenciales, el sistema exige un código de verificación adicional para conceder el token de acceso.
+## 3. Flujo de Acceso y Seguridad (MVP)
+* **Login Obligatorio**: El sistema requiere autenticación previa para cualquier acción protegida. No existen vistas públicas para tickets ni tareas.
+* **Registro Personal**: Cualquier visitante puede registrarse con un email de formato válido y una contraseña que cumpla la política vigente. Cada cuenta obtiene un workspace personal aislado; no se agrupan usuarios por dominio.
+* **Email no verificado**: El formato del email se valida, pero no se comprueba la titularidad del buzón. El dominio no autoriza acceso a una organización.
+* **Login**: Se autentica con email y contraseña. No se exige segundo factor ni se envían códigos o enlaces por email.
+* **Capacidades diferidas**: Acceso corporativo/SSO, recuperación de contraseña por email y notificaciones por correo no están disponibles en el MVP.
 
 ## 4. Puntos de Duda o Ambigüedades
 
@@ -75,9 +77,8 @@ Actor técnico que representa la lógica automatizada y el motor de Mycroft. Sus
 * **Riesgo:** Inconsistencia de datos entre plataformas.
 * **Acción:** Definir si el Sistema aplicará la política de "el último cambio gana" o si Mycroft será soberano en campos de gestión de tiempos.
 
-### Método de Entrega del 2FA
-* Habiendo definido que el login es obligatorio y restringido, falta elegir el canal para el segundo factor.
-* **Opciones:** Código vía Email corporativo (recomendado por simplicidad) o App de autenticación (OTP).
+### Verificación del email y acceso a organizaciones
+* **Decisión del PO (2026-10-24):** no se verifica la titularidad del email ni se usa el dominio para otorgar acceso corporativo. Cada cuenta nueva obtiene un workspace personal aislado. El login no requiere 2FA por correo.
 
 ### Política de Notificaciones tras Login
 * Al ser obligatorio estar logeado para ver cambios en los tickets, se debe definir la frecuencia de avisos.

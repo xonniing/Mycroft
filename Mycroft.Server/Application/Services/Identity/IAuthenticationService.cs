@@ -4,7 +4,7 @@ namespace Mycroft.Server.Application.Services.Identity;
 
 public interface IAuthenticationService
 {
-    Task<OtpChallengeResponse> LoginAsync(
+    Task<AuthenticationResponse> AuthenticateAsync(
         LoginRequest request,
         CancellationToken cancellationToken = default);
 }

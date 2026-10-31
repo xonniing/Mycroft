@@ -1,15 +1,15 @@
-# 📧 RF 17 (Feature): Sistema de Notificaciones por Email (Asíncrono)
+# 📧 RF 17 (Feature): Sistema de Notificaciones por Email (Diferido)
 
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
-Este módulo garantiza que los usuarios estén al tanto de los cambios críticos en sus tareas sin necesidad de estar conectados a la plataforma. El sistema detecta eventos clave y dispara comunicaciones individuales. Para no penalizar el rendimiento de la aplicación, el proceso de envío se delega a un trabajador en segundo plano (Background Worker).
+Este requisito describe una capacidad futura para notificar cambios críticos en tareas mediante procesamiento asíncrono. **Está diferido y fuera del MVP actual**: Mycroft no envía correo, no requiere dominio propio ni configura SMTP o un proveedor de email. Su implementación requiere una decisión y aprobación posterior del PO.
 
 | Funcionalidad | Prioridad | Justificación Negocio | Implicación Arquitectónica |
 | :--- | :--- | :--- | :--- |
-| **Email por Evento** | **Must-Have** | Reacción inmediata ante bloqueos o cambios. | C#: Eventos de Dominio + SMTP. |
-| **Procesamiento Asíncrono**| **Must-Have** | Evita latencia en la interfaz de usuario. | C#: Background Worker / Colas. |
-| **Preferencias de Usuario** | **Must-Have** | Evita el spam; el usuario decide si quiere avisos. | C#: Propiedad `EmailNotificationsActive`. |
-| **Plantillas HTML** | **Should-Have** | Imagen profesional y lectura clara de los cambios. | C#: Razor Templates o Liquid. |
+| **Email por Evento** | **Diferido** | Reacción futura ante bloqueos o cambios. | Pendiente de decisión de canal/proveedor. |
+| **Procesamiento Asíncrono**| **Diferido** | Evita latencia cuando se habilite el envío. | Diseño pendiente. |
+| **Preferencias de Usuario** | **Diferido** | Permite controlar avisos cuando exista el servicio. | Diseño pendiente. |
+| **Plantillas HTML** | **Diferido** | Presentación de notificaciones si se aprueba el canal. | Diseño pendiente. |
 
 ---
 
@@ -48,6 +48,8 @@ Este módulo garantiza que los usuarios estén al tanto de los cambios críticos
 ---
 
 ## 💻 3. Especificaciones Técnicas (Copilot Guidelines)
+
+> Esta guía técnica no autoriza implementar ni configurar correo en el MVP. Solo aplica si el PO reactiva y prioriza RF17 en una HU futura.
 
 ### 3.1. Frontend (React 19 / Perfil de Usuario)
 * **Ajustes de Notificación:** En la vista de "Mi Perfil" (RF 12), añadir un Toggle/Switch llamado "Recibir notificaciones por email". Este valor se persiste en la tabla `Users` mediante una mutación de TanStack Query.

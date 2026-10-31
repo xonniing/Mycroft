@@ -89,7 +89,7 @@ export function PublicHomePage() {
             <section className="public-security" aria-labelledby="security-title">
                 <div className="security-content">
                     <h2 id="security-title">La confianza empieza con la identidad.</h2>
-                    <p>El acceso incorpora una verificación adicional por código para confirmar cada sesión.</p>
+                    <p>Cada sesión se inicia con credenciales personales y un token de acceso de duración limitada.</p>
                 </div>
             </section>
 

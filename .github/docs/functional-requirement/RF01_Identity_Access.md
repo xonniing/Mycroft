@@ -2,43 +2,39 @@
 
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
-Este módulo es la puerta de entrada a **Mycroft**. Se encarga de validar la identidad del usuario, resolver a qué organización (Tenant) pertenece mediante su dominio de email, y emitir los tokens necesarios para interactuar con la API.
+Este módulo es la puerta de entrada a **Mycroft**. Valida el formato del email y las credenciales de acceso, crea una cuenta personal con su propio workspace aislado y emite los tokens necesarios para interactuar con la API. El email no se usa para inferir la pertenencia a una organización ni acredita la titularidad del buzón.
 
-El sistema soporta dos tipos de acceso:
-- **Corporativo**: el dominio del email coincide con un `Organizations.DomainName` registrado en BD.
-- **Personal (MVP)**: el dominio es público (gmail.com, hotmail.com, etc.). Se permite el registro y se crea automáticamente una organización personal (`IsPersonal = true`) vinculada en exclusiva al usuario.
+En el MVP, todo registro crea un workspace personal aislado (`IsPersonal = true`) vinculado exclusivamente a la cuenta, sin importar el dominio del email. El acceso corporativo y la recuperación de contraseña por correo no están disponibles.
 
 | Funcionalidad | Prioridad | Justificación Negocio |
 | :--- | :--- | :--- |
-| **Login y Resolución de Tenant** | **Must-Have** | Crítico para el acceso y el aislamiento de datos (Multi-Customer). |
-| **Registro Personal (dominios públicos)** | **Must-Have (MVP)** | Permite pruebas y onboarding sin contrato corporativo previo. |
-| **Validación de Dominio Corporativo** | **Must-Have** | Resolución de Tenant corporativo para usuarios B2B. |
-| **Recuperación Contraseña OTP** | **Should-Have** | Autogestión del usuario para reducir carga de soporte. |
+| **Login con email y contraseña** | **Must-Have (MVP)** | Acceso a una cuenta activa con aislamiento por workspace. |
+| **Registro personal aislado** | **Must-Have (MVP)** | Cada cuenta nueva obtiene su propio workspace; no se agrupa por dominio. |
+| **Resolución corporativa por dominio** | **Fuera del MVP** | Requiere un mecanismo validado de asociación y autorización organizativa. |
+| **Recuperación de contraseña por correo** | **Diferido** | No se envían emails ni códigos de verificación en el alcance actual. |
 
 ---
 
 ## 📖 2. Historias de Usuario y Criterios de Aceptación (Gherkin)
 
 ### US-ID-01: Autenticación y Resolución de Entorno
-> **Como** usuario de Mycroft (corporativo o personal),
+> **Como** usuario con una cuenta personal de Mycroft,
 > **Quiero** acceder de forma segura con mi email y contraseña,
 > **Para** gestionar mis proyectos y tareas de forma aislada.
 
 **Criterios de Aceptación:**
 
-* **CA 1.1: Resolución de tipo de cuenta (Dominio).**
-  * **Dado** que un usuario intenta iniciar sesión o registrarse
+* **CA 1.1: Email como identificador, no como prueba de pertenencia.**
+  * **Dado** que un usuario inicia sesión o se registra
   * **Cuando** introduce su correo electrónico
-  * **Entonces** el sistema extrae el dominio del email y consulta `Organizations.DomainName` en BD.
-  * **Y** si el dominio existe → es una cuenta **Corporativa** (flujo B2B).
-  * **Y** si el dominio NO existe (ej. gmail.com, hotmail.com) → es una cuenta **Personal** (flujo MVP).
+  * **Entonces** el sistema valida su formato sintáctico y no utiliza el dominio para asignar una organización ni autorizar acceso corporativo.
 
-* **CA 1.2: Registro de cuenta personal (dominio público).**
-  * **Dado** que un usuario introduce un email de dominio público y una contraseña
+* **CA 1.2: Registro personal aislado.**
+  * **Dado** que un visitante introduce un email sintácticamente válido y una contraseña conforme a la política vigente
   * **Cuando** el email no existe aún en BD
-  * **Entonces** el sistema crea automáticamente una `Organization` con `IsPersonal = true` y `Name = "{FullName}'s Workspace"`
-  * **Y** crea el `User` con `AccountType = Personal` vinculado a esa organización.
-  * **Y** devuelve un JWT con los claims `UserId`, `OrganizationId` y `Role = Employee`.
+  * **Entonces** el sistema crea la cuenta y una `Organization` personal aislada con `IsPersonal = true`, `DomainName = null` y `Name = "{FullName}'s Workspace"`.
+  * **Y** crea el `User` con `AccountType = Personal` y `Role = Admin`, vinculado exclusivamente a esa organización.
+  * **Y** no solicita ni envía código de verificación y no prueba la titularidad del buzón.
 
 * **CA 1.3: Acceso exitoso para usuario pre-registrado.**
   * **Dado** que un usuario introduce su email y contraseña correcta
@@ -52,18 +48,14 @@ El sistema soporta dos tipos de acceso:
   * **Entonces** la API devuelve un error `401 Unauthorized`
   * **Y** la interfaz muestra el mensaje genérico: *"Usuario no autorizado"* (previniendo enumeración de cuentas).
 
-### US-ID-02: Recuperación de Acceso (OTP)
-> **Como** empleado que ha olvidado su contraseña,
-> **Quiero** recuperar mi acceso mediante un código de validación,
-> **Para** poder entrar al sistema sin depender de un administrador.
+* **CA 1.5: No se requiere verificación por correo para completar el registro o iniciar sesión.**
+  * **Dado** que el email tiene formato válido y las credenciales cumplen las reglas aplicables
+  * **Cuando** se completa el registro o se autentica una cuenta activa
+  * **Entonces** no se envían emails, OTP ni enlaces de activación como parte del flujo.
 
-**Criterios de Aceptación:**
+### US-ID-02: Recuperación de Contraseña (Diferida)
 
-* **CA 2.1: Generación y caducidad de OTP.**
-  * **Dado** que un usuario solicita recuperar su contraseña
-  * **Cuando** introduce su email corporativo válido
-  * **Entonces** el sistema genera un token OTP numérico (6 dígitos)
-  * **Y** lo almacena con una validez estricta de **15 minutos**.
+La recuperación de contraseña mediante email no está disponible en el MVP. Esta historia queda diferida hasta que se apruebe un canal de correo y su configuración. No se generan OTP ni enlaces de recuperación en el alcance actual.
 
 ---
 
@@ -78,19 +70,8 @@ Esta sección define las directrices arquitectónicas para el código generado e
 * **Gestión de Sesión:** El token JWT recibido debe inyectarse en el estado de `Zustand` (o Contexto) y configurarse en los **Interceptors de Axios** (`Authorization: Bearer <token>`) para futuras peticiones.
 
 ### 3.2. Backend (C# .NET 10 / API)
-* **Resolución de tipo de cuenta (Application Layer):**
-  * Extraer el dominio del email (`email.Split('@')[1]`).
-  * Consultar `Organizations` por `DomainName` via Dapper (lectura rápida).
-  * Si existe → flujo corporativo: verificar que el usuario está pre-registrado en esa organización.
-  * Si no existe → flujo personal: auto-registro permitido, crear `Organization` + `User` en una sola transacción EF Core.
-* **Validación (Application Layer):** Crear un `LoginCommandValidator` y `RegisterPersonalCommandValidator` usando **FluentValidation** para validar el formato del email y que la contraseña cumpla la política mínima de seguridad.
-* **Lógica de Dominio:**
-  * Se debe consultar a la base de datos (vía EF Core) si el email existe y si `IsDeleted == false`.
-  * La contraseña debe verificarse contra el hash almacenado usando BCrypt.
-* **Auto-creación de Tenant Personal:**
-  * La `Organization` personal se crea con `IsPersonal = true`, `Name = "{FullName}'s Workspace"` y `DomainName = null`.
-  * El `User` se crea con `AccountType = Personal` (valor `2` del enum).
-* **Generación JWT (Security):**
-  * El token JWT debe incluir obligatoriamente los claims: `UserId`, `OrganizationId`, `AccountType` y `Role`.
-  * El tiempo de expiración (TTL) del JWT debe ser corto (1 hora), configurado en `appsettings.json`.
-* **OTP Generation:** El token de 6 dígitos debe guardarse en `IMemoryCache` o la base de datos vinculado al `UserId`, con `DateTimeOffset` de 15 minutos de validez.
+* **Validación (Application Layer):** Validar formato sintáctico del email y política de contraseña para registro; validar email y contraseña para login.
+* **Lógica de Dominio:** Consultar si el email existe y si la cuenta está activa (`IsDeleted == false`); verificar la contraseña contra el hash almacenado usando BCrypt.
+* **Alta personal aislada:** Crear la organización personal (`IsPersonal = true`, `DomainName = null`) y el usuario `AccountType = Personal` en una única operación consistente. No consultar ni asignar organización por dominio y no agrupar cuentas.
+* **Generación JWT (Security):** Emitir el token después de un login exitoso, incluyendo los claims requeridos por el contrato de autenticación. El registro no inicia sesión automáticamente.
+* **Verificación y comunicación:** El MVP no envía emails, OTP ni enlaces de activación/recuperación.

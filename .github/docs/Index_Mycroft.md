@@ -16,7 +16,7 @@ Este documento centraliza la definición de los requerimientos para el desarroll
 
 | ID | Requisito | Descripción Breve |
 | :--- | :--- | :--- |
-| **RF 01** | **Identidad y Acceso** | Login seguro, gestión de perfiles y roles de usuario. |
+| **RF 01** | **Identidad y Acceso** | Registro personal con workspace aislado y login con email/contraseña; sin verificación por correo en el MVP. |
 | **RF 02** | **Dashboard Principal** | Resumen visual de KPIs, tareas pendientes y actividad reciente. |
 | **RF 03** | **Gestión de Tareas** | CRUD completo de tareas con metadatos, prioridades y adjuntos. |
 | **RF 04** | **IA con Grok** | Análisis de tareas y asistencia inteligente en descripciones. |
@@ -32,7 +32,7 @@ Este documento centraliza la definición de los requerimientos para el desarroll
 | **RF 14** | **Gestión de Releases** | Autocreación y control del ciclo de vida de versiones de software. |
 | **RF 15** | **Archivado de Proyectos** | Cierre de proyectos en modo solo lectura y bloqueo de integridad. |
 | **RF 16** | **Hilo de Colaboración** | Comunicación contextual en tareas con soporte para evidencias multimedia. |
-| **RF 17** | **Notificaciones Email** | Sistema asíncrono de avisos por cambios y menciones. |
+| **RF 17** | **Notificaciones Email (diferido)** | Capacidad futura; fuera del MVP y sin envío/configuración de correo actualmente. |
 
 ---
 

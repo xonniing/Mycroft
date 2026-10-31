@@ -5,7 +5,7 @@
 [![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927?logo=microsoft-sql-server&logoColor=white)](https://www.microsoft.com/sql-server)
 [![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 
-**Mycroft** es una plataforma SaaS B2B para gestión de proyectos, seguimiento de trabajo y control horario. El repositorio está en desarrollo: actualmente concentra su implementación en los modelos y la persistencia de varios dominios y en el flujo de autenticación con segundo factor. Las funciones de producto descritas en los requisitos no deben interpretarse como todas disponibles.
+**Mycroft** es una plataforma SaaS para gestión de proyectos, seguimiento de trabajo y control horario. El repositorio está en desarrollo y las funciones descritas en los requisitos no deben interpretarse como todas disponibles. Para el MVP, el registro crea inmediatamente una cuenta activa en un workspace personal aislado; el email solo se valida sintácticamente, sin demostrar su titularidad. El usuario inicia sesión después con email y contraseña. No hay auto-login, OTP, MFA por correo, recuperación de contraseña ni dependencia de SMTP en el alcance aprobado. La implementación aún conserva el flujo anterior de OTP/SMTP y debe alinearse con las HU actualizadas.
 
 ---
 
@@ -18,7 +18,7 @@
 | Persistencia | Entity Framework Core 10 | Contexto SQL Server, configuraciones y migraciones |
 | Base de datos | SQL Server 2022 | Persistencia relacional y servicio disponible en Docker Compose |
 | Validación | FluentValidation 12 | Validación de solicitudes en Application |
-| Autenticación | JWT Bearer y OTP por correo | Acceso en dos pasos para cuentas existentes |
+| Autenticación | JWT Bearer | Login objetivo con email y contraseña; sin verificación por correo en el MVP |
 | Cliente | React 19, TypeScript 6 y Vite 8 | SPA con interfaz de autenticación |
 | Pruebas | xUnit, Vitest y Testing Library | Pruebas unitarias de backend y cliente |
 | Contenedores | Docker y Docker Compose | Construcción de API/cliente y servicio de SQL Server |
@@ -30,7 +30,7 @@
 - **Identidad y organizaciones:** entidades y persistencia base implementadas.
 - **Workspace:** entidades, configuraciones EF Core y migración generada; la verificación contra SQL Server/CI es independiente de la revisión estática.
 - **Auditoría:** entidades, mappings y artefactos de migración para logs implementados. El enforcement operativo de permisos append-only se configura fuera de EF Core.
-- **Autenticación:** la API y la SPA incluyen login, OTP por email, reenvío y emisión de access token. El flujo requiere configuración de JWT, OTP y SMTP; siguen pendientes las validaciones de integración con servicios reales y SQL Server.
+- **Autenticación:** el alcance aprobado es registro inmediato en un workspace personal aislado y login con email/contraseña, sin verificación de titularidad, auto-login, OTP ni recuperación de contraseña. La API y la SPA todavía implementan OTP por email; el backend también exige actualmente configuración OTP/SMTP al iniciar. Retirar ese flujo y alinearlo con las HU es trabajo pendiente. SMTP no forma parte del alcance objetivo; RF17 queda diferido.
 - **Core Tracking:** existen modelos y parte de la persistencia, pero la HU no está completa: faltan flujos de API, almacenamiento de adjuntos, partes de concurrencia e interfaz de usuario.
 - **Dashboard, gestión funcional de tareas y sincronización Azure DevOps:** forman parte de los requisitos del producto, pero no están implementados de extremo a extremo.
 
@@ -74,7 +74,7 @@ Mycroft/
 
 ### Docker Compose
 
-Desde la raíz, crea `.env` a partir de `.env.example` y define una contraseña segura para SQL Server. La API también necesita los valores de `Authentication:Jwt` y `Authentication:Otp`; el login requiere además la configuración SMTP. No guardes secretos en Git.
+Desde la raíz, crea `.env` a partir de `.env.example` y define una contraseña segura para SQL Server. No guardes secretos en Git. El alcance objetivo requiere configuración de JWT y conexión a base de datos, no SMTP. Atención: la implementación actual todavía valida la configuración OTP/SMTP al arrancar, por lo que Compose no estará alineado con el alcance del MVP hasta que se retiren esas dependencias.
 
 ```bash
 docker compose up --build
@@ -100,7 +100,7 @@ docker compose up sqlserver -d
 
 #### 2. API y cliente
 
-Configura `ConnectionStrings:DefaultConnection`, `Authentication:Jwt` y `Authentication:Otp` mediante User Secrets o variables de entorno. Para probar el login, configura también el transporte SMTP. Después, desde la raíz:
+Configura `ConnectionStrings:DefaultConnection` y `Authentication:Jwt` mediante User Secrets o variables de entorno. La implementación actual todavía requiere `Authentication:Otp` y `Authentication:Email` (SMTP) al arrancar; son dependencias heredadas que deben retirarse al implementar las HU actualizadas y no forman parte del alcance objetivo. Después, desde la raíz:
 
 ```bash
 dotnet restore
@@ -153,7 +153,7 @@ Accede directamente a la definición detallada de cada requerimiento funcional r
 - **RF 14: Gestión Dinámica de Versiones (Releases)** ➔ [.github/docs/functional-requirement/RF14_Dynamic_Releases.md](.github/docs/functional-requirement/RF14_Dynamic_Releases.md)
 - **RF 15: Archivado Seguro de Proyectos** ➔ [.github/docs/functional-requirement/RF15_Project_Archiving.md](.github/docs/functional-requirement/RF15_Project_Archiving.md)
 - **RF 16: Hilo Contextual de Colaboración** ➔ [.github/docs/functional-requirement/RF16_Collaboration_Thread.md](.github/docs/functional-requirement/RF16_Collaboration_Thread.md)
-- **RF 17: Alertas y Notificaciones Asíncronas por Correo** ➔ [.github/docs/functional-requirement/RF17_Email_Notification.md](.github/docs/functional-requirement/RF17_Email_Notification.md)
+- **RF 17: Alertas y Notificaciones Asíncronas por Correo (diferido)** ➔ [.github/docs/functional-requirement/RF17_Email_Notification.md](.github/docs/functional-requirement/RF17_Email_Notification.md)
 
 ### 📈 Requisitos No Funcionales (RNF)
 Conoce los estándares de ingeniería aplicados:

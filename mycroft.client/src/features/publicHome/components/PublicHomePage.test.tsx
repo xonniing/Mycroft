@@ -3,6 +3,15 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../../App';
 import { IdentityApiError, identityApi } from '../../auth/services/identityApi';
+import { AuthSessionProvider } from '../../../shared/auth/AuthSessionProvider';
+
+function renderApp() {
+    return render(
+        <AuthSessionProvider>
+            <App />
+        </AuthSessionProvider>,
+    );
+}
 
 describe('PublicHomePage', () => {
     beforeEach(() => {
@@ -10,7 +19,7 @@ describe('PublicHomePage', () => {
     });
 
     it('presents Mycroft, capabilities, security, and both public actions', () => {
-        render(<App />);
+        renderApp();
 
         expect(screen.getByRole('heading', { name: 'Mycroft', level: 1 })).toBeInTheDocument();
         expect(screen.getByRole('heading', { name: 'Una estructura para avanzar.' })).toBeInTheDocument();
@@ -22,22 +31,24 @@ describe('PublicHomePage', () => {
         expect(screen.queryByText('UN MISMO HILO DE TRABAJO')).not.toBeInTheDocument();
         expect(screen.queryByText('IDENTIDAD / SEGURIDAD')).not.toBeInTheDocument();
         expect(screen.queryByText('Acceder a Mycroft')).not.toBeInTheDocument();
+        expect(screen.queryByText(/verificación adicional por código/i)).not.toBeInTheDocument();
         expect(screen.getByText(`© ${new Date().getFullYear()} Mycroft`)).toBeInTheDocument();
     });
 
-    it('explains that registration is not yet available instead of simulating success', async () => {
+    it('routes visitors to the registration form', async () => {
         const user = userEvent.setup();
-        render(<App />);
+        renderApp();
 
         await user.click(screen.getByRole('link', { name: 'Crear cuenta' }));
 
-        expect(screen.getByRole('heading', { name: 'El registro aún no está disponible.' })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', '/');
+        expect(screen.getByRole('heading', { name: 'Crear cuenta' })).toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: 'Nombre completo' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/login');
     });
 
     it('routes visitors to the existing authentication page', async () => {
         const user = userEvent.setup();
-        render(<App />);
+        renderApp();
 
         await user.click(screen.getByRole('link', { name: 'Iniciar sesión' }));
 
@@ -49,7 +60,7 @@ describe('PublicHomePage', () => {
         vi.spyOn(identityApi, 'login').mockRejectedValue(
             new IdentityApiError(0, 'No se pudo iniciar sesión. Inténtalo de nuevo más tarde.'),
         );
-        render(<App />);
+        renderApp();
 
         await user.click(screen.getByRole('link', { name: 'Iniciar sesión' }));
         await user.type(screen.getByRole('textbox', { name: 'Correo electrónico' }), 'person@example.com');

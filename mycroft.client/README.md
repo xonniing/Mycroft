@@ -1,6 +1,6 @@
 # React + TypeScript + Vite
 
-Cliente web de Mycroft, una SPA construida con React, TypeScript y Vite. En su estado actual ofrece el flujo de acceso con segundo factor por correo electrónico.
+Cliente web de Mycroft, una SPA construida con React, TypeScript y Vite. El alcance aprobado para el MVP usa login con email y contraseña, sin verificación ni segundo factor por correo. La implementación actual todavía contiene el flujo OTP heredado y queda pendiente su alineación con las HU de identidad.
 
 ## Stack
 
@@ -11,20 +11,17 @@ Cliente web de Mycroft, una SPA construida con React, TypeScript y Vite. En su e
 
 ## Funcionalidad disponible
 
-La pantalla de acceso permite:
+El flujo objetivo de acceso permite:
 
-1. Enviar correo y contraseña a la API.
-2. Introducir el código OTP de seis dígitos recibido por correo.
-3. Solicitar el reenvío del código, respetando el intervalo de espera de 60 segundos.
-4. Completar la autenticación y conservar el access token únicamente en memoria durante la sesión de la página.
+1. Enviar email y contraseña a la API.
+2. Recibir el access token tras autenticar correctamente una cuenta activa.
+3. Conservar el access token únicamente en memoria durante la sesión de la página.
 
-La interfaz no persiste el token en almacenamiento web. El cliente implementa estas operaciones de identidad:
+La interfaz no persiste el token en almacenamiento web. **La tabla refleja el contrato que debe tener el cliente al completar las HU; las rutas OTP todavía presentes en el código son heredadas y deben retirarse.**
 
 | Método | Ruta | Propósito |
 | --- | --- | --- |
-| `POST` | `/api/v1/identity/login` | Validar credenciales e iniciar el desafío OTP |
-| `POST` | `/api/v1/identity/otp/verify` | Verificar el código y recibir el access token |
-| `POST` | `/api/v1/identity/otp/resend` | Solicitar un nuevo código para el desafío actual |
+| `POST` | `/api/v1/identity/login` | Validar credenciales y recibir el access token |
 
 ## Requisitos
 

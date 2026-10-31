@@ -263,52 +263,6 @@ namespace Mycroft.Server.Infrastructure.Persistence.Migrations
                     b.ToTable("UserActionLogs", (string)null);
                 });
 
-            modelBuilder.Entity("Mycroft.Server.Domain.Entities.Identity.AuthenticationChallenge", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CodeDigest")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
-
-                    b.Property<DateTime?>("ConsumedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("ExpiresAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("FailedAttempts")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasDefaultValue(0);
-
-                    b.Property<DateTime?>("InvalidatedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("IssuedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
-
-                    b.Property<DateTime?>("TerminalAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId")
-                        .IsUnique()
-                        .HasDatabaseName("UX_AuthenticationChallenges_User_NonTerminal")
-                        .HasFilter("[TerminalAtUtc] IS NULL");
-
-                    b.ToTable("AuthenticationChallenges", (string)null);
-                });
-
             modelBuilder.Entity("Mycroft.Server.Domain.Entities.Identity.Organization", b =>
                 {
                     b.Property<Guid>("Id")
@@ -687,15 +641,6 @@ namespace Mycroft.Server.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction);
-                });
-
-            modelBuilder.Entity("Mycroft.Server.Domain.Entities.Identity.AuthenticationChallenge", b =>
-                {
-                    b.HasOne("Mycroft.Server.Domain.Entities.Identity.User", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("Mycroft.Server.Domain.Entities.Identity.User", b =>

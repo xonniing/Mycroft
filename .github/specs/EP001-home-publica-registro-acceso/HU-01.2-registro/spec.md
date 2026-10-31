@@ -3,86 +3,67 @@
 ## Metadata
 
 - **Épica**: EP001 — Home pública, registro y acceso
-- **Fuente**: RF01; `.github/context/database/DB_Module_Identity.md`; HU-00.1; HU-00.5; RNF03; aclaraciones del PO del 2026-10-23
-- **Fecha**: 2026-10-23
-- **Estado**: Aprobada
+- **Fuente**: RF01; `.github/context/database/DB_Module_Identity.md`; HU-00.1; HU-00.5; RNF03; decisiones del PO del 2026-10-23, 2026-10-24 y 2026-10-30
+- **Fecha**: 2026-10-30
+- **Estado**: Aprobada para implementación por el PO (2026-10-30)
 
 ---
 
-## HU-01.2 — Registro personal y corporativo
+## HU-01.2 — Registro personal aislado
 
 ### Descripción
 
-> Como visitante sin cuenta activa, quiero registrar mi cuenta personal o corporativa y verificar mi email, para acceder a Mycroft con una organización y un rol acordes al tipo de cuenta.
+> Como visitante sin cuenta activa, quiero crear una cuenta indicando un email válido y mis datos, para acceder a Mycroft sin depender de verificación ni envío de correos.
 
 ### Precondiciones
 
 - [ ] El visitante no tiene una cuenta activa con el email que intenta registrar.
-- [ ] La lista configurable inicial de dominios públicos incluye `gmail.com`, `hotmail.com`, `outlook.com`, `yahoo.com` e `icloud.com`.
-- [ ] El servicio de email puede entregar el OTP de registro.
-- [ ] El registro no crea ni persiste el usuario o la organización hasta verificar el OTP.
+- [ ] La ruta `/register` está disponible públicamente.
+- [ ] El registro no depende de un dominio comprado, servicio SMTP, OTP ni verificación de posesión del email.
 
 ### Flujo Principal
 
-1. El visitante abre `/register` e introduce nombre completo, email y contraseña. El formulario solicita también el nombre de organización si se trata de un dominio corporativo no registrado; para una cuenta personal permite editar el nombre propuesto para su workspace.
-2. El sistema valida los campos y la contraseña: mínimo 8 caracteres y al menos una mayúscula, una minúscula, un dígito y un símbolo.
-3. El sistema clasifica como personales los emails cuyos dominios están en la lista configurable de proveedores públicos; los demás dominios se consideran corporativos.
-4. Si el dominio es público, el sistema prepara un registro personal y propone como nombre del workspace el valor `FullName's Workspace`, que el usuario puede editar.
-5. Si el dominio corporativo ya pertenece a una organización, el sistema prepara la incorporación del usuario a esa organización con rol `Employee`.
-6. Si el dominio corporativo todavía no existe, el sistema prepara una organización corporativa con el nombre proporcionado y el dominio del email. El primer usuario que complete la verificación recibe rol `Admin`.
-7. El sistema envía al email un OTP de seis dígitos. El challenge de registro permite un solo uso, vence a los 15 minutos, admite hasta cinco intentos fallidos acumulados entre reenvíos y permite reenviar después de 60 segundos; el reenvío invalida el código anterior y no reinicia el contador.
-8. El visitante presenta el OTP. Tras una verificación satisfactoria, el sistema crea el usuario y, si corresponde, la organización en una operación consistente.
-9. Para cuentas personales, la organización se crea con `IsPersonal = true`, `DomainName = NULL` y `AccountType = Personal`; el usuario recibe rol `Admin`.
-10. Para cuentas corporativas, la organización se crea o reutiliza con `IsPersonal = false` y `DomainName` del email; el usuario recibe `AccountType = Corporate` y el rol determinado en los pasos anteriores.
-11. La contraseña se almacena como hash BCrypt con coste mínimo 12. El sistema no emite JWT en el registro y redirige a `/login`, donde se completa el MFA normal.
+1. El visitante abre `/register` e introduce nombre completo, email y contraseña.
+2. El sistema valida que `FullName` tenga como máximo 88 caracteres, que el email tenga formato válido y que la contraseña cumpla la política: mínimo 8 caracteres y al menos una mayúscula, una minúscula, un dígito y un símbolo.
+3. El sistema no clasifica, agrupa ni autoriza usuarios por el dominio del email; un email válido no se considera prueba de que el visitante controla esa dirección.
+4. Si el email no pertenece a una cuenta activa, el sistema crea inmediatamente una cuenta activa y un workspace personal aislado asociado exclusivamente a ella.
+5. El workspace se crea con `IsPersonal = true`, `DomainName = NULL`; el usuario recibe `AccountType = Personal` y rol `Admin`. Su nombre es `FullName's Workspace`.
+6. La contraseña se almacena como hash BCrypt con coste mínimo 12. No se envía ningún correo ni código de verificación.
+7. Tras completar el alta, el sistema redirige a `/login`; el usuario inicia sesión con email y contraseña conforme a HU-00.5 y HU-01.3.
 
 ### Flujos Alternativos
 
 **FA-1: Email de una cuenta eliminada**
 1. El email corresponde a una cuenta con `IsDeleted = true`.
-2. El sistema permite un nuevo registro con una identidad nueva, sujeto a verificación OTP y a las reglas de clasificación de dominio.
-
-**FA-2: Reenvío del código**
-1. El usuario solicita reenviar el OTP antes de verificarlo.
-2. Si ya transcurrieron 60 segundos desde la emisión, el sistema invalida el anterior y envía un nuevo challenge conservando el contador de intentos fallidos.
-
-**FA-3: Dominio corporativo existente**
-1. El email usa un dominio corporativo ya asociado a una organización.
-2. Tras verificar la dirección, el nuevo usuario queda asociado a dicha organización como `Employee`; el registro no cambia el nombre ni el administrador de la organización.
+2. El sistema permite un nuevo registro como cuenta personal aislada, conforme a la unicidad filtrada de email.
 
 ### Flujos de Error
 
-**FE-1: Email asociado a una cuenta activa**
+**FE-1: Datos inválidos**
+1. Faltan campos requeridos, `FullName` supera 88 caracteres, el email no tiene formato válido o la contraseña incumple la política.
+2. El sistema rechaza el registro y señala los campos inválidos sin guardar la cuenta.
+
+**FE-2: Email asociado a una cuenta activa**
 1. El email ya está asociado a una cuenta activa.
 2. El sistema devuelve una respuesta genérica que no confirma si existe la cuenta y no crea otra cuenta ni organización.
 
-**FE-2: OTP incorrecto, expirado, reutilizado o intentos agotados**
-1. El código no es válido o excedió los límites acordados.
-2. El sistema no crea ni activa usuario u organización y no emite JWT; informa que la verificación no se completó sin exponer datos de otras cuentas.
-
-**FE-3: Fallo de entrega del OTP**
-1. El servicio de email no puede entregar el OTP.
-2. El sistema no confirma el registro ni persiste usuario u organización.
-
-**FE-4: Datos inválidos**
-1. Faltan campos requeridos, el email no tiene formato válido o la contraseña incumple la política.
-2. El sistema rechaza el registro y señala los campos inválidos sin guardar la cuenta.
+**FE-3: Fallo de persistencia**
+1. Falla la creación de la cuenta o de su workspace.
+2. El sistema no presenta el registro como satisfactorio.
+3. La estrategia técnica para evitar o resolver un resultado parcial queda pendiente de descomposición.
 
 ### Criterios de Aceptación
 
-- [ ] CA-1: El formulario de registro solicita nombre completo, email y contraseña. Para una organización corporativa nueva solicita nombre comercial; para una cuenta personal permite editar un nombre inicial `FullName's Workspace`.
-- [ ] CA-2: La clasificación usa una lista configurable con `gmail.com`, `hotmail.com`, `outlook.com`, `yahoo.com` e `icloud.com` como dominios públicos iniciales. Un dominio de esa lista crea un tenant personal; un dominio fuera de la lista usa el flujo corporativo.
-- [ ] CA-3: El email debe verificarse antes de persistir el usuario o la organización. La verificación usa OTP numérico de seis dígitos, válido 15 minutos, un solo uso, máximo cinco intentos fallidos acumulados entre reenvíos y cooldown de 60 segundos para reenvío.
-- [ ] CA-4: El challenge de verificación previa al registro funciona antes de existir `Users.Id`; no se reutiliza sin cambios el challenge de MFA de HU-00.5, cuya relación requiere un usuario persistido.
-- [ ] CA-5: Un registro personal crea una organización exclusiva del usuario con `IsPersonal = true`, `DomainName = NULL`, `Name` editable y `AccountType = Personal`; el usuario recibe rol `Admin`.
-- [ ] CA-6: El primer usuario verificado de un dominio corporativo nuevo crea la organización con nombre proporcionado, `IsPersonal = false`, dominio del email, `AccountType = Corporate` y rol `Admin`.
-- [ ] CA-7: Un usuario verificado de un dominio corporativo existente se incorpora a la organización existente con rol `Employee`; no puede alterar sus datos organizativos mediante el registro.
-- [ ] CA-8: Una cuenta activa con el mismo email produce una respuesta genérica que no confirma la existencia de la cuenta.
-- [ ] CA-9: Un email perteneciente a un usuario con `IsDeleted = true` puede registrarse de nuevo como una identidad nueva, conforme al índice filtrado de HU-00.1.
-- [ ] CA-10: La contraseña exige al menos ocho caracteres, una mayúscula, una minúscula, un dígito y un símbolo; se almacena con BCrypt con coste mínimo 12.
-- [ ] CA-11: El registro no emite JWT. Tras verificar y crear correctamente la cuenta, navega a `/login`; el login aplica el MFA de HU-00.5.
-- [ ] CA-12: Los fallos de verificación o entrega no crean usuario u organización y nunca se presentan como registro exitoso.
-- [ ] CA-13: La creación de organización y usuario, cuando ambos sean nuevos, conserva la integridad: no quedan altas parciales si falla la persistencia.
+- [ ] CA-1: El formulario solicita nombre completo, email y contraseña; `FullName` admite como máximo 88 caracteres para que `FullName's Workspace` quepa en `Organizations.Name` (`NVARCHAR(100)`). No se cambia el esquema.
+- [ ] CA-2: Se valida el formato sintáctico del email, pero no se intenta verificar la existencia ni la titularidad del buzón.
+- [ ] CA-3: Cada alta crea una organización personal aislada con `IsPersonal = true`, `DomainName = NULL`, `AccountType = Personal` y rol `Admin`, sin clasificar o agrupar por dominio.
+- [ ] CA-4: El usuario se crea activo inmediatamente tras validar los datos; no requiere OTP, confirmación, enlace, correo ni servicio SMTP.
+- [ ] CA-5: Una cuenta activa con el mismo email produce una respuesta genérica y no crea otra cuenta ni organización.
+- [ ] CA-6: Un email perteneciente a un usuario con `IsDeleted = true` puede registrarse de nuevo como identidad nueva, conforme al índice filtrado de HU-00.1.
+- [ ] CA-7: La contraseña exige al menos ocho caracteres, una mayúscula, una minúscula, un dígito y un símbolo; se almacena con BCrypt con coste mínimo 12.
+- [ ] CA-8: Tras el alta correcta, el cliente navega a `/login`; la autenticación posterior usa email y contraseña sin segundo factor por correo.
+- [ ] CA-9: El registro solo se comunica como satisfactorio si se han creado la cuenta activa y su workspace personal; la estrategia de consistencia ante fallos es técnica y queda pendiente de descomposición.
+- [ ] CA-10: El registro no emite JWT ni confirma que el usuario controla la dirección de email.
 
 ### Mockups / Referencias Visuales
 
@@ -90,28 +71,29 @@
 
 ### Dependencias
 
-- **Depende de**: HU-00.1 para `Users`, `Organizations`, roles, tipos de cuenta y restricciones de identidad; HU-00.5 para el login/MFA posterior y el servicio de email existente.
-- **Habilita**: HU-01.3 para autenticar cuentas creadas.
-- **Bloqueada por**: Decomposer/Clarifier debe definir el mecanismo del challenge OTP previo al alta, su almacenamiento temporal seguro, expiración/limpieza y la consistencia ante registros concurrentes del mismo dominio.
+- **Depende de**: HU-00.1 para `Users`, `Organizations`, roles, tipos de cuenta y restricciones de identidad; HU-00.5 para autenticar cuentas existentes.
+- **Habilita**: HU-01.3 para autenticar las cuentas creadas.
+- **Bloqueada por**: Ninguna decisión funcional pendiente. La definición técnica de los contratos y la consistencia de persistencia queda para Decomposer/Clarifier.
 
 ### Notas del PO
 
-> Decisiones acordadas el 2026-10-23: registro abierto para personas y empresas; dominios públicos iniciales Gmail, Hotmail, Outlook, Yahoo e iCloud mediante lista configurable; primer usuario de organización corporativa nueva es Admin; usuarios posteriores del mismo dominio se incorporan como Employee; propietario personal es Admin; el OTP se verifica antes de persistir la cuenta; se aplican las mismas reglas de OTP de HU-00.5; cuenta creada tras la verificación redirige a login y debe completar MFA; cuenta activa duplicada recibe respuesta genérica; email de cuenta eliminada puede registrarse como cuenta nueva. Los campos de alta incluyen nombre completo, email, contraseña, nombre de organización corporativa nueva y nombre editable de workspace personal.
+> Decisiones del PO del 2026-10-24: no se dispone de dominio propio ni de un proveedor de correo; el registro valida únicamente el formato del email y crea la cuenta de inmediato, sin demostrar posesión de la dirección ni enviar mensajes. Cada cuenta recibe su propio workspace personal, aislado de otros usuarios incluso cuando compartan dominio. El usuario confirmó explícitamente esta política para evitar que alguien reclame o se incorpore a una organización corporativa usando un email no verificado. Se conserva la política de contraseña, el rechazo genérico de emails activos duplicados y la posibilidad de registrar de nuevo un email eliminado. El alta redirige a `/login`; no hay inicio de sesión automático.
+>
+> Aprobación explícita del PO del 2026-10-30 para implementación: `FullName` admite como máximo 88 caracteres, de modo que el nombre generado `FullName's Workspace` no supera los 100 caracteres de `Organizations.Name`. No se modifica el esquema.
 
 ## Ambigüedades Detectadas
 
 | # | HU | Descripción | Estado |
 |---|---|---|---|
-| 1 | HU-01.2 | Clasificación de dominios, roles, campos, OTP, duplicados, usuarios eliminados y redirección post-registro. | ✅ Resuelta por el PO |
+| 1 | HU-01.2 | Si el registro sin verificación podía asignar usuarios por dominio a organizaciones corporativas. | ✅ Resuelta por el PO: workspace personal aislado para cada alta. |
 
 ## Gaps Detectados
 
 | # | HU | Descripción | Impacto |
 |---|---|---|---|
-| 1 | HU-01.2 | El challenge de MFA actual tiene FK obligatoria a `Users`; el OTP de registro debe existir antes de crear `User`. Definir diseño técnico separado y no almacenar OTP en claro. | 🛠️ Decomposer/Clarifier |
-| 2 | HU-01.2 | Definir normalización de dominios (mayúsculas/minúsculas, IDN) y comportamiento concurrente de dos primeros registros del mismo dominio; el resultado debe producir una sola organización y roles coherentes. | 🛠️ Decomposer/Clarifier |
-| 3 | HU-01.2 | Alinear RF01 y el diccionario Identity: RF01 actualmente clasifica cualquier dominio no encontrado como personal, mientras esta decisión distingue lista pública de dominios corporativos nuevos. | 🟡 Documentación canónica por armonizar |
-| 4 | HU-01.2 | El esquema actual no tiene indicador de email verificado; al verificarse antes de persistir, Clarifier debe confirmar si basta el control del flujo o si se necesita una representación persistente adicional. | 🛠️ Decomposer/Clarifier |
+| 1 | HU-01.2 | El email es un identificador no verificado; el usuario puede no controlar el buzón. No se permite usarlo para altas o acceso a organizaciones ajenas. | 🟡 Riesgo aceptado para el MVP |
+| 2 | HU-01.2 | No se define endpoint, DTO, status HTTP ni contrato técnico de persistencia para el alta. Acordar esos elementos y la consistencia de creación de cuenta/workspace durante Decomposer/Clarifier; no es una decisión funcional pendiente del PO. | 🛠️ Decomposer/Clarifier |
+| 3 | HU-01.2 | HU-00.1 permite reutilizar el email de una cuenta eliminada mediante unicidad filtrada, mientras `DB_Module_Identity.md` describe un índice de email único sin filtro. Alinear la implementación/documentación técnica con la regla funcional validada en HU-00.1. | 🛠️ Decomposer/Clarifier |
 
 ## Preguntas para el PO
 

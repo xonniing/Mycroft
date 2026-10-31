@@ -1,37 +1,76 @@
+import { useEffect } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { AuthSessionProvider, useAuthSession } from '../../../shared/auth/AuthSessionProvider';
+import type { AuthenticationResponse } from '../types/auth';
 import { IdentityApiError, identityApi } from '../services/identityApi';
 import { AuthPage } from './AuthPage';
+import App from '../../../App';
+
+function LocationProbe() {
+    const { pathname } = useLocation();
+
+    return <output aria-label="Ruta actual">{pathname}</output>;
+}
+
+function SessionProbe() {
+    const { isAuthenticated } = useAuthSession();
+
+    return <output aria-label="Sesión activa">{isAuthenticated ? 'sí' : 'no'}</output>;
+}
+
+function AuthenticatedApp() {
+    const { setAccessToken } = useAuthSession();
+
+    useEffect(() => {
+        setAccessToken('session-token');
+    }, [setAccessToken]);
+
+    return <App />;
+}
+
+function renderAuthPage() {
+    return render(
+        <AuthSessionProvider>
+            <BrowserRouter>
+                <LocationProbe />
+                <SessionProbe />
+                <Routes>
+                    <Route path="/login" element={<AuthPage />} />
+                    <Route path="/dashboard" element={<main>Dashboard de prueba</main>} />
+                    <Route path="*" element={<Navigate to="/login" replace />} />
+                </Routes>
+            </BrowserRouter>
+        </AuthSessionProvider>,
+    );
+}
 
 describe('AuthPage', () => {
     beforeEach(() => {
         vi.restoreAllMocks();
+        window.history.replaceState({}, '', '/login');
     });
 
     afterEach(() => {
-        vi.useRealTimers();
+        window.history.replaceState({}, '', '/');
     });
 
-    it('renders credential fields and starts the OTP step after login', async () => {
-        const user = userEvent.setup();
-        const login = vi.spyOn(identityApi, 'login').mockResolvedValue({ challengeId: 'challenge-1' });
-        render(<AuthPage />);
+    it('shows only email and password and links to registration', () => {
+        renderAuthPage();
 
-        await user.type(screen.getByRole('textbox', { name: 'Correo electrónico' }), 'person@example.com');
-        await user.type(screen.getByLabelText('Contraseña'), 'password');
-        await user.click(screen.getByRole('button', { name: /Continuar/ }));
-
-        expect(login).toHaveBeenCalledWith({ email: 'person@example.com', password: 'password' });
-        expect(screen.getByRole('heading', { name: 'Confirma tu acceso' })).toBeInTheDocument();
-        expect(screen.getByText('person@example.com')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /Reenviar en 60 s/ })).toBeDisabled();
+        expect(screen.getByRole('textbox', { name: 'Correo electrónico' })).toBeInTheDocument();
+        expect(screen.getByLabelText('Contraseña')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute('href', '/register');
+        expect(screen.queryByLabelText(/código de verificación/i)).not.toBeInTheDocument();
+        expect(screen.queryByText(/recuperar contraseña|mfa|verificación/i)).not.toBeInTheDocument();
     });
 
     it('shows a generic authorization message when credentials are rejected', async () => {
         const user = userEvent.setup();
         vi.spyOn(identityApi, 'login').mockRejectedValue(new IdentityApiError(401, 'Usuario no autorizado'));
-        render(<AuthPage />);
+        renderAuthPage();
 
         await user.type(screen.getByRole('textbox', { name: 'Correo electrónico' }), 'person@example.com');
         await user.type(screen.getByLabelText('Contraseña'), 'wrong');
@@ -39,25 +78,41 @@ describe('AuthPage', () => {
 
         expect(screen.getByRole('alert')).toHaveTextContent('Usuario no autorizado');
         expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
+        expect(screen.getByLabelText('Ruta actual')).toHaveTextContent('/login');
+        expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('no');
     });
 
-    it('filters OTP input to six digits and completes authentication', async () => {
+    it('shows loading state, establishes the session and navigates without exposing the token', async () => {
         const user = userEvent.setup();
-        vi.spyOn(identityApi, 'login').mockResolvedValue({ challengeId: 'challenge-1' });
-        const verifyOtp = vi.spyOn(identityApi, 'verifyOtp').mockResolvedValue({ accessToken: 'session-token' });
-        render(<AuthPage />);
+        let resolveLogin: (response: AuthenticationResponse) => void = () => undefined;
+        const login = vi.spyOn(identityApi, 'login').mockReturnValue(new Promise((resolve) => {
+            resolveLogin = resolve;
+        }));
+        renderAuthPage();
 
         await user.type(screen.getByRole('textbox', { name: 'Correo electrónico' }), 'person@example.com');
         await user.type(screen.getByLabelText('Contraseña'), 'password');
         await user.click(screen.getByRole('button', { name: /Continuar/ }));
-        const codeInput = screen.getByRole('textbox', { name: 'Código de verificación' });
-        await user.type(codeInput, '12a34567');
 
-        expect(codeInput).toHaveValue('123456');
-        await user.click(screen.getByRole('button', { name: /Verificar código/ }));
+        expect(screen.getByRole('button', { name: /Comprobando/ })).toBeDisabled();
+        resolveLogin({ accessToken: 'session-token' });
 
-        expect(verifyOtp).toHaveBeenCalledWith({ challengeId: 'challenge-1', code: '123456' });
-        expect(screen.getByRole('heading', { name: 'Sesión iniciada' })).toBeInTheDocument();
+        expect(await screen.findByText('Dashboard de prueba')).toBeInTheDocument();
+        expect(login).toHaveBeenCalledWith({ email: 'person@example.com', password: 'password' });
+        expect(screen.getByLabelText('Ruta actual')).toHaveTextContent('/dashboard');
+        expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('sí');
         expect(screen.queryByText('session-token')).not.toBeInTheDocument();
+    });
+
+    it.each(['/login', '/'])('redirects an active session from %s to the dashboard', async (path) => {
+        window.history.replaceState({}, '', path);
+        render(
+            <AuthSessionProvider>
+                <AuthenticatedApp />
+            </AuthSessionProvider>,
+        );
+
+        expect(await screen.findByRole('heading', { name: 'Acceso confirmado' })).toBeInTheDocument();
+        expect(window.location.pathname).toBe('/dashboard');
     });
 });

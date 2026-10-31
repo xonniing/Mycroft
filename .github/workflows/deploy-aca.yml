@@ -114,9 +114,19 @@ jobs:
               Console.WriteLine("Production SQL connection probe passed.");
               return 0;
           }
-          catch
+            catch (SqlException exception)
           {
-              Console.Error.WriteLine("Production SQL connection probe failed.");
+              Console.Error.WriteLine($"Production SQL connection probe failed (SqlException number {exception.Number}).");
+              return 1;
+            }
+            catch (ArgumentException)
+            {
+              Console.Error.WriteLine("Production SQL connection probe failed (invalid connection string format).");
+              return 1;
+            }
+            catch (Exception exception)
+            {
+              Console.Error.WriteLine($"Production SQL connection probe failed ({exception.GetType().Name}).");
               return 1;
           }
           EOF

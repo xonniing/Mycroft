@@ -1,5 +1,5 @@
-.auth-content .registration-form-wrap {
-    padding: 36px 0 30px;
+.auth-layout .registration-form-wrap {
+    padding: 0;
 }
 
 .registration-form-wrap .form-intro {
@@ -17,9 +17,8 @@
     line-height: 1.55;
 }
 
-@media (max-width: 760px) {
-    .auth-content .registration-form-wrap {
-        padding-top: 30px;
-        padding-bottom: 28px;
+@media (max-width: 420px) {
+    .registration-form-wrap .form-intro {
+        margin-bottom: 18px;
     }
 }

@@ -125,6 +125,12 @@
     animation: public-copy-enter 500ms 80ms ease-out both;
 }
 
+.public-hero-slot {
+    min-width: 0;
+    width: 100%;
+    animation: public-visual-enter 550ms 140ms ease-out both;
+}
+
 .public-eyebrow {
     margin: 0;
     color: #5476a9;
@@ -561,6 +567,10 @@
         min-height: 300px;
     }
 
+    .public-hero-slot {
+        width: 100%;
+    }
+
     .public-capabilities {
         grid-template-columns: 1fr;
         gap: 27px;
@@ -669,7 +679,8 @@
 @media (prefers-reduced-motion: reduce) {
     .public-home,
     .public-hero-copy,
-    .workflow-visual {
+    .workflow-visual,
+    .public-hero-slot {
         animation: none;
     }
 

@@ -13,8 +13,16 @@ function App() {
         <BrowserRouter>
             <Routes>
                 <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <PublicHomePage />} />
-                <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <AuthPage />} />
-                <Route path="/register" element={<RegistrationPage />} />
+                <Route
+                    path="/login"
+                    element={isAuthenticated
+                        ? <Navigate to="/dashboard" replace />
+                        : <AuthPage />}
+                />
+                <Route
+                    path="/register"
+                    element={<RegistrationPage />}
+                />
                 <Route path="/dashboard" element={<SessionDashboardPlaceholder />} />
                 <Route path="*" element={<Navigate to={isAuthenticated ? '/dashboard' : '/'} replace />} />
             </Routes>

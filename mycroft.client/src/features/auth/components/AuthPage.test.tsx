@@ -63,8 +63,24 @@ describe('AuthPage', () => {
         expect(screen.getByRole('textbox', { name: 'Correo electrónico' })).toBeInTheDocument();
         expect(screen.getByLabelText('Contraseña')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute('href', '/register');
+        expect(screen.getByRole('link', { name: 'Mycroft, inicio' })).toHaveAttribute('href', '/');
+        expect(document.querySelector('.auth-brand-mark')).toHaveTextContent('M');
+        expect(screen.queryByRole('button', { name: /google|chatgpt|apple|microsoft|passkey|sso/i })).not.toBeInTheDocument();
         expect(screen.queryByLabelText(/código de verificación/i)).not.toBeInTheDocument();
         expect(screen.queryByText(/recuperar contraseña|mfa|verificación/i)).not.toBeInTheDocument();
+    });
+
+    it('renders the login route without the public home sections', () => {
+        window.history.replaceState({}, '', '/login');
+        render(
+            <AuthSessionProvider>
+                <App />
+            </AuthSessionProvider>,
+        );
+
+        expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: 'Una estructura para avanzar.' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: 'La confianza empieza con la identidad.' })).not.toBeInTheDocument();
     });
 
     it('shows a generic authorization message when credentials are rejected', async () => {

@@ -537,6 +537,21 @@ body:has(.public-home) {
     place-items: unset;
 }
 
+body:has(.auth-page) {
+    min-width: 0;
+    background: #fff;
+    background-image: none;
+}
+
+#root:has(.auth-page) {
+    display: block;
+    width: 100%;
+    min-height: 100svh;
+    border: 0;
+    padding: 0;
+    text-align: left;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

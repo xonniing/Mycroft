@@ -1,0 +1,206 @@
+.auth-page {
+    display: flex;
+    width: 100%;
+    min-height: 100svh;
+    align-items: center;
+    justify-content: center;
+    padding: 56px 24px;
+    color: #24364d;
+    background: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.auth-layout {
+    display: flex;
+    width: min(100%, 390px);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 30px;
+}
+
+.auth-brand {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    align-self: center;
+    gap: 10px;
+    color: #24364d;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.auth-brand-mark {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    color: #fff;
+    background: linear-gradient(145deg, #4b8cf0, #2869cf 78%);
+    font-size: 18px;
+    line-height: 1;
+    place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 3px 8px rgba(52, 120, 229, 0.2);
+}
+
+.auth-layout .auth-form-wrap {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+.auth-layout .form-kicker {
+    margin-bottom: 12px;
+    color: #5476a9;
+}
+
+.auth-layout .auth-form-wrap h2 {
+    margin: 0;
+    color: #24364d;
+    font-family: inherit;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.auth-layout .form-intro {
+    margin: 12px 0 28px;
+    color: #68778d;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.auth-layout .form-intro strong {
+    color: #24364d;
+}
+
+.auth-layout .auth-form {
+    text-align: left;
+}
+
+.auth-layout .field-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #344760;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.auth-layout .field-label-password {
+    margin-top: 20px;
+}
+
+.auth-layout .auth-form input {
+    width: 100%;
+    min-width: 0;
+    height: 49px;
+    border: 1px solid #d5dce6;
+    border-radius: 4px;
+    outline: none;
+    padding: 0 13px;
+    color: #24364d;
+    background: #fff;
+    font-size: 14px;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.auth-layout .auth-form input::placeholder {
+    color: #98a3b2;
+}
+
+.auth-layout .auth-form input:focus {
+    border-color: #3478e5;
+    box-shadow: 0 0 0 3px rgba(52, 120, 229, 0.15);
+}
+
+.auth-layout .auth-form input:disabled {
+    color: #79859a;
+    background: #f1f5fa;
+}
+
+.auth-layout .form-error {
+    border-left-color: #c45f4b;
+    color: #8b3c31;
+    background: #f8ebe6;
+    text-align: left;
+}
+
+.auth-layout .primary-button {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 23px;
+    border: 1px solid #3478e5;
+    border-radius: 4px;
+    padding: 0 16px;
+    color: #fff;
+    background: #3478e5;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.auth-layout .primary-button span {
+    color: #fff;
+}
+
+.auth-layout .primary-button:hover:not(:disabled) {
+    border-color: #2466cf;
+    background: #2466cf;
+}
+
+.auth-layout .primary-button:disabled {
+    border-color: #aab9c9;
+    background: #aab9c9;
+}
+
+.auth-layout .resend-row {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 24px;
+    color: #68778d;
+    font-size: 12px;
+}
+
+.auth-layout .text-button {
+    color: #2867bd;
+}
+
+.auth-layout .registration-policy {
+    margin: 8px 0 0;
+    color: #68778d;
+    font-size: 11px;
+    line-height: 1.55;
+    text-align: left;
+}
+
+.auth-layout a:focus-visible,
+.auth-layout button:focus-visible,
+.auth-layout input:focus-visible {
+    outline: 3px solid #3478e5;
+    outline-offset: 3px;
+}
+
+@media (max-width: 420px) {
+    .auth-page {
+        padding-right: 22px;
+        padding-left: 22px;
+    }
+}
+
+@media (max-height: 760px) {
+    .auth-page {
+        align-items: flex-start;
+        padding-top: 36px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-layout .auth-form input,
+    .auth-layout .primary-button {
+        transition: none;
+    }
+}

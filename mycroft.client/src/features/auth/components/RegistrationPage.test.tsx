@@ -41,6 +41,11 @@ describe('RegistrationPage', () => {
         expect(screen.getByLabelText('Contraseña')).toHaveAttribute('type', 'password');
         expect(screen.getByText(/mínimo 8 caracteres.*mayúscula.*minúscula.*dígito.*símbolo/i)).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/login');
+        expect(screen.getByRole('link', { name: 'Mycroft, inicio' })).toHaveAttribute('href', '/');
+        expect(document.querySelector('.auth-brand-mark')).toHaveTextContent('M');
+        expect(screen.queryByRole('button', { name: /google|chatgpt|apple|microsoft|passkey|sso/i })).not.toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: 'Una estructura para avanzar.' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: 'La confianza empieza con la identidad.' })).not.toBeInTheDocument();
         expect(document.querySelectorAll('.registration-form-wrap input')).toHaveLength(3);
     });
 

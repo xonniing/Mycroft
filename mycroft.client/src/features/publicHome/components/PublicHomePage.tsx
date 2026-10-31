@@ -1,7 +1,19 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import './PublicHomePage.css';
 
-export function PublicHomePage() {
+interface PublicHomePageProps {
+    authMode?: 'login' | 'register';
+    heroContent?: ReactNode;
+}
+
+export function PublicHomePage({ authMode, heroContent }: PublicHomePageProps) {
+    const oppositeRoute = authMode === 'login'
+        ? { href: '/register', label: 'Crear cuenta' }
+        : authMode === 'register'
+            ? { href: '/login', label: 'Iniciar sesión' }
+            : null;
+
     return (
         <main className="public-home">
             <header className="public-header">
@@ -10,10 +22,18 @@ export function PublicHomePage() {
                     <span>MYCROFT</span>
                 </Link>
                 <nav className="public-navigation" aria-label="Navegación principal">
-                    <Link className="public-login-link" to="/login">Iniciar sesión</Link>
-                    <Link className="public-register-link" to="/register">
-                        Crear cuenta <span aria-hidden="true">→</span>
-                    </Link>
+                    {oppositeRoute ? (
+                        <Link className="public-register-link" to={oppositeRoute.href}>
+                            {oppositeRoute.label} <span aria-hidden="true">→</span>
+                        </Link>
+                    ) : (
+                        <>
+                            <Link className="public-login-link" to="/login">Iniciar sesión</Link>
+                            <Link className="public-register-link" to="/register">
+                                Crear cuenta <span aria-hidden="true">→</span>
+                            </Link>
+                        </>
+                    )}
                 </nav>
             </header>
 
@@ -26,36 +46,48 @@ export function PublicHomePage() {
                         Una plataforma pensada para dar estructura a proyectos, tareas y tiempo de trabajo.
                     </p>
                     <div className="public-hero-actions">
-                        <Link className="public-primary-action" to="/register">
-                            Explorar registro <span aria-hidden="true">→</span>
-                        </Link>
-                        <Link className="public-secondary-action" to="/login">Ya tengo una cuenta</Link>
+                        {oppositeRoute ? (
+                            <Link className="public-primary-action" to={oppositeRoute.href}>
+                                {oppositeRoute.label} <span aria-hidden="true">→</span>
+                            </Link>
+                        ) : (
+                            <>
+                                <Link className="public-primary-action" to="/register">
+                                    Explorar registro <span aria-hidden="true">→</span>
+                                </Link>
+                                <Link className="public-secondary-action" to="/login">Ya tengo una cuenta</Link>
+                            </>
+                        )}
                     </div>
                 </div>
 
-                <div className="workflow-visual" aria-hidden="true">
-                    <div className="workflow-heading">
-                        <span>DEL PLAN A LO COTIDIANO</span>
-                        <span>01—03</span>
+                {heroContent !== undefined ? (
+                    <div className="public-hero-slot">{heroContent}</div>
+                ) : (
+                    <div className="workflow-visual" aria-hidden="true">
+                        <div className="workflow-heading">
+                            <span>DEL PLAN A LO COTIDIANO</span>
+                            <span>01—03</span>
+                        </div>
+                        <div className="workflow-stages">
+                            <div className="workflow-stage workflow-stage-blue">
+                                <span className="workflow-index">01</span>
+                                <span className="workflow-stage-title">Proyectos</span>
+                                <span className="workflow-stage-label">ORGANIZAR</span>
+                            </div>
+                            <div className="workflow-stage workflow-stage-peach">
+                                <span className="workflow-index">02</span>
+                                <span className="workflow-stage-title">Tareas</span>
+                                <span className="workflow-stage-label">AVANZAR</span>
+                            </div>
+                            <div className="workflow-stage workflow-stage-yellow">
+                                <span className="workflow-index">03</span>
+                                <span className="workflow-stage-title">Tiempo</span>
+                                <span className="workflow-stage-label">ENTENDER</span>
+                            </div>
+                        </div>
                     </div>
-                    <div className="workflow-stages">
-                        <div className="workflow-stage workflow-stage-blue">
-                            <span className="workflow-index">01</span>
-                            <span className="workflow-stage-title">Proyectos</span>
-                            <span className="workflow-stage-label">ORGANIZAR</span>
-                        </div>
-                        <div className="workflow-stage workflow-stage-peach">
-                            <span className="workflow-index">02</span>
-                            <span className="workflow-stage-title">Tareas</span>
-                            <span className="workflow-stage-label">AVANZAR</span>
-                        </div>
-                        <div className="workflow-stage workflow-stage-yellow">
-                            <span className="workflow-index">03</span>
-                            <span className="workflow-stage-title">Tiempo</span>
-                            <span className="workflow-stage-label">ENTENDER</span>
-                        </div>
-                    </div>
-                </div>
+                )}
             </section>
 
             <section className="public-capabilities" aria-labelledby="capabilities-title">

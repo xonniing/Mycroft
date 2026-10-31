@@ -53,6 +53,12 @@ En el MVP, todo registro crea un workspace personal aislado (`IsPersonal = true`
   * **Cuando** se completa el registro o se autentica una cuenta activa
   * **Entonces** no se envían emails, OTP ni enlaces de activación como parte del flujo.
 
+* **CA 1.6: Auto-login después de una respuesta de registro `204`.**
+  * **Dado** que el registro devuelve `204 No Content`, tanto tras crear una cuenta como ante el rechazo genérico por email activo
+  * **Cuando** el cliente envía las mismas credenciales al login existente
+  * **Entonces** solo si el login autentica correctamente se conserva el access JWT en memoria y se navega a `/dashboard`
+  * **Y** si el login falla, no se crea una sesión, se permanece en `/register` y se muestra el error genérico; el endpoint de registro no emite JWT ni revela si creó una cuenta.
+
 ### US-ID-02: Recuperación de Contraseña (Diferida)
 
 La recuperación de contraseña mediante email no está disponible en el MVP. Esta historia queda diferida hasta que se apruebe un canal de correo y su configuración. No se generan OTP ni enlaces de recuperación en el alcance actual.
@@ -73,5 +79,5 @@ Esta sección define las directrices arquitectónicas para el código generado e
 * **Validación (Application Layer):** Validar formato sintáctico del email y política de contraseña para registro; validar email y contraseña para login.
 * **Lógica de Dominio:** Consultar si el email existe y si la cuenta está activa (`IsDeleted == false`); verificar la contraseña contra el hash almacenado usando BCrypt.
 * **Alta personal aislada:** Crear la organización personal (`IsPersonal = true`, `DomainName = null`) y el usuario `AccountType = Personal` en una única operación consistente. No consultar ni asignar organización por dominio y no agrupar cuentas.
-* **Generación JWT (Security):** Emitir el token después de un login exitoso, incluyendo los claims requeridos por el contrato de autenticación. El registro no inicia sesión automáticamente.
+* **Generación JWT (Security):** Emitir el token después de un login exitoso, incluyendo los claims requeridos por el contrato de autenticación. El endpoint de registro no emite JWT; tras cualquier `204` de registro, el cliente intenta el login existente y solo inicia sesión si este autentica correctamente.
 * **Verificación y comunicación:** El MVP no envía emails, OTP ni enlaces de activación/recuperación.

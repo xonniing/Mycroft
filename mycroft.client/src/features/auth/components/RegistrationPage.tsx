@@ -12,14 +12,19 @@ export function RegistrationPage() {
     const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const passwordsDoNotMatch = confirmPassword.length > 0 && password !== confirmPassword;
 
     async function submitRegistration(event: FormEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault();
+        if (passwordsDoNotMatch) {
+            return;
+        }
+
         const succeeded = await registration.submitRegistration({ fullName, email, password });
 
         if (succeeded) {
-            setPassword('');
-            navigate('/login', { replace: true });
+            navigate('/dashboard');
         }
     }
 
@@ -54,6 +59,7 @@ export function RegistrationPage() {
                         type="email"
                         autoComplete="email"
                         autoCapitalize="none"
+                        maxLength={150}
                         spellCheck={false}
                         value={email}
                         onChange={(event) => setEmail(event.target.value)}
@@ -84,12 +90,38 @@ export function RegistrationPage() {
                         Mínimo 8 caracteres, con al menos una mayúscula, una minúscula, un dígito y un símbolo.
                     </p>
 
+                    <label className="field-label registration-field-label" htmlFor="registration-confirm-password">
+                        Confirmar contraseña
+                    </label>
+                    <input
+                        id="registration-confirm-password"
+                        name="confirmPassword"
+                        type="password"
+                        autoComplete="new-password"
+                        value={confirmPassword}
+                        onChange={(event) => setConfirmPassword(event.target.value)}
+                        placeholder="Repite tu contraseña"
+                        required
+                        aria-invalid={passwordsDoNotMatch}
+                        aria-describedby={passwordsDoNotMatch ? 'registration-confirm-password-error' : undefined}
+                        disabled={registration.isPending}
+                    />
+                    {passwordsDoNotMatch && (
+                        <p className="form-error" id="registration-confirm-password-error" role="alert">
+                            Las contraseñas no coinciden
+                        </p>
+                    )}
+
                     {registration.errorMessage && (
                         <p className="form-error" role="alert">{registration.errorMessage}</p>
                     )}
 
-                    <button className="primary-button" type="submit" disabled={registration.isPending}>
-                        {registration.isPending ? 'Creando cuenta…' : 'Crear cuenta'}
+                    <button
+                        className="primary-button"
+                        type="submit"
+                        disabled={registration.isPending || passwordsDoNotMatch}
+                    >
+                        {registration.isPending ? 'Procesando…' : 'Crear cuenta'}
                         <span aria-hidden="true">→</span>
                     </button>
                 </form>

@@ -28,7 +28,7 @@ export const registrationApi = {
             throw new RegistrationApiError(0, REGISTRATION_ERROR_MESSAGE);
         }
 
-        if (!response.ok) {
+        if (response.status !== 204) {
             throw new RegistrationApiError(response.status, REGISTRATION_ERROR_MESSAGE);
         }
     },

@@ -1,33 +1,31 @@
 # HU-00.5 — Autenticación y contrato confiable del usuario actual
 
-## Resumen
-- Total de tareas: 16.
-- Capas afectadas: Domain, Application, Infrastructure, Mycroft.Server/API y Frontend; las capas backend se mantienen como carpetas del proyecto `Mycroft.Server` existente.
-- Archivos previstos: 42 nuevos y 6 existentes modificados, contando rutas únicas; la migración EF Core se genera como artefacto, no se aplica.
-- Estimación total: 16-32 horas (2-4 días laborables).
-- Alcance: autenticación de usuarios provisionados, segundo factor por email, access token y contrato confiable del actor. Sin registro, provisioning ni recuperación de contraseña.
-- Estado de la spec fuente: Validada por PO el 2026-10-12.
-- Nota de implementación: no empezar las tareas JWT hasta que Clarifier cierre y registre los valores técnicos de firma/validación indicados en T09. Los requisitos de seguridad y la estrategia de estado OTP sí quedan especificados en este backlog.
+## Resumen vigente (spec 2026-10-30)
+- Tareas activas nuevas: 5 (T17-T21); estimación: 5-10 horas.
+- Tareas históricas: T01-T16, descritas abajo y no ejecutables como están redactadas porque su flujo OTP/SMTP fue retirado.
+- Capas afectadas ahora: Domain, Application, Infrastructure y Mycroft.Server/API. El JWT y la validación Bearer existentes se conservan.
+- Alcance vigente: validar credenciales y devolver directamente un único access JWT de una hora; eliminar OTP y correo del flujo de autenticación. No incluye registro, provisioning ni recuperación.
+- La migración para retirar la tabla de desafíos, si corresponde al esquema gestionado, se genera como artefacto y no se aplica desde esta HU.
 
 ## Advertencias de contexto
 - No existen `.github/context/database.md`, `.github/context/dependency-injection.md`, `.github/context/frontend-architecture.md` ni `.github/context/frontend-standards.md`; sí existe y se leyó `.github/context/database/DB_Module_Identity.md`. Se aplican los contextos disponibles y las convenciones observadas en el código.
-- No existe proyecto ni script de pruebas automatizadas en el repositorio. Conforme a la guía Decomposer, no se agrega una tarea de pruebas; las tareas incluyen build/lint donde corresponde.
-- No se encontró implementación reutilizable de autenticación, JWT, OTP, `IEmailService` o cliente de autenticación. Sí existen `User`, `UserRole`, `AccountType`, `MycroftDbContext` y `UserConfiguration`.
+- Existen suites xUnit y Vitest en `tests/Unit/` y `mycroft.client/src/`; T17-T21 actualizan o retiran las pruebas de autenticación existentes, sin crear proyectos de test.
+- El código actual contiene autenticación con OTP, validación Bearer, `JwtTokenService`, adaptadores OTP/SMTP, `IdentityController` y cliente `identityApi`. T17-T21 los refactorizan para el login directo y retiran OTP/SMTP; se conservan `User`, `UserRole`, `AccountType`, `MycroftDbContext` y `UserConfiguration`.
 
 ## Trazabilidad de criterios de aceptación
 
-| Criterio | Tareas |
+| Criterio | Tareas activas / evidencia conservada |
 |---|---|
-| CA-1 | EP00-HU005-T06, EP00-HU005-T07, EP00-HU005-T13, EP00-HU005-T16 |
-| CA-2 | EP00-HU005-T04, EP00-HU005-T06 |
-| CA-3 | EP00-HU005-T01, EP00-HU005-T03, EP00-HU005-T05, EP00-HU005-T06, EP00-HU005-T07, EP00-HU005-T08, EP00-HU005-T13, EP00-HU005-T16 |
-| CA-4 | EP00-HU005-T09, EP00-HU005-T13 |
-| CA-5 | EP00-HU005-T09, EP00-HU005-T13, EP00-HU005-T16 |
-| CA-6 | EP00-HU005-T12, EP00-HU005-T14, EP00-HU005-T15, EP00-HU005-T16 |
-| CA-7 | EP00-HU005-T14, EP00-HU005-T15 |
-| CA-8 | EP00-HU005-T06, EP00-HU005-T07, EP00-HU005-T13, EP00-HU005-T16 |
-| CA-9 | EP00-HU005-T04, EP00-HU005-T06, EP00-HU005-T13, EP00-HU005-T16 |
-| CA-10 | EP00-HU005-T06, EP00-HU005-T07, EP00-HU005-T08, EP00-HU005-T13 |
+| CA-1 | EP00-HU005-T18, EP00-HU005-T20 |
+| CA-2 | EP00-HU005-T18, EP00-HU005-T20; evidencia reutilizable de T04 |
+| CA-3 | EP00-HU005-T17, EP00-HU005-T18, EP00-HU005-T19, EP00-HU005-T20, EP00-HU005-T21 |
+| CA-4 | EP00-HU005-T17, EP00-HU005-T18; emisor JWT existente de T09 |
+| CA-5 | EP00-HU005-T17, EP00-HU005-T18; TTL ya implementado en T09 |
+| CA-6 | EP00-HU005-T12, EP00-HU005-T14 y EP00-HU005-T15 históricos implementados; se conservan sin cambios |
+| CA-7 | EP00-HU005-T14 y EP00-HU005-T15 históricos implementados; consumo del contrato corresponde a HU-00.3 |
+| CA-8 | EP00-HU005-T18, EP00-HU005-T20 |
+| CA-9 | EP00-HU005-T18, EP00-HU005-T20 |
+| CA-10 | EP00-HU005-T17, EP00-HU005-T18, EP00-HU005-T19, EP00-HU005-T20, EP00-HU005-T21 |
 
 ## Tabla de contenidos
 - [Domain](#domain)
@@ -35,6 +33,26 @@
 - [Infrastructure](#infrastructure)
 - [Mycroft.Server/API](#mycroftserverapi)
 - [Frontend](#frontend)
+
+## Historial de tareas previas (T01-T16; referencia, no ejecutar)
+
+El detalle histórico se conserva a continuación. El informe de coherencia confirma que T01-T16 se implementaron; T06/T07 quedaron sin ejercicio real de email. Las tareas que exigen OTP, verificación o SMTP están supersedidas por la decisión PO del 2026-10-30. T03 conserva pendiente la validación SQL Server de su artefacto; no se debe aplicar una migración desde esta HU.
+
+| Tarea histórica | Estado observado | Tratamiento vigente |
+|---|---|---|
+| T01-T02 | Implementadas | Se retira el modelo/contrato OTP en T17-T18. |
+| T03 | Implementada; integración SQL Server no validada | T19 elimina el modelo persistente OTP y genera migración de retirada, sin aplicarla. |
+| T04-T05 | Implementadas | Se conserva BCrypt de T04; se retira la protección OTP de T05 en T19. |
+| T06-T07 | Parciales según el informe; flujo OTP implementado | Se sustituyen por autenticación directa en T18-T20. |
+| T08 | Implementada; SMTP real no ejercitado | Adaptador SMTP y puerto se retiran en T18-T19. |
+| T09 | Implementada; validación PEM runtime pendiente según informe | Se conserva `IJwtTokenService`/`JwtTokenService`; T18 lo invoca tras credenciales válidas. |
+| T10-T11 | Implementadas | Se ajustan los registros DI en T18-T19. |
+| T12 | Implementada | La validación Bearer en `Program.cs` permanece fuera del Controller. |
+| T13 | Implementada con login, verify y resend | T20 conserva únicamente login y responde con el token del servicio. |
+| T14-T15 | Implementadas | Se conservan sin cambios; HU-00.3 consume el contrato confiable. |
+| T16 | Implementada con OTP y validada con API mock | El flujo de cliente sin OTP se descompone en HU-01.3; no duplicar ese trabajo aquí. |
+
+Las casillas y descripciones que siguen documentan el alcance histórico, no son criterios pendientes de la spec vigente.
 
 ## Domain
 
@@ -408,3 +426,153 @@
 - [x] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
 **Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; spec HU-00.5; `.github/docs/functional-requirement/RF01_Identity_Access.md`.
+
+## Descomposición vigente — tareas activas
+
+### [EP00-HU005-T17] [Refactorización] Añadir autenticación directa en Application
+
+**Capa**: Application<br>
+**Tipo Azure DevOps**: Task<br>
+**Dependencias**: T04 y T09 históricos implementados<br>
+**Criterios de aceptación cubiertos**: CA-1, CA-2, CA-3, CA-4, CA-5, CA-8, CA-9, CA-10<br>
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Modificar: `Mycroft.Server/Application/Services/Identity/IAuthenticationService.cs`
+- Modificar: `Mycroft.Server/Application/Services/Identity/AuthenticationService.cs`
+- Modificar: `tests/Unit/Application/Identity/AuthenticationServiceTests.cs`
+
+**Descripción**:
+Añadir una operación directa `AuthenticateAsync` que valida el request, busca una cuenta activa, verifica BCrypt y, solo ante credenciales válidas, invoca `IJwtTokenService.CreateAccessToken` con los datos persistidos del usuario. Mantener temporalmente el método OTP existente para que el cambio de API y la retirada de dependencias se completen en tareas siguientes sin dejar el proyecto en estado no compilable.
+
+**Criterios de aceptación**:
+- [ ] `AuthenticateAsync` devuelve `AuthenticationResponse` con un único access token de una hora y los cuatro claims funcionales; no emite refresh token.
+- [ ] La firma/emisión del JWT se delega a `IJwtTokenService`; la validación de tokens entrantes permanece en el middleware Bearer, fuera de Application y del Controller.
+- [ ] Credenciales incorrectas, usuario inexistente o eliminado se rechazan sin emisión y con resultado genérico.
+- [ ] La nueva operación no depende de email, SMTP ni generación/verificación OTP.
+- [ ] Las pruebas existentes de Application cubren emisión con credenciales válidas y rechazo genérico sin emisión.
+- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+
+**Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; spec HU-00.5; `Mycroft.Server/Application/Ports/Identity/IJwtTokenService.cs`; `Mycroft.Server/Infrastructure/Security/JwtTokenService.cs`.
+
+### [EP00-HU005-T18] [Refactorización] Exponer login directo en IdentityController
+
+**Capa**: Mycroft.Server/API<br>
+**Tipo Azure DevOps**: Task<br>
+**Dependencias**: EP00-HU005-T17<br>
+**Criterios de aceptación cubiertos**: CA-1, CA-3, CA-4, CA-5, CA-8, CA-9, CA-10<br>
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Modificar: `Mycroft.Server/Controllers/IdentityController.cs`
+- Modificar: `tests/Unit/API/IdentityControllerTests.cs`
+
+**Descripción**:
+Hacer que `POST /api/v1/identity/login` invoque `AuthenticateAsync` y devuelva la respuesta emitida por Application. Retirar verify/resend. Mantener el Controller como adaptador HTTP: no firma/valida JWT, no accede a Infrastructure y no incorpora reglas de autorización. La autenticación Bearer entrante permanece en middleware.
+
+**Criterios de aceptación**:
+- [ ] Login válido responde con el access token ya emitido por Application; no existe una segunda llamada de verificación OTP.
+- [ ] Verify/resend dejan de estar expuestos y las respuestas de credenciales inválidas siguen siendo `401` genérico.
+- [ ] El Controller solo invoca servicios de Application y devuelve su respuesta; no firma/valida JWT ni decide autorización. La emisión queda en el servicio de tokens y la validación entrante en middleware.
+- [ ] Las pruebas API cubren respuesta token válida, `401` genérico y ausencia de endpoints OTP.
+- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+
+**Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; `.github/copilot-instructions.md`; spec HU-00.5; `Mycroft.Server/Controllers/IdentityController.cs`; `Mycroft.Server/Program.cs`.
+
+### [EP00-HU005-T19] [Refactorización] Retirar OTP y SMTP de Infrastructure
+
+**Capa**: Infrastructure<br>
+**Tipo Azure DevOps**: Task<br>
+**Dependencias**: EP00-HU005-T18<br>
+**Criterios de aceptación cubiertos**: CA-3, CA-9, CA-10<br>
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Modificar: `Mycroft.Server/Infrastructure/DependencyInjection.cs`
+- Modificar: `Mycroft.Server/Infrastructure/Persistence/MycroftDbContext.cs`
+- Modificar: `Mycroft.Server/Infrastructure/Persistence/Migrations/MycroftDbContextModelSnapshot.cs`
+- Eliminar: `Mycroft.Server/Infrastructure/Persistence/Configurations/Identity/AuthenticationChallengeConfiguration.cs`
+- Eliminar: `Mycroft.Server/Infrastructure/Persistence/Repositories/Identity/AuthenticationChallengeRepository.cs`
+- Eliminar: `Mycroft.Server/Infrastructure/Persistence/Repositories/Identity/SqlServerAuthenticationChallengeLock.cs`
+- Eliminar: `Mycroft.Server/Infrastructure/Security/SecureOtpCodeGenerator.cs`
+- Eliminar: `Mycroft.Server/Infrastructure/Security/HmacOtpCodeProtector.cs`
+- Eliminar: `Mycroft.Server/Infrastructure/Security/OtpSecurityOptions.cs`
+- Eliminar: `Mycroft.Server/Infrastructure/Integrations/Email/SmtpEmailService.cs`
+- Eliminar: `Mycroft.Server/Infrastructure/Integrations/Email/SmtpEmailOptions.cs`
+- Crear, si la tabla existe en el modelo migrado: `Mycroft.Server/Infrastructure/Persistence/Migrations/<timestamp>_DropAuthenticationChallenges.cs` y su `.Designer.cs`
+- Modificar o retirar las pruebas OTP: `tests/Unit/Infrastructure/Security/OtpSecurityTests.cs`
+
+**Descripción**:
+Eliminar registros, adaptadores, configuración y persistencia exclusivos de OTP/email. Conservar `JwtOptions`, `JwtTokenService`, `IJwtTokenService`, BCrypt y la validación JWT de solicitudes entrantes. Mantener la migración histórica `AddAuthenticationChallenges`; si el snapshot contiene la tabla, generar una migración EF Core posterior que la retire. La migración es un artefacto revisable: no ejecutar `dotnet ef database update` ni equivalente.
+
+**Criterios de aceptación**:
+- [ ] Infrastructure ya no registra ni requiere opciones, claves HMAC, SMTP, servicios OTP, repositorio o locks de desafíos.
+- [ ] `JwtTokenService` y la configuración de validación JWT continúan registrados y operativos sin configuración OTP/SMTP.
+- [ ] El DbContext y snapshot dejan de modelar desafíos; no se borra ni reescribe la migración histórica.
+- [ ] Si se necesita retirar la tabla, la nueva migración solo modifica ese esquema y no se aplica a ninguna base de datos.
+- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+
+**Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; `.github/copilot-instructions.md`; spec HU-00.5; `Mycroft.Server/Infrastructure/DependencyInjection.cs`; `Mycroft.Server/Infrastructure/Security/JwtTokenService.cs`; `Mycroft.Server/Infrastructure/Persistence/MycroftDbContext.cs`.
+
+### [EP00-HU005-T20] [Refactorización] Retirar los contratos y servicios OTP de Application
+
+**Capa**: Application<br>
+**Tipo Azure DevOps**: Task<br>
+**Dependencias**: EP00-HU005-T18, EP00-HU005-T19<br>
+**Criterios de aceptación cubiertos**: CA-1, CA-3, CA-8, CA-9, CA-10<br>
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Modificar: `Mycroft.Server/Application/Services/Identity/IAuthenticationService.cs`
+- Modificar: `Mycroft.Server/Application/Services/Identity/AuthenticationService.cs`
+- Modificar: `Mycroft.Server/Application/DependencyInjection.cs`
+- Eliminar: `Mycroft.Server/Application/Services/Identity/IOtpVerificationService.cs`
+- Eliminar: `Mycroft.Server/Application/Services/Identity/OtpVerificationService.cs`
+- Eliminar: `Mycroft.Server/Application/Contracts/Identity/VerifyOtpRequest.cs`
+- Eliminar: `Mycroft.Server/Application/Contracts/Identity/ResendOtpRequest.cs`
+- Eliminar: `Mycroft.Server/Application/Contracts/Identity/OtpChallengeResponse.cs`
+- Eliminar: `Mycroft.Server/Application/Ports/Identity/IOtpCodeGenerator.cs`
+- Eliminar: `Mycroft.Server/Application/Ports/Identity/IOtpCodeProtector.cs`
+- Eliminar: `Mycroft.Server/Application/Ports/Identity/IEmailService.cs`
+- Eliminar: `Mycroft.Server/Application/Validators/Identity/VerifyOtpRequestValidator.cs`
+- Eliminar: `Mycroft.Server/Application/Validators/Identity/ResendOtpRequestValidator.cs`
+- Modificar: `tests/Unit/Application/Identity/AuthenticationServiceTests.cs`
+- Eliminar o reemplazar: `tests/Unit/Application/Identity/OtpVerificationServiceTests.cs`
+- Modificar: `tests/Unit/Application/Identity/IdentityRequestValidatorTests.cs`
+
+**Descripción**:
+Una vez que API usa `AuthenticateAsync` y la infraestructura OTP se ha retirado, eliminar la ruta legacy de login OTP, verificación/reenvío, contratos, puertos, validadores, registros y pruebas correspondientes. Mantener `AuthenticateAsync` como operación de login, BCrypt, el servicio JWT y los validadores que sigan vigentes.
+
+**Criterios de aceptación**:
+- [ ] Application ya no contiene ni registra flujos, contratos, puertos o validadores OTP/email.
+- [ ] Login directo conserva validación BCrypt y la emisión token en el servicio de Application mediante `IJwtTokenService`.
+- [ ] No hay dependencias de SMTP ni OTP para iniciar la API.
+- [ ] Las pruebas de Application cubren login válido y credenciales inválidas; no quedan pruebas del flujo OTP.
+- [ ] `dotnet test Mycroft.slnx` y `dotnet build Mycroft.slnx` terminan sin errores.
+
+**Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; spec HU-00.5; `Mycroft.Server/Application/Services/Identity/AuthenticationService.cs`; `Mycroft.Server/Application/DependencyInjection.cs`.
+
+### [EP00-HU005-T21] [Refactorización] Eliminar el desafío OTP de Domain
+
+**Capa**: Domain<br>
+**Tipo Azure DevOps**: Task<br>
+**Dependencias**: EP00-HU005-T19, EP00-HU005-T20<br>
+**Criterios de aceptación cubiertos**: CA-3, CA-10<br>
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Eliminar: `Mycroft.Server/Domain/Entities/Identity/AuthenticationChallenge.cs`
+- Eliminar: `Mycroft.Server/Domain/Entities/Identity/AuthenticationChallengeStatus.cs`
+- Eliminar: `Mycroft.Server/Domain/Repositories/IAuthenticationChallengeRepository.cs`
+- Eliminar o reemplazar por pruebas de la autenticación vigente: `tests/Unit/Domain/Identity/AuthenticationChallengeTests.cs`
+
+**Descripción**:
+Retirar el agregado, los estados y el repositorio de desafíos cuando Application e Infrastructure ya no tengan referencias. Mantener sin cambios `User`, `Organization`, roles, tipos de cuenta y el contrato confiable del actor.
+
+**Criterios de aceptación**:
+- [ ] Domain ya no contiene ni referencia desafíos, códigos o estados OTP.
+- [ ] No se modifica la identidad persistida ni la relación User/Organization.
+- [ ] Las pruebas de Domain no dependen de tipos OTP.
+- [ ] `dotnet test Mycroft.slnx` y `dotnet build Mycroft.slnx` terminan sin errores.
+
+**Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; spec HU-00.5; `Mycroft.Server/Domain/Entities/Identity/User.cs`; `Mycroft.Server/Domain/Repositories/IUserAuthenticationRepository.cs`.

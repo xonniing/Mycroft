@@ -11,13 +11,10 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddScoped<IAuthenticationService, AuthenticationService>();
-        services.AddScoped<IOtpVerificationService, OtpVerificationService>();
+        services.AddScoped<IRegistrationService, RegistrationService>();
 
         services.AddScoped<IValidator<LoginRequest>, LoginRequestValidator>();
-        services.AddScoped<IValidator<VerifyOtpRequest>, VerifyOtpRequestValidator>();
-        services.AddScoped<IValidator<ResendOtpRequest>, ResendOtpRequestValidator>();
-
-        services.AddSingleton(TimeProvider.System);
+        services.AddScoped<IValidator<RegisterRequest>, RegisterRequestValidator>();
 
         return services;
     }

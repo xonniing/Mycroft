@@ -1,0 +1,25 @@
+.auth-content .registration-form-wrap {
+    padding: 36px 0 30px;
+}
+
+.registration-form-wrap .form-intro {
+    margin-bottom: 22px;
+}
+
+.registration-field-label {
+    margin-top: 18px;
+}
+
+.registration-policy {
+    margin: 8px 0 0;
+    color: #627169;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+@media (max-width: 760px) {
+    .auth-content .registration-form-wrap {
+        padding-top: 30px;
+        padding-bottom: 28px;
+    }
+}

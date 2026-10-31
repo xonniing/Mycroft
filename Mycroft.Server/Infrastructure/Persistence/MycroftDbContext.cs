@@ -16,7 +16,6 @@ public sealed class MycroftDbContext(DbContextOptions<MycroftDbContext> options)
 
     public DbSet<Organization> Organizations => Set<Organization>();
     public DbSet<User> Users => Set<User>();
-    public DbSet<AuthenticationChallenge> AuthenticationChallenges => Set<AuthenticationChallenge>();
     public DbSet<Client> Clients => Set<Client>();
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<ProjectUser> ProjectUsers => Set<ProjectUser>();

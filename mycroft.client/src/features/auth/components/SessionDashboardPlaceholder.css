@@ -1,0 +1,123 @@
+.session-dashboard {
+    display: flex;
+    width: min(1080px, 100%);
+    min-height: calc(100svh - 64px);
+    flex-direction: column;
+    margin: 0 auto;
+    color: #1c302b;
+}
+
+.session-dashboard__header {
+    display: flex;
+    min-height: 66px;
+    align-items: center;
+    gap: 11px;
+    border-bottom: 1px solid #d1dcd3;
+    color: #526a60;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.session-dashboard__mark {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    border: 1px solid #1c5546;
+    color: #1c5546;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 20px;
+    font-weight: 400;
+    place-items: center;
+}
+
+.session-dashboard__divider {
+    padding: 0 5px;
+    color: #cf785e;
+}
+
+.session-dashboard__content {
+    width: min(100%, 520px);
+    margin: auto;
+    padding: 64px 0;
+}
+
+.session-dashboard__eyebrow {
+    margin: 0 0 13px;
+    color: #a56049;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.session-dashboard__content h1 {
+    margin: 0;
+    color: #203a32;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 38px;
+    font-weight: 400;
+    line-height: 1.16;
+}
+
+.session-dashboard__content > p:not(.session-dashboard__eyebrow) {
+    margin: 14px 0 27px;
+    color: #627169;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.session-dashboard__logout {
+    min-height: 46px;
+    border: 1px solid #1c5546;
+    border-radius: 2px;
+    padding: 0 18px;
+    color: #fff;
+    background: #1c5546;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.session-dashboard__logout:hover {
+    border-color: #153f34;
+    background: #153f34;
+}
+
+.session-dashboard__logout:active {
+    transform: translateY(1px);
+}
+
+.session-dashboard__logout:focus-visible {
+    outline: 3px solid #cf785e;
+    outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    .session-dashboard {
+        min-height: 100svh;
+    }
+
+    .session-dashboard__header {
+        padding: 0 25px;
+    }
+
+    .session-dashboard__content {
+        padding: 48px 25px;
+    }
+}
+
+@media (max-width: 420px) {
+    .session-dashboard__header {
+        padding-right: 19px;
+        padding-left: 19px;
+        font-size: 10px;
+    }
+
+    .session-dashboard__content {
+        padding-right: 19px;
+        padding-left: 19px;
+    }
+
+    .session-dashboard__content h1 {
+        font-size: 32px;
+    }
+}

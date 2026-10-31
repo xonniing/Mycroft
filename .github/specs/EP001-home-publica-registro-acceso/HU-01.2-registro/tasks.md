@@ -1,32 +1,28 @@
-# Tareas — HU-01.2 Registro personal y corporativo
+# Tareas — HU-01.2 Registro personal aislado
 
-## Resumen
-- Total de tareas: 22.
-- Capas afectadas: Domain, Application, Infrastructure, Mycroft.Server/API y Frontend.
-- Archivos a crear: 34.
-- Archivos a modificar: 8.
-- Estimación total: 22-44 horas (2.75-5.5 días laborables).
-- Validación PO: aprobada en sesión el 2026-10-23; las decisiones adicionales de registro se transcriben en estas tareas sin modificar `spec.md`.
-- Persistencia: EF Core para registro pendiente, finalización atómica y migración; no usar Dapper para este flujo transaccional.
-- Tests: existe xUnit en `tests/Unit` y Vitest en el cliente; los criterios de las tareas incluyen pruebas relevantes sin crear un proyecto de tests nuevo.
+## Resumen vigente (spec aprobada por el PO el 2026-10-30)
+- Tareas activas nuevas: 10 (T23-T32); estimación: 10-20 horas (1.25-2.5 días laborables).
+- Tareas históricas: T01-T22 se conservan abajo como referencia; el flujo OTP, clasificación corporativa y alta diferida está supersedido.
+- Capas afectadas ahora: Domain, Application, Infrastructure, Mycroft.Server/API y Frontend.
+- Se reutilizan `User`, `Organization`, Fluent API y el índice filtrado existente; no se prevé migración mientras el esquema actual siga cubriendo el alta.
+- No se añade OTP, email, SMTP, clasificación por dominio, sesión ni JWT al registro.
+- La spec está aprobada para implementación por el PO (2026-10-30); las tareas activas reflejan el workspace personal aislado.
+- Existen xUnit y Vitest; las pruebas se incorporan a las suites existentes, sin crear nuevos proyectos.
 
 ## Trazabilidad de criterios
 
-| Criterio | Tareas |
+| Criterio | Tareas vigentes |
 |---|---|
-| CA-1 | T02, T17, T19, T22 |
-| CA-2 | T02, T09, T10, T16, T17, T18, T19, T22 |
-| CA-3 | T01, T06, T10, T11, T12, T14 |
-| CA-4 | T01, T04, T05, T06, T10, T12 |
-| CA-5 | T07, T10, T12 |
-| CA-6 | T07, T10, T12 |
-| CA-7 | T07, T10, T12 |
-| CA-8 | T10, T12, T16, T17 |
-| CA-9 | T07, T12 |
-| CA-10 | T02, T08, T10, T17, T19 |
-| CA-11 | T12, T16, T18, T19, T20 |
-| CA-12 | T06, T10, T11, T12, T14, T16, T18 |
-| CA-13 | T07, T12 |
+| CA-1 | EP001-HU-01.2-T24, EP001-HU-01.2-T27, EP001-HU-01.2-T28, EP001-HU-01.2-T31 |
+| CA-2 | EP001-HU-01.2-T24, EP001-HU-01.2-T27, EP001-HU-01.2-T28, EP001-HU-01.2-T29, EP001-HU-01.2-T30 |
+| CA-3 | EP001-HU-01.2-T23, EP001-HU-01.2-T26, EP001-HU-01.2-T27 |
+| CA-4 | EP001-HU-01.2-T27, EP001-HU-01.2-T28, EP001-HU-01.2-T29, EP001-HU-01.2-T30, EP001-HU-01.2-T31 |
+| CA-5 | EP001-HU-01.2-T26, EP001-HU-01.2-T27, EP001-HU-01.2-T28, EP001-HU-01.2-T30, EP001-HU-01.2-T31 |
+| CA-6 | EP001-HU-01.2-T26 |
+| CA-7 | EP001-HU-01.2-T24, EP001-HU-01.2-T25, EP001-HU-01.2-T27, EP001-HU-01.2-T31 |
+| CA-8 | EP001-HU-01.2-T28, EP001-HU-01.2-T29, EP001-HU-01.2-T30, EP001-HU-01.2-T31, EP001-HU-01.2-T32 |
+| CA-9 | EP001-HU-01.2-T23, EP001-HU-01.2-T26, EP001-HU-01.2-T27, EP001-HU-01.2-T28 |
+| CA-10 | EP001-HU-01.2-T27, EP001-HU-01.2-T28, EP001-HU-01.2-T29, EP001-HU-01.2-T30, EP001-HU-01.2-T31 |
 
 ## Tabla de contenidos
 - [Domain](#domain)
@@ -34,6 +30,19 @@
 - [Infrastructure](#infrastructure)
 - [Mycroft.Server/API](#mycroftserverapi)
 - [Frontend](#frontend)
+
+## Historial de tareas previas (T01-T22; referencia, no ejecutar)
+
+Las tareas detalladas que siguen se conservan para trazabilidad, pero describen el diseño anterior de clasificación corporativa, OTP y correo; no son trabajo pendiente bajo la spec actual.
+
+| Tarea histórica | Estado observado en el repositorio | Tratamiento vigente |
+|---|---|---|
+| T01-T19 | No se localizaron agregados, contratos, servicios, repositorios, migraciones, worker, hasher ni adaptadores exclusivos de registro | Sustituidas por T23-T28; no implementar sus requisitos de OTP, SMTP o clasificación. |
+| T20 | `/register` existe solo como placeholder de indisponibilidad en `mycroft.client/src/App.tsx` | T31 reutiliza la ruta y conecta el nuevo formulario. |
+| T21 | Tarea histórica preservada; cubre concurrencia SQL Server de alta corporativa y no forma parte del alcance personal | No ejecutar; T26 cubre la persistencia personal y esta HU no requiere la prueba corporativa. |
+| T22 | No se localizó servicio ni clasificador de dominios | Retirado; no clasificar dominio ni consultar Organization por dominio. |
+
+El detalle histórico no modifica el alcance vigente ni sus criterios CA-1 a CA-10.
 
 ## Domain
 
@@ -666,10 +675,265 @@ Añadir `/register` al router existente y mantener `/` como Home pública. No cr
 
 ---
 
-**Dependencias externas existentes**: HU-00.1 (modelo/esquema Identity) y HU-00.5 (OTP generator/protector, email, BCrypt verifier y login/MFA).  
-**Advertencia de contexto**: no existen `.github/context/database.md`, `dependency-injection.md`, `frontend-architecture.md` ni `frontend-standards.md`; se aplican los contextos existentes. No aplicar migraciones; CI aplica a Azure y el desarrollador puede hacerlo manualmente a SQL Server local.
+**Dependencias existentes**: HU-00.1 (modelo/esquema Identity) y HU-00.5 para la autenticación posterior y el verificador BCrypt reutilizado. El registro no depende de OTP, correo, SMTP ni MFA.
+**Advertencia de contexto**: no existen `.github/context/database.md`, `dependency-injection.md`, `frontend-architecture.md` ni `frontend-standards.md`; se aplican los contextos existentes. El alta reutiliza el esquema vigente y no requiere migración.
 
-### [EP001-HU-01.2-T21] [Creación] Probar concurrencia de alta corporativa en SQL Server
+## Descomposición vigente — tareas activas
+
+### [EP001-HU-01.2-T23] [Creación] Definir el contrato de persistencia del alta personal
+
+**Capa**: Domain<br>
+**Tipo Azure DevOps**: Task<br>
+**Dependencias**: Ninguna; reutiliza las entidades existentes `User` y `Organization`<br>
+**Criterios de aceptación cubiertos**: CA-3, CA-5, CA-6, CA-9<br>
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Crear: `Mycroft.Server/Domain/Repositories/IUserRegistrationRepository.cs`
+
+**Descripción**:
+Definir un contrato para intentar crear juntos un `Organization` y un `User`, indicando si el email ya tiene una cuenta activa sin devolver detalles de la cuenta. No añadir entidades, estados pendientes ni reglas basadas en dominios.
+
+**Criterios de aceptación**:
+- [ ] El contrato admite crear una organización personal y el usuario que se asociará a ella.
+- [ ] El resultado distingue únicamente creación correcta de rechazo no enumerativo por email activo.
+- [ ] Domain no añade dependencias externas ni altera `User`/`Organization`.
+- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+
+**Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; `.github/context/database/DB_Module_Identity.md`; spec HU-01.2; `Mycroft.Server/Domain/Entities/Identity/User.cs`; `Mycroft.Server/Domain/Entities/Identity/Organization.cs`.
+
+### [EP001-HU-01.2-T24] [Creación] Definir contrato y validación de registro
+
+**Capa**: Application<br>
+**Tipo Azure DevOps**: Task<br>
+**Dependencias**: EP001-HU-01.2-T23<br>
+**Criterios de aceptación cubiertos**: CA-1, CA-2, CA-7<br>
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Crear: `Mycroft.Server/Application/Contracts/Identity/RegisterRequest.cs`
+- Crear: `Mycroft.Server/Application/Services/Identity/IRegistrationService.cs`
+- Crear: `Mycroft.Server/Application/Ports/Identity/IPasswordHasher.cs`
+- Crear: `Mycroft.Server/Application/Validators/Identity/RegisterRequestValidator.cs`
+- Crear: `Mycroft.Server/Application/Services/Identity/RegistrationRejectedException.cs`
+
+**Descripción**:
+Definir request de nombre completo, email y contraseña y validar campos requeridos, formato sintáctico del email y política de contraseña aprobada. Limitar `FullName` a 88 caracteres para que `<FullName>'s Workspace` no supere `Organizations.Name NVARCHAR(100)`; no modificar esquema ni generar migración. No verificar titularidad, clasificar dominios ni introducir reglas no presentes en la spec.
+
+**Criterios de aceptación**:
+- [ ] Email y nombre se validan sintácticamente; `FullName` admite como máximo 88 caracteres y permite derivar el nombre del workspace dentro del límite existente de 100.
+- [ ] Se reutiliza el esquema vigente de `Users` y `Organizations`; esta regla no requiere migración.
+- [ ] La contraseña exige al menos ocho caracteres, mayúscula, minúscula, dígito y símbolo.
+- [ ] Application depende del puerto de hash y del repositorio Domain, no de BCrypt, EF Core ni ASP.NET Core.
+- [ ] Las pruebas existentes de validadores cubren entradas válidas, email inválido y política de contraseña.
+- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+
+**Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; `.github/context/database/DB_Module_Identity.md`; spec HU-01.2; `Mycroft.Server/Application/Validators/Identity/LoginRequestValidator.cs`.
+
+### [EP001-HU-01.2-T25] [Creación] Implementar hashing BCrypt de contraseñas nuevas
+
+**Capa**: Infrastructure<br>
+**Tipo Azure DevOps**: Task<br>
+**Dependencias**: EP001-HU-01.2-T24<br>
+**Criterios de aceptación cubiertos**: CA-7<br>
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Crear: `Mycroft.Server/Infrastructure/Security/BcryptPasswordHasher.cs`
+- Modificar: `Mycroft.Server/Infrastructure/DependencyInjection.cs`
+- Crear: `tests/Unit/Infrastructure/Security/BcryptPasswordHasherTests.cs`
+
+**Descripción**:
+Implementar `IPasswordHasher` usando la dependencia BCrypt existente, con coste mínimo 12, y registrar explícitamente la implementación. No modificar el verificador usado por login ni almacenar la contraseña en claro.
+
+**Criterios de aceptación**:
+- [ ] Un hash generado puede verificarse con el verificador BCrypt existente y no coincide con la contraseña original.
+- [ ] El coste configurado es al menos 12.
+- [ ] Infrastructure registra la interfaz sin assembly scanning ni dependencia desde Application hacia BCrypt.
+- [ ] Las pruebas existentes xUnit cubren el hash generado.
+- [ ] `dotnet test Mycroft.slnx` y `dotnet build Mycroft.slnx` terminan sin errores.
+
+**Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; spec HU-01.2; `Mycroft.Server/Infrastructure/Security/BcryptPasswordVerifier.cs`; `Mycroft.Server/Infrastructure/DependencyInjection.cs`.
+
+### [EP001-HU-01.2-T26] [Creación] Persistir usuario y workspace personal en una operación atómica
+
+**Capa**: Infrastructure<br>
+**Tipo Azure DevOps**: Task<br>
+**Dependencias**: EP001-HU-01.2-T23, EP001-HU-01.2-T25<br>
+**Criterios de aceptación cubiertos**: CA-3, CA-5, CA-6, CA-9<br>
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Crear: `Mycroft.Server/Infrastructure/Repositories/Identity/UserRegistrationRepository.cs`
+- Modificar: `Mycroft.Server/Infrastructure/DependencyInjection.cs`
+- Consultar y reutilizar: `Mycroft.Server/Infrastructure/Persistence/MycroftDbContext.cs`
+- Consultar y reutilizar: `Mycroft.Server/Infrastructure/Persistence/Configurations/Identity/UserConfiguration.cs`
+- Consultar y reutilizar: `Mycroft.Server/Infrastructure/Persistence/Configurations/Identity/OrganizationConfiguration.cs`
+
+**Descripción**:
+Implementar el contrato con EF Core, comprobando cuenta activa y guardando `Organization` y `User` mediante el mismo `MycroftDbContext`/`SaveChangesAsync`, que hace atómica la escritura relacional. Reutilizar la unicidad filtrada actual de email (`IsDeleted = 0`) para permitir volver a registrar una cuenta eliminada y manejar la carrera de duplicados sin filtrar detalles. No cambiar el esquema ni añadir migración.
+
+**Criterios de aceptación**:
+- [ ] La creación persiste ambas entidades juntas o ninguna; un rechazo no deja organización huérfana.
+- [ ] El repositorio no crea cuenta para email activo; una colisión concurrente del índice devuelve el mismo resultado no enumerativo.
+- [ ] La cuenta eliminada no bloquea el email conforme al índice filtrado ya configurado.
+- [ ] Se reutiliza EF Core para la escritura; no se añade Dapper, tabla pendiente ni migración innecesaria.
+- [ ] El repositorio queda registrado por interfaz, sin acceso desde Controllers a DbContext/SQL.
+- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+
+**Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; `.github/context/database/DB_Module_Identity.md`; spec HU-01.2; `Mycroft.Server/Infrastructure/Persistence/MycroftDbContext.cs`; `Mycroft.Server/Infrastructure/Persistence/Configurations/Identity/UserConfiguration.cs`.
+
+### [EP001-HU-01.2-T27] [Creación] Orquestar alta inmediata de workspace personal
+
+**Capa**: Application<br>
+**Tipo Azure DevOps**: Task<br>
+**Dependencias**: EP001-HU-01.2-T24, EP001-HU-01.2-T25, EP001-HU-01.2-T26<br>
+**Criterios de aceptación cubiertos**: CA-1, CA-2, CA-3, CA-4, CA-5, CA-6, CA-7, CA-9, CA-10<br>
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Crear: `Mycroft.Server/Application/Services/Identity/RegistrationService.cs`
+- Modificar: `Mycroft.Server/Application/DependencyInjection.cs`
+- Crear: `tests/Unit/Application/Identity/RegistrationServiceTests.cs`
+
+**Descripción**:
+Validar el request, generar el hash BCrypt y construir una `Organization` exclusiva con nombre `<FullName>'s Workspace`, `DomainName = null`, `IsPersonal = true`; construir `User` activo con `AccountType.Personal`, rol `Admin` y el `OrganizationId` recién creado. El límite de 88 caracteres de `FullName` mantiene el nombre derivado dentro de `Organizations.Name NVARCHAR(100)`. Reutilizar el esquema vigente, sin migración. Invocar el repositorio atómico. No iniciar sesión, emitir token, consultar dominio o invocar servicios de email.
+
+**Criterios de aceptación**:
+- [ ] El flujo crea el workspace y la cuenta activa en el mismo intento; solo comunica éxito tras persistencia completa.
+- [ ] Se rechaza `FullName` de más de 88 caracteres; un nombre de 88 caracteres produce un workspace de como máximo 100, sin truncamiento ni migración.
+- [ ] Una cuenta activa rechazada genera un error genérico que no confirma si existe; email de cuenta eliminada puede reutilizarse.
+- [ ] El servicio no emite JWT, no verifica email y no depende de OTP, SMTP o `IEmailService`.
+- [ ] Los servicios y validadores quedan registrados explícitamente en Application DI.
+- [ ] Pruebas xUnit cubren creación personal, atributos/rol/hash, duplicado activo y fallo de persistencia.
+- [ ] `dotnet test Mycroft.slnx` y `dotnet build Mycroft.slnx` terminan sin errores.
+
+**Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; spec HU-01.2; `Mycroft.Server/Application/DependencyInjection.cs`; `Mycroft.Server/Domain/Entities/Identity/User.cs`; `Mycroft.Server/Domain/Entities/Identity/Organization.cs`.
+
+### [EP001-HU-01.2-T28] [Creación] Exponer endpoint anónimo de registro
+
+**Capa**: Mycroft.Server/API<br>
+**Tipo Azure DevOps**: Task<br>
+**Dependencias**: EP001-HU-01.2-T27<br>
+**Criterios de aceptación cubiertos**: CA-1, CA-2, CA-4, CA-5, CA-8, CA-9, CA-10<br>
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Crear: `Mycroft.Server/Controllers/RegistrationController.cs`
+- Crear: `tests/Unit/API/RegistrationControllerTests.cs`
+
+**Descripción**:
+Exponer `POST /api/v1/identity/register` como endpoint anónimo con `[AllowAnonymous]`, delegando todo el caso de uso en `IRegistrationService`. La spec no fija códigos HTTP para el alta ni para sus errores; usar el contrato API vigente del proyecto sin presentar un status como decisión del PO. El éxito solo se comunica tras persistir cuenta y workspace; el rechazo por email activo debe ser genérico y no enumerativo.
+
+**Criterios de aceptación**:
+- [ ] El endpoint solo recibe nombre completo, email y contraseña y no acepta UserId/OrganizationId.
+- [ ] El endpoint lleva `[AllowAnonymous]`, ya que `Program.cs` configura una política de autorización por defecto.
+- [ ] La respuesta de éxito solo se produce después de persistir cuenta y workspace; no devuelve JWT ni confirma titularidad del email.
+- [ ] Email activo produce un rechazo genérico no enumerativo, sin indicar la cuenta ni el campo duplicado; el status sigue el contrato API del proyecto y no se considera decisión aprobada por el PO.
+- [ ] El Controller no contiene lógica de persistencia ni accede a repositorios, DbContext o SQL.
+- [ ] No hay endpoints de OTP, confirmación o correo en el flujo de registro.
+- [ ] Pruebas de Controller cubren éxito, validación y respuesta genérica por email activo.
+- [ ] `dotnet test Mycroft.slnx` y `dotnet build Mycroft.slnx` terminan sin errores.
+
+**Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; spec HU-01.2; `Mycroft.Server/Controllers/IdentityController.cs`.
+
+### [EP001-HU-01.2-T29] [Creación] Crear cliente HTTP tipado de registro
+
+**Capa**: Frontend<br>
+**Tipo Azure DevOps**: Task<br>
+**Dependencias**: EP001-HU-01.2-T28<br>
+**Criterios de aceptación cubiertos**: CA-2, CA-4, CA-5, CA-6, CA-8, CA-10<br>
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Crear: `mycroft.client/src/features/auth/types/registration.ts`
+- Crear: `mycroft.client/src/features/auth/services/registrationApi.ts`
+- Crear: `mycroft.client/src/features/auth/services/registrationApi.test.ts`
+
+**Descripción**:
+Implementar el cliente `fetch` para el endpoint de registro con tipos estrictos. Traducir éxito, validación y errores no exitosos a resultados aptos para UI sin codificar un status de éxito/rechazo no definido por la spec, almacenar credenciales/token ni inferir información de cuentas.
+
+**Criterios de aceptación**:
+- [ ] El request envía únicamente nombre completo, email y contraseña a `/api/v1/identity/register`.
+- [ ] El éxito se determina por el contrato API acordado con T28; el rechazo por email activo usa mensaje genérico, sin confirmar su existencia.
+- [ ] No hay llamadas de clasificación, OTP, confirmación o envío de correo.
+- [ ] Las pruebas Vitest cubren path, payload, éxito, error de validación y rechazo genérico.
+- [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
+
+**Contexto a leer**: `.github/context/coding-standards.md`; spec HU-01.2; `mycroft.client/src/features/auth/services/identityApi.ts`; `mycroft.client/src/features/auth/types/auth.ts`.
+
+### [EP001-HU-01.2-T30] [Creación] Orquestar el envío del formulario de registro
+
+**Capa**: Frontend<br>
+**Tipo Azure DevOps**: Task<br>
+**Dependencias**: EP001-HU-01.2-T29<br>
+**Criterios de aceptación cubiertos**: CA-1, CA-2, CA-4, CA-5, CA-6, CA-7, CA-8, CA-10<br>
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Crear: `mycroft.client/src/features/auth/hooks/useRegistrationFlow.ts`
+- Crear: `mycroft.client/src/features/auth/hooks/useRegistrationFlow.test.ts`
+
+**Descripción**:
+Encapsular estado de envío, carga, errores de validación y éxito mediante `registrationApi`. Tras éxito, dejar disponible una señal para que la página navegue a `/login`; nunca conservar sesión ni interpretar el registro como login automático.
+
+**Criterios de aceptación**:
+- [ ] El hook ofrece estados de carga, error y éxito sin persistencia de credenciales/token.
+- [ ] No contempla clasificación de dominio, estado OTP, challenge, reenvío ni verificación de email.
+- [ ] El rechazo de email activo se presenta con el mensaje genérico definido por el cliente.
+- [ ] Vitest cubre envío correcto, validación, error genérico y no auto-login.
+- [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
+
+**Contexto a leer**: `.github/context/coding-standards.md`; spec HU-01.2; `mycroft.client/src/features/auth/hooks/useAuthFlow.ts`; `mycroft.client/src/features/auth/services/registrationApi.ts`.
+
+### [EP001-HU-01.2-T31] [Creación] Construir formulario de alta personal aislada
+
+**Capa**: Frontend<br>
+**Tipo Azure DevOps**: Task<br>
+**Dependencias**: EP001-HU-01.2-T30<br>
+**Criterios de aceptación cubiertos**: CA-1, CA-2, CA-7, CA-8, CA-10<br>
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Crear: `mycroft.client/src/features/auth/components/RegistrationPage.tsx`
+- Crear: `mycroft.client/src/features/auth/components/RegistrationPage.css`
+- Crear: `mycroft.client/src/features/auth/components/RegistrationPage.test.tsx`
+
+**Descripción**:
+Crear formulario accesible y responsive con nombre completo, email y contraseña, validación visible de política y estados de carga/error/éxito. Tras respuesta exitosa, navegar a `/login`; incluir enlace para volver a login y no simular sesión.
+
+**Criterios de aceptación**:
+- [ ] Solo se solicitan los tres campos funcionales; `FullName` admite como máximo 88 caracteres y se muestra la política de contraseña aprobada.
+- [ ] La interfaz no solicita dominio/organización, OTP ni prueba de titularidad; no crea sesión automáticamente.
+- [ ] Éxito lleva a `/login`; errores no confirman la existencia de una cuenta.
+- [ ] Vitest cubre validación, estados de UI, respuesta genérica y navegación tras éxito.
+- [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
+
+**Contexto a leer**: `.github/context/coding-standards.md`; spec HU-01.2; `mycroft.client/src/features/auth/components/AuthPage.tsx`; `mycroft.client/src/App.tsx`.
+
+### [EP001-HU-01.2-T32] [Refactorización] Conectar la ruta pública /register
+
+**Capa**: Frontend<br>
+**Tipo Azure DevOps**: Task<br>
+**Dependencias**: EP001-HU-01.2-T31, EP001-HU-01.3-T06<br>
+**Criterios de aceptación cubiertos**: CA-1, CA-8<br>
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Modificar: `mycroft.client/src/App.tsx`
+
+**Descripción**:
+Reemplazar el placeholder actual de ruta no disponible por `RegistrationPage`, conservando el `BrowserRouter` y las redirecciones de sesión definidas por HU-01.3. No duplicar rutas ni alterar el contrato de login/dashboard.
+
+**Criterios de aceptación**:
+- [ ] La navegación directa y el CTA de la Home a `/register` muestran el formulario.
+- [ ] La página conserva navegación a `/login` y funciona con el router existente.
+- [ ] No se introduce otro `BrowserRouter` ni se reemplazan rutas de HU-01.3.
+- [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
+
+**Contexto a leer**: `.github/context/coding-standards.md`; spec HU-01.2; spec HU-01.3; `mycroft.client/src/App.tsx`.
+
+### [EP001-HU-01.2-T21] [Histórica, no ejecutar] Probar concurrencia de alta corporativa en SQL Server
 
 **Capa**: Infrastructure  
 **Tipo Azure DevOps**: Task  

@@ -31,40 +31,43 @@ public sealed class IdentityRequestValidatorTests
         result.IsValid.Should().BeFalse();
     }
 
+    [Fact]
+    public void RegisterRequestValidator_ShouldAcceptFullNameAtMaximumLength()
+    {
+        RegisterRequestValidator validator = new();
+        RegisterRequest request = new(new string('A', 88), "person@example.com", "ValidPass1!");
+
+        FluentValidation.Results.ValidationResult result = validator.Validate(request);
+
+        result.IsValid.Should().BeTrue();
+    }
+
+    [Fact]
+    public void RegisterRequestValidator_ShouldRejectFullNameAboveMaximumLength()
+    {
+        RegisterRequestValidator validator = new();
+        RegisterRequest request = new(new string('A', 89), "person@example.com", "ValidPass1!");
+
+        FluentValidation.Results.ValidationResult result = validator.Validate(request);
+
+        result.IsValid.Should().BeFalse();
+        result.Errors.Should().Contain(failure => failure.PropertyName == nameof(RegisterRequest.FullName));
+    }
+
     [Theory]
-    [InlineData("12345")]
-    [InlineData("1234567")]
-    [InlineData("12A456")]
-    [InlineData("１２３４５６")]
-    public void VerifyOtpRequestValidator_ShouldRejectNonSixDigitAsciiCodes(string code)
+    [InlineData("not-an-email", "ValidPass1!")]
+    [InlineData("person@example.com", "lowercase1!")]
+    [InlineData("person@example.com", "UPPERCASE1!")]
+    [InlineData("person@example.com", "ValidPass!")]
+    [InlineData("person@example.com", "ValidPass1")]
+    [InlineData("person@example.com", "Short1!")]
+    public void RegisterRequestValidator_ShouldRejectInvalidEmailOrPassword(string email, string password)
     {
-        VerifyOtpRequestValidator validator = new();
+        RegisterRequestValidator validator = new();
+        RegisterRequest request = new("Example Person", email, password);
 
-        FluentValidation.Results.ValidationResult result = validator.Validate(
-            new VerifyOtpRequest(Guid.NewGuid(), code));
+        FluentValidation.Results.ValidationResult result = validator.Validate(request);
 
         result.IsValid.Should().BeFalse();
-    }
-
-    [Fact]
-    public void VerifyOtpRequestValidator_ShouldRejectEmptyChallengeId()
-    {
-        VerifyOtpRequestValidator validator = new();
-
-        FluentValidation.Results.ValidationResult result = validator.Validate(new VerifyOtpRequest(Guid.Empty, "123456"));
-
-        result.IsValid.Should().BeFalse();
-        result.Errors.Should().ContainSingle(error => error.PropertyName == nameof(VerifyOtpRequest.ChallengeId));
-    }
-
-    [Fact]
-    public void ResendOtpRequestValidator_ShouldRejectEmptyChallengeId()
-    {
-        ResendOtpRequestValidator validator = new();
-
-        FluentValidation.Results.ValidationResult result = validator.Validate(new ResendOtpRequest(Guid.Empty));
-
-        result.IsValid.Should().BeFalse();
-        result.Errors.Should().ContainSingle(error => error.PropertyName == nameof(ResendOtpRequest.ChallengeId));
     }
 }

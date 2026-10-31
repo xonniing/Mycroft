@@ -6,84 +6,397 @@ on:
       - master
   workflow_dispatch:
 
-env:
-  ACR_NAME: 'acrmycroftprod12870'
-  IMAGE_NAME: 'mycroft-app'
-  CONTAINER_APP_NAME: 'ca-mycroft-prod'
-  RESOURCE_GROUP: 'rg-mycroft-prod'
-
 permissions:
   id-token: write
   contents: read
 
+concurrency:
+  group: ca-mycroft-prod-deploy
+  cancel-in-progress: false
+
+env:
+  ACR_NAME: acrmycroftprod12870
+  IMAGE_NAME: mycroft-app
+  CONTAINER_APP_NAME: ca-mycroft-prod
+  RESOURCE_GROUP: rg-mycroft-prod
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
-      - name: 1. Checkout Source Code
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: 2. Azure Login via OIDC
+      - name: Validate deployment configuration
+        env:
+          MYCROFT_JWT_ACTIVE_PRIVATE_KEY_PEM: ${{ secrets.MYCROFT_JWT_ACTIVE_PRIVATE_KEY_PEM }}
+          MYCROFT_CONNECTION_STRING: ${{ secrets.MYCROFT_CONNECTION_STRING }}
+          MYCROFT_JWT_ISSUER: ${{ vars.MYCROFT_JWT_ISSUER }}
+          MYCROFT_JWT_AUDIENCE: ${{ vars.MYCROFT_JWT_AUDIENCE }}
+          MYCROFT_JWT_ACTIVE_KEY_ID: ${{ vars.MYCROFT_JWT_ACTIVE_KEY_ID }}
+        run: |
+          set -euo pipefail
+          : "${ACR_NAME:?Missing ACR_NAME}"
+          : "${IMAGE_NAME:?Missing IMAGE_NAME}"
+          : "${CONTAINER_APP_NAME:?Missing CONTAINER_APP_NAME}"
+          : "${RESOURCE_GROUP:?Missing RESOURCE_GROUP}"
+          : "${MYCROFT_JWT_ACTIVE_PRIVATE_KEY_PEM:?Missing GitHub secret MYCROFT_JWT_ACTIVE_PRIVATE_KEY_PEM}"
+          : "${MYCROFT_CONNECTION_STRING:?Missing GitHub secret MYCROFT_CONNECTION_STRING}"
+          : "${MYCROFT_JWT_ISSUER:?Missing GitHub variable MYCROFT_JWT_ISSUER}"
+          : "${MYCROFT_JWT_AUDIENCE:?Missing GitHub variable MYCROFT_JWT_AUDIENCE}"
+          : "${MYCROFT_JWT_ACTIVE_KEY_ID:?Missing GitHub variable MYCROFT_JWT_ACTIVE_KEY_ID}"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: mycroft.client/package-lock.json
+
+      - name: Build SPA for smoke test
+        working-directory: mycroft.client
+        run: |
+          npm ci
+          npm run build
+
+      - name: Azure login with OIDC
         uses: azure/login@v2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: 3. Login to Azure Container Registry
-        run: az acr login --name ${{ env.ACR_NAME }}
-
-      - name: 4. Extract short SHA for image tagging
-        id: vars
-        run: echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
-
-      - name: 4.5 Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: 5. Build and Push Docker Image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          push: true
-          tags: |
-            ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:latest
-            ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ env.sha_short }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      # --- NUEVOS PASOS PARA LA BASE DE DATOS ---
-      - name: 5.1 Setup .NET
+      - name: Set up .NET SDK
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
-      - name: 5.2 Instalar EF Core CLI
-        run: dotnet tool install --global dotnet-ef
-
-      # NUEVO PASO: Restaurar dependencias en el host
-      - name: 5.2.5 Restaurar paquetes NuGet
-        run: dotnet restore Mycroft.Server/Mycroft.Server.csproj
-
-      - name: 5.3 Aplicar migraciones a Azure SQL
+      - name: Validate production SQL connection
         env:
-          CONNECTION_STRING: ${{ secrets.MYCROFT_CONNECTION_STRING }}
+          MYCROFT_CONNECTION_STRING: ${{ secrets.MYCROFT_CONNECTION_STRING }}
         run: |
-          cd Mycroft.Server
-          # Opcional: Si sigue fallando por ensamblados faltantes, añade 'dotnet build' aquí antes del update
-          dotnet ef database update --connection "$CONNECTION_STRING"
+          set -euo pipefail
+          probe_dir="$RUNNER_TEMP/sql-connection-probe"
+          mkdir -p "$probe_dir"
 
-      # --- FIN DE NUEVOS PASOS ---
+          cat > "$probe_dir/SqlConnectionProbe.csproj" <<EOF
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <OutputType>Exe</OutputType>
+              <TargetFramework>net10.0</TargetFramework>
+              <ImplicitUsings>enable</ImplicitUsings>
+              <Nullable>enable</Nullable>
+            </PropertyGroup>
+            <ItemGroup>
+              <ProjectReference Include="$GITHUB_WORKSPACE/Mycroft.Server/Mycroft.Server.csproj" />
+            </ItemGroup>
+          </Project>
+          EOF
 
-      - name: 6. Deploy to Azure Container Apps
-        uses: azure/container-apps-deploy-action@v1
+          cat > "$probe_dir/Program.cs" <<'EOF'
+          using Microsoft.Data.SqlClient;
+
+          try
+          {
+              string connectionString = Environment.GetEnvironmentVariable("MYCROFT_CONNECTION_STRING")
+                  ?? throw new InvalidOperationException();
+              await using SqlConnection connection = new(connectionString);
+              await connection.OpenAsync();
+              await using SqlCommand command = new("SELECT 1;", connection);
+              object? result = await command.ExecuteScalarAsync();
+              if (Convert.ToInt32(result) != 1)
+              {
+                  throw new InvalidOperationException();
+              }
+
+              Console.WriteLine("Production SQL connection probe passed.");
+              return 0;
+          }
+          catch
+          {
+              Console.Error.WriteLine("Production SQL connection probe failed.");
+              return 1;
+          }
+          EOF
+
+          dotnet run \
+            --project "$probe_dir/SqlConnectionProbe.csproj" \
+            --configuration Release \
+            --verbosity quiet
+
+      - name: Login to Azure Container Registry
+        run: az acr login --name "$ACR_NAME"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push image tagged with commit SHA
+        id: image
+        uses: docker/build-push-action@v6
         with:
-          appSourcePath: ${{ github.workspace }}
-          acrName: ${{ env.ACR_NAME }}
-          containerAppName: ${{ env.CONTAINER_APP_NAME }}
-          resourceGroup: ${{ env.RESOURCE_GROUP }}
-          imageToDeploy: ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ env.sha_short }}
-          # Variables de entorno activadas
-          environmentVariables: |
-            ASPNETCORE_ENVIRONMENT=Production
-            ConnectionStrings__DefaultConnection=${{ secrets.MYCROFT_CONNECTION_STRING }}
+          context: .
+          push: true
+          tags: ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Provision Container Apps runtime secrets
+        env:
+          MYCROFT_JWT_ACTIVE_PRIVATE_KEY_PEM: ${{ secrets.MYCROFT_JWT_ACTIVE_PRIVATE_KEY_PEM }}
+          MYCROFT_CONNECTION_STRING: ${{ secrets.MYCROFT_CONNECTION_STRING }}
+        run: |
+          set -euo pipefail
+          if ! az containerapp secret set \
+            --name "$CONTAINER_APP_NAME" \
+            --resource-group "$RESOURCE_GROUP" \
+            --secrets \
+              "jwt-active-private-key=$MYCROFT_JWT_ACTIVE_PRIVATE_KEY_PEM" \
+              "sql-default-connection=$MYCROFT_CONNECTION_STRING" \
+            --output none >/dev/null 2>&1; then
+            printf 'Runtime secret provisioning failed.\n' >&2
+            exit 1
+          fi
+
+      - name: Deploy image by digest
+        id: deploy
+        env:
+          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+          MYCROFT_JWT_ISSUER: ${{ vars.MYCROFT_JWT_ISSUER }}
+          MYCROFT_JWT_AUDIENCE: ${{ vars.MYCROFT_JWT_AUDIENCE }}
+          MYCROFT_JWT_ACTIVE_KEY_ID: ${{ vars.MYCROFT_JWT_ACTIVE_KEY_ID }}
+        run: |
+          set -euo pipefail
+          : "${IMAGE_DIGEST:?Image digest was not produced}"
+          : "${MYCROFT_JWT_ISSUER:?Missing GitHub variable MYCROFT_JWT_ISSUER}"
+          : "${MYCROFT_JWT_AUDIENCE:?Missing GitHub variable MYCROFT_JWT_AUDIENCE}"
+          : "${MYCROFT_JWT_ACTIVE_KEY_ID:?Missing GitHub variable MYCROFT_JWT_ACTIVE_KEY_ID}"
+
+          image_ref="$ACR_NAME.azurecr.io/$IMAGE_NAME@$IMAGE_DIGEST"
+          revision_suffix="run-${GITHUB_RUN_ID}"
+
+          az containerapp update \
+            --name "$CONTAINER_APP_NAME" \
+            --resource-group "$RESOURCE_GROUP" \
+            --image "$image_ref" \
+            --revision-suffix "$revision_suffix" \
+            --set-env-vars \
+              ASPNETCORE_ENVIRONMENT=Production \
+              "Authentication__Jwt__Issuer=$MYCROFT_JWT_ISSUER" \
+              "Authentication__Jwt__Audience=$MYCROFT_JWT_AUDIENCE" \
+              "Authentication__Jwt__ActiveKeyId=$MYCROFT_JWT_ACTIVE_KEY_ID" \
+              Authentication__Jwt__ActivePrivateKeyPem=secretref:jwt-active-private-key \
+              ConnectionStrings__DefaultConnection=secretref:sql-default-connection \
+            --output none
+
+          printf 'revision_suffix=%s\n' "$revision_suffix" >> "$GITHUB_OUTPUT"
+          printf 'image_digest=%s\n' "$IMAGE_DIGEST" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for deployed revision and route traffic
+        id: revision
+        env:
+          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+          REVISION_SUFFIX: ${{ steps.deploy.outputs.revision_suffix }}
+        run: |
+          set -euo pipefail
+          image_ref="$ACR_NAME.azurecr.io/$IMAGE_NAME@$IMAGE_DIGEST"
+          deadline=$((SECONDS + 600))
+          revision_name=""
+          provisioning_state="NotFound"
+          running_state="NotFound"
+          is_active=false
+          ready=false
+
+          while (( SECONDS < deadline )); do
+            revision_list=$(az containerapp revision list \
+              --name "$CONTAINER_APP_NAME" \
+              --resource-group "$RESOURCE_GROUP" \
+              --all \
+              --output json 2>/dev/null || printf '[]')
+            revision_name=$(jq -r \
+              --arg suffix "$REVISION_SUFFIX" \
+              --arg image "$image_ref" \
+              '[.[] | select(.name | endswith("--" + $suffix)) | select(any(.properties.template.containers[]?; .image == $image))] | if length == 1 then .[0].name else "" end' \
+              <<< "$revision_list" 2>/dev/null || true)
+
+            if [[ -n "$revision_name" ]]; then
+              revision_data=$(az containerapp revision show \
+                --name "$CONTAINER_APP_NAME" \
+                --resource-group "$RESOURCE_GROUP" \
+                --revision "$revision_name" \
+                --output json 2>/dev/null || printf '{}')
+              provisioning_state=$(jq -r '.properties.provisioningState // "Unknown"' <<< "$revision_data")
+              running_state=$(jq -r '.properties.runningState // "Unknown"' <<< "$revision_data")
+              provisioning_state_lower=${provisioning_state,,}
+              running_state_lower=${running_state,,}
+              is_active=$(jq -r '.properties.active // false' <<< "$revision_data")
+
+              case "$running_state" in
+                Running|RunningAtMax|"Running (at max)") is_running=true ;;
+                *) is_running=false ;;
+              esac
+
+              if [[ "$provisioning_state" == "Provisioned" && "$is_running" == true && "$is_active" == true ]]; then
+                ready=true
+                break
+              fi
+
+              if [[ "$provisioning_state_lower" == *failed* \
+                || "$running_state_lower" == *failed* \
+                || "$running_state_lower" == "degraded" ]]; then
+                printf 'Revision failed sha=%s revision=%s provisioning=%s running=%s\n' \
+                  "$GITHUB_SHA" "$revision_name" "$provisioning_state" "$running_state" >&2
+                exit 1
+              fi
+            fi
+
+            printf 'Waiting for revision sha=%s revision=%s provisioning=%s running=%s active=%s\n' \
+              "$GITHUB_SHA" "${revision_name:-NotFound}" "$provisioning_state" "$running_state" "$is_active"
+            sleep 10
+          done
+
+          if [[ "$ready" != true ]]; then
+            printf 'Revision readiness timed out sha=%s revision=%s provisioning=%s running=%s active=%s\n' \
+              "$GITHUB_SHA" "${revision_name:-NotFound}" "$provisioning_state" "$running_state" "$is_active" >&2
+            exit 1
+          fi
+
+          app_data=$(az containerapp show \
+            --name "$CONTAINER_APP_NAME" \
+            --resource-group "$RESOURCE_GROUP" \
+            --output json)
+          revision_mode=$(jq -r '.properties.configuration.activeRevisionsMode // "Single"' <<< "$app_data")
+
+          case "$revision_mode" in
+            Multiple)
+              if ! az containerapp ingress traffic set \
+                --name "$CONTAINER_APP_NAME" \
+                --resource-group "$RESOURCE_GROUP" \
+                --revision-weight "$revision_name=100" \
+                --output none >/dev/null 2>&1; then
+                printf 'Traffic assignment failed sha=%s revision=%s mode=%s\n' \
+                  "$GITHUB_SHA" "$revision_name" "$revision_mode" >&2
+                exit 1
+              fi
+              ;;
+            Single) ;;
+            *)
+              printf 'Unsupported revision mode sha=%s mode=%s\n' "$GITHUB_SHA" "$revision_mode" >&2
+              exit 1
+              ;;
+          esac
+
+          traffic_deadline=$((SECONDS + 120))
+          traffic_weight=0
+          latest_revision=""
+          public_fqdn=""
+          route_ready=false
+          while (( SECONDS < traffic_deadline )); do
+            app_data=$(az containerapp show \
+              --name "$CONTAINER_APP_NAME" \
+              --resource-group "$RESOURCE_GROUP" \
+              --output json 2>/dev/null || printf '{}')
+            latest_revision=$(jq -r '.properties.latestRevisionName // ""' <<< "$app_data")
+
+            if [[ "$revision_mode" == "Multiple" ]]; then
+              traffic_weight=$(jq -r \
+                --arg revision "$revision_name" \
+                '[.properties.configuration.ingress.traffic[]? | select(.revisionName == $revision) | .weight] | add // 0' \
+                <<< "$app_data")
+              route_ready=$([[ "$traffic_weight" == "100" ]] && printf true || printf false)
+            else
+              traffic_weight=$(jq -r \
+                --arg revision "$revision_name" \
+                --arg latest "$latest_revision" \
+                '[.properties.configuration.ingress.traffic[]? | select(.revisionName == $revision or (.latestRevision == true and $latest == $revision)) | .weight] | add // 0' \
+                <<< "$app_data")
+              route_ready=$([[ "$latest_revision" == "$revision_name" && "$traffic_weight" =~ ^[0-9]+$ && "$traffic_weight" -gt 0 ]] && printf true || printf false)
+            fi
+
+            public_fqdn=$(jq -r '.properties.configuration.ingress.fqdn // ""' <<< "$app_data")
+            if [[ "$route_ready" == true && -n "$public_fqdn" && "$public_fqdn" != "None" ]]; then
+              break
+            fi
+
+            printf 'Waiting for public route sha=%s revision=%s mode=%s traffic=%s latest=%s\n' \
+              "$GITHUB_SHA" "$revision_name" "$revision_mode" "$traffic_weight" "$latest_revision"
+            sleep 5
+          done
+
+          if [[ "$route_ready" != true || -z "$public_fqdn" || "$public_fqdn" == "None" ]]; then
+            printf 'Public route gate failed sha=%s revision=%s mode=%s traffic=%s latest=%s\n' \
+              "$GITHUB_SHA" "$revision_name" "$revision_mode" "$traffic_weight" "$latest_revision" >&2
+            exit 1
+          fi
+
+          printf 'revision_name=%s\n' "$revision_name" >> "$GITHUB_OUTPUT"
+          printf 'public_fqdn=%s\n' "$public_fqdn" >> "$GITHUB_OUTPUT"
+          printf 'revision_mode=%s\n' "$revision_mode" >> "$GITHUB_OUTPUT"
+          printf 'Revision ready sha=%s revision=%s provisioning=%s running=%s traffic=%s\n' \
+            "$GITHUB_SHA" "$revision_name" "$provisioning_state" "$running_state" "$traffic_weight"
+
+      - name: Smoke test public SPA ingress
+        env:
+          PUBLIC_FQDN: ${{ steps.revision.outputs.public_fqdn }}
+          REVISION_NAME: ${{ steps.revision.outputs.revision_name }}
+        run: |
+          node <<'NODE'
+          const { createHash } = require('node:crypto');
+          const { readFileSync } = require('node:fs');
+          const { join } = require('node:path');
+
+          const revision = process.env.REVISION_NAME;
+          const sha = process.env.GITHUB_SHA;
+          const baseUrl = `https://${process.env.PUBLIC_FQDN}/`;
+
+          function fail(status, reason) {
+            console.error(`Smoke failed revision=${revision} sha=${sha} status=${status} reason=${reason}`);
+            process.exit(1);
+          }
+
+          async function fetchWithRetry(url) {
+            let lastStatus = 'request-error';
+            for (let attempt = 0; attempt < 12; attempt += 1) {
+              try {
+                const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+                lastStatus = String(response.status);
+                if (response.status === 200) return response;
+                await response.body?.cancel();
+              } catch {
+                lastStatus = 'request-error';
+              }
+              if (attempt < 11) await new Promise((resolve) => setTimeout(resolve, 5000));
+            }
+            return { response: null, status: lastStatus };
+          }
+
+          async function main() {
+            const htmlResult = await fetchWithRetry(baseUrl);
+            if (!htmlResult || htmlResult.response === null) fail(htmlResult.status, 'root-request-failed');
+
+            const actualHtml = await htmlResult.text();
+            const expectedHtml = readFileSync('mycroft.client/dist/index.html', 'utf8');
+            if (/weatherforecast/i.test(actualHtml)) fail(htmlResult.status, 'weatherforecast');
+            if (!actualHtml.includes('id="root"')) fail(htmlResult.status, 'spa-root-missing');
+            if (actualHtml !== expectedHtml) fail(htmlResult.status, 'html-does-not-match-build');
+
+            const scriptPaths = [...expectedHtml.matchAll(/<script\b[^>]*\bsrc="([^\"]+\.js)"[^>]*>/gi)]
+              .map((match) => match[1]);
+            const bundlePath = scriptPaths.find((path) => /^\/assets\/[^/]+-[A-Za-z0-9_-]{8,}\.js$/.test(path));
+            if (!bundlePath) fail(htmlResult.status, 'spa-bundle-reference-missing');
+
+            const expectedBundle = readFileSync(join('mycroft.client/dist', bundlePath.slice(1)));
+            const bundleResponse = await fetchWithRetry(new URL(bundlePath, baseUrl));
+            if (!bundleResponse || bundleResponse.response === null) fail(bundleResponse.status, 'bundle-request-failed');
+
+            const actualBundle = Buffer.from(await bundleResponse.arrayBuffer());
+            const expectedHash = createHash('sha256').update(expectedBundle).digest('hex');
+            const actualHash = createHash('sha256').update(actualBundle).digest('hex');
+            if (actualHash !== expectedHash) fail(bundleResponse.status, 'bundle-does-not-match-build');
+
+            console.log(`Smoke passed revision=${revision} sha=${sha} status=200`);
+          }
+
+          main().catch(() => fail('request-error', 'unexpected-error'));
+          NODE

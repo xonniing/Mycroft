@@ -1,7 +1,62 @@
 # Informe de Coherencia — HU-00.5
 
+## Revisión vigente — 2026-10-30
+
+### Resumen ejecutivo
+- Estado general: ✅ **Apta para iniciar T17**. La spec está aprobada por el PO el 2026-10-30.
+- Bloqueantes funcionales, técnicos o de proceso para T17: **0**.
+- El alcance nuevo aún no está implementado: las tareas activas T17-T21 están pendientes; el código conserva el flujo OTP anterior.
+- No se ejecutaron builds ni tests.
+
+### Alcance aprobado
+- Login de una cuenta existente y activa mediante email + contraseña; BCrypt con coste 12.
+- Solo access JWT de una hora con claims `UserId`, `OrganizationId`, `Role` y `AccountType`; Role/AccountType numéricos. Sin refresh token.
+- La capa de autenticación emite el token. El Controller devuelve la respuesta emitida por el servicio/Application y no firma ni valida JWT ni contiene lógica de autorización. La autenticación Bearer entrante permanece en middleware.
+- Sin OTP/MFA, email, SMTP ni proveedor de correo. Registro/provisioning y recuperación de contraseña quedan fuera.
+- Tenant tomado de `Users.OrganizationId`; se conserva el contrato confiable del usuario actual para HU-00.3.
+
+### Trazabilidad CA ↔ tareas activas
+| Criterio | Cobertura activa o artefacto conservado |
+|---|---|
+| CA-1 | T17, T18, T20 |
+| CA-2 | T17, T20; BCrypt de T04 histórico |
+| CA-3 | T17-T21 |
+| CA-4 | T17, T18; emisor JWT de T09 histórico |
+| CA-5 | T17, T18; TTL del emisor existente de T09 |
+| CA-6 | T12, T14 y T15 históricos, que se conservan |
+| CA-7 | T14-T15 históricos; consumo del contrato en HU-00.3 |
+| CA-8 | T17, T18, T20 |
+| CA-9 | T17-T20 |
+| CA-10 | T17-T21 |
+
+### Tareas legacy y activas
+- **T01-T16 (legacy):** referencia histórica; no ejecutar para el flujo OTP retirado. El código inspeccionado aún contiene los servicios, contratos, endpoints y adaptadores OTP/SMTP de esa implementación anterior; no acredita el alcance nuevo.
+- **T17:** primera tarea arrancable. Depende de T04/T09 históricos, descritos como implementados; el verificador BCrypt y el emisor JWT existen en el código.
+- **T18 → T17:** login directo, devuelve el token de Application y retira verify/resend.
+- **T19 → T18:** retira OTP/SMTP de Infrastructure y el modelo de desafíos. Si corresponde, genera una migración de retirada como artefacto; no se aplica.
+- **T20 → T18 + T19:** elimina contratos/servicios OTP de Application y actualiza pruebas/DI.
+- **T21 → T19 + T20:** elimina los tipos de desafío Domain al quedar sin referencias.
+- El grafo es acíclico y cubre las capas necesarias. No propone DbContext en Controllers ni inyección de implementaciones concretas.
+
+### Código y contexto contrastados
+`AuthenticationService` e `IdentityController` aún usan OTP y el contenedor registra opciones OTP/SMTP con `ValidateOnStart`; también existen el emisor JWT y la validación Bearer del host. Esto confirma trabajo pendiente de T17-T21, no una implementación parcial del contrato aprobado.
+
+No existen `.github/context/database.md`, `.github/context/dependency-injection.md`, `.github/context/frontend-architecture.md` ni `.github/context/frontend-standards.md`. Se leyeron los contextos presentes, incluido `database/DB_Module_Identity.md`, instrucciones y documentación funcional relacionada.
+
+### Bloqueantes, advertencias y preguntas
+- **Bloqueantes para T17:** ninguno. Las dependencias entre T18-T21 son secuenciación normal.
+- **Advertencia documental:** `DB_Module_Identity.md` describe `Users.Email` como índice único sin filtro, mientras la configuración/migración usan filtro `IsDeleted = 0`. No afecta al login aprobado; alinear el diccionario en su mantenimiento.
+- **Preguntas al PO:** ninguna. Los parámetros de JWT son decisiones técnicas, no decisiones funcionales pendientes.
+
+### Gate y siguiente paso
+**Gate: apta para implementación.** Iniciar **EP00-HU005-T17** y continuar T18 → T19 → T20 → T21. T19 puede generar el artefacto de migración, pero esta HU y el workflow de producción no lo aplican.
+
+---
+
+## Archivo histórico anterior del alcance OTP (no vigente; no acredita T17-T21)
+
 ## Resumen Ejecutivo
-- Estado general: ⚠️ Implementación de T01–T16 presente; cierre de HU pendiente de validaciones de integración y entorno.
+- Estado histórico del alcance OTP previo: T01-T16 se revisaron antes del cambio PO del 2026-10-30. Esta observación no acredita el contrato vigente ni las tareas T17-T21.
 - Bloqueantes arquitectónicos: 0.
 - T06/T07: parciales únicamente por falta de ejercicio HTTP con API y SMTP reales; la implementación aplica los resultados esperados en código.
 - T03: implementación y artefactos de persistencia presentes; no validada contra SQL Server.
@@ -72,4 +127,4 @@ La revisión de implementación es estática salvo los resultados de build/lint 
 
 ## Conclusión y estado completo de HU
 
-La HU está implementada en el repositorio de T01 a T16, con T06/T07 parciales solo por falta de ejercicio HTTP/SMTP real. No quedan bloqueantes arquitectónicos y el gate anterior de T13/T16 está cerrado. El cierre completo de HU requiere obtener evidencia de integración real para T06/T07, validar T03 en SQL Server mediante el proceso autorizado y resolver/revisar los advisories de dependencias. No se aplicaron migraciones ni se utilizó SQL Server durante esta revisión.
+Este cierre corresponde al diseño OTP anterior y queda supersedido por la revisión vigente de 2026-10-30. No afirma que la autenticación directa aprobada ni las tareas T17-T21 estén implementadas.

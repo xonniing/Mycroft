@@ -21,11 +21,11 @@ describe('identityApi', () => {
         vi.unstubAllGlobals();
     });
 
-    it('sends login credentials to the identity endpoint and returns the challenge', async () => {
-        fetchMock.mockResolvedValue(createResponse(200, { challengeId: 'challenge-1' }));
+    it('sends credentials to the identity endpoint and returns the access token', async () => {
+        fetchMock.mockResolvedValue(createResponse(200, { accessToken: 'session-token' }));
 
         await expect(identityApi.login({ email: 'person@example.com', password: 'password' }))
-            .resolves.toEqual({ challengeId: 'challenge-1' });
+            .resolves.toEqual({ accessToken: 'session-token' });
 
         expect(fetchMock).toHaveBeenCalledWith('/api/v1/identity/login', {
             method: 'POST',
@@ -34,10 +34,10 @@ describe('identityApi', () => {
         });
     });
 
-    it('maps unauthorized responses to the generic authorization message', async () => {
+    it('maps unauthorized login responses to the generic authorization message', async () => {
         fetchMock.mockResolvedValue(createResponse(401, { title: 'account details must not leak' }));
 
-        await expect(identityApi.verifyOtp({ challengeId: 'challenge-1', code: '001234' }))
+        await expect(identityApi.login({ email: 'person@example.com', password: 'wrong' }))
             .rejects.toMatchObject({
                 name: 'IdentityApiError',
                 statusCode: 401,
@@ -48,10 +48,10 @@ describe('identityApi', () => {
     it('uses the operation fallback for other HTTP errors', async () => {
         fetchMock.mockResolvedValue(createResponse(503, {}));
 
-        await expect(identityApi.resendOtp({ challengeId: 'challenge-1' }))
+        await expect(identityApi.login({ email: 'person@example.com', password: 'password' }))
             .rejects.toMatchObject({
                 statusCode: 503,
-                message: 'No se pudo enviar un nuevo código. Inténtalo más tarde.',
+                message: 'No se pudo iniciar sesión. Inténtalo de nuevo más tarde.',
             });
     });
 
@@ -72,10 +72,10 @@ describe('identityApi', () => {
             json: vi.fn().mockRejectedValue(new SyntaxError('invalid json')),
         } as unknown as Response);
 
-        await expect(identityApi.verifyOtp({ challengeId: 'challenge-1', code: '001234' }))
+        await expect(identityApi.login({ email: 'person@example.com', password: 'password' }))
             .rejects.toMatchObject({
                 statusCode: 200,
-                message: 'No se pudo verificar el código. Inténtalo de nuevo.',
+                message: 'No se pudo iniciar sesión. Inténtalo de nuevo más tarde.',
             });
     });
 });

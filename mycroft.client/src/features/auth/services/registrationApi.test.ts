@@ -51,6 +51,17 @@ describe('registrationApi', () => {
             });
     });
 
+    it('rejects successful responses other than 204', async () => {
+        fetchMock.mockResolvedValue(createResponse(200));
+
+        await expect(registrationApi.register({ fullName: 'Ada', email: 'ada@example.com', password: 'Strong!Pass1' }))
+            .rejects.toMatchObject({
+                name: 'RegistrationApiError',
+                statusCode: 200,
+                message: REGISTRATION_ERROR_MESSAGE,
+            });
+    });
+
     it('keeps active-email rejection generic and does not parse server details', async () => {
         const response = createResponse(409);
         fetchMock.mockResolvedValue(response);

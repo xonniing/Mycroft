@@ -5,7 +5,7 @@
 - Tareas históricas: T01-T22 se conservan abajo como referencia; el flujo OTP, clasificación corporativa y alta diferida está supersedido.
 - Capas afectadas ahora: Domain, Application, Infrastructure, Mycroft.Server/API y Frontend.
 - Se reutilizan `User`, `Organization`, Fluent API y el índice filtrado existente; no se prevé migración mientras el esquema actual siga cubriendo el alta.
-- No se añade OTP, email, SMTP, clasificación por dominio, sesión ni JWT al registro.
+- El endpoint de registro no añade sesión ni JWT; tras cualquier `204`, el cliente usa el login existente y solo conserva JWT en memoria si autentica correctamente.
 - La spec está aprobada para implementación por el PO (2026-10-30); las tareas activas reflejan el workspace personal aislado.
 - Existen xUnit y Vitest; las pruebas se incorporan a las suites existentes, sin crear nuevos proyectos.
 
@@ -797,7 +797,7 @@ Implementar el contrato con EF Core, comprobando cuenta activa y guardando `Orga
 - Crear: `tests/Unit/Application/Identity/RegistrationServiceTests.cs`
 
 **Descripción**:
-Validar el request, generar el hash BCrypt y construir una `Organization` exclusiva con nombre `<FullName>'s Workspace`, `DomainName = null`, `IsPersonal = true`; construir `User` activo con `AccountType.Personal`, rol `Admin` y el `OrganizationId` recién creado. El límite de 88 caracteres de `FullName` mantiene el nombre derivado dentro de `Organizations.Name NVARCHAR(100)`. Reutilizar el esquema vigente, sin migración. Invocar el repositorio atómico. No iniciar sesión, emitir token, consultar dominio o invocar servicios de email.
+Validar el request, generar el hash BCrypt y construir una `Organization` exclusiva con nombre `<FullName>'s Workspace`, `DomainName = null`, `IsPersonal = true`; construir `User` activo con `AccountType.Personal`, rol `Admin` y el `OrganizationId` recién creado. El límite de 88 caracteres de `FullName` mantiene el nombre derivado dentro de `Organizations.Name NVARCHAR(100)`. Reutilizar el esquema vigente, sin migración. Invocar el repositorio atómico. El servicio de registro no inicia sesión ni emite token; el cliente encadena el login existente después del `204` conforme a HU-01.7. No consultar dominio o invocar servicios de email.
 
 **Criterios de aceptación**:
 - [ ] El flujo crea el workspace y la cuenta activa en el mismo intento; solo comunica éxito tras persistencia completa.
@@ -851,12 +851,12 @@ Exponer `POST /api/v1/identity/register` como endpoint anónimo con `[AllowAnony
 - Crear: `mycroft.client/src/features/auth/services/registrationApi.test.ts`
 
 **Descripción**:
-Implementar el cliente `fetch` para el endpoint de registro con tipos estrictos. Traducir éxito, validación y errores no exitosos a resultados aptos para UI sin codificar un status de éxito/rechazo no definido por la spec, almacenar credenciales/token ni inferir información de cuentas.
+Implementar el cliente `fetch` para el endpoint de registro con tipos estrictos. Aceptar únicamente `204 No Content` como respuesta contractual de registro y convertir otras respuestas o fallos de transporte en un error genérico, sin analizar información que revele estado de cuenta. Mantener el payload de nombre, email y contraseña; no almacenar credenciales/token ni inferir información de cuentas.
 
 **Criterios de aceptación**:
 - [ ] El request envía únicamente nombre completo, email y contraseña a `/api/v1/identity/register`.
-- [ ] El éxito se determina por el contrato API acordado con T28; el rechazo por email activo usa mensaje genérico, sin confirmar su existencia.
-- [ ] No hay llamadas de clasificación, OTP, confirmación o envío de correo.
+- [ ] Solo `204 No Content` habilita el siguiente paso; respuestas distintas y fallos de red usan el mismo error genérico.
+- [ ] No hay llamadas de clasificación, OTP, confirmación por correo ni envío de email.
 - [ ] Las pruebas Vitest cubren path, payload, éxito, error de validación y rechazo genérico.
 - [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
@@ -875,13 +875,13 @@ Implementar el cliente `fetch` para el endpoint de registro con tipos estrictos.
 - Crear: `mycroft.client/src/features/auth/hooks/useRegistrationFlow.test.ts`
 
 **Descripción**:
-Encapsular estado de envío, carga, errores de validación y éxito mediante `registrationApi`. Tras éxito, dejar disponible una señal para que la página navegue a `/login`; nunca conservar sesión ni interpretar el registro como login automático.
+Encapsular estado de envío, carga, errores y éxito mediante `registrationApi`. Tras cualquier `204`, invocar una vez el login existente con el mismo email y contraseña. Mantener el estado pendiente hasta que finalicen ambos pasos; solo un login exitoso establece el access JWT a través del provider de sesión. Un login fallido conserva su mensaje genérico y no crea sesión.
 
 **Criterios de aceptación**:
-- [ ] El hook ofrece estados de carga, error y éxito sin persistencia de credenciales/token.
+- [ ] El hook ofrece estados de carga, error y éxito para el registro y login posterior, sin persistencia de credenciales/token.
 - [ ] No contempla clasificación de dominio, estado OTP, challenge, reenvío ni verificación de email.
-- [ ] El rechazo de email activo se presenta con el mensaje genérico definido por el cliente.
-- [ ] Vitest cubre envío correcto, validación, error genérico y no auto-login.
+- [ ] Después de cualquier `204`, llama una sola vez al login existente; si este devuelve 401 presenta `Usuario no autorizado` y no crea sesión.
+- [ ] Vitest cubre éxito de ambos pasos, fallo de registro sin login, login 401 y fallo de comunicación sin sesión.
 - [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
 **Contexto a leer**: `.github/context/coding-standards.md`; spec HU-01.2; `mycroft.client/src/features/auth/hooks/useAuthFlow.ts`; `mycroft.client/src/features/auth/services/registrationApi.ts`.
@@ -900,12 +900,12 @@ Encapsular estado de envío, carga, errores de validación y éxito mediante `re
 - Crear: `mycroft.client/src/features/auth/components/RegistrationPage.test.tsx`
 
 **Descripción**:
-Crear formulario accesible y responsive con nombre completo, email y contraseña, validación visible de política y estados de carga/error/éxito. Tras respuesta exitosa, navegar a `/login`; incluir enlace para volver a login y no simular sesión.
+Crear formulario accesible y responsive con nombre completo, email, contraseña y confirmación de contraseña. Validar la coincidencia en la interfaz, presentar estados de carga/error y conservar el enlace a login. La confirmación no se envía al API. Tras el registro y login posterior exitosos, navegar directamente a `/dashboard`; si el login falla, permanecer en `/register` sin sesión.
 
 **Criterios de aceptación**:
-- [ ] Solo se solicitan los tres campos funcionales; `FullName` admite como máximo 88 caracteres y se muestra la política de contraseña aprobada.
-- [ ] La interfaz no solicita dominio/organización, OTP ni prueba de titularidad; no crea sesión automáticamente.
-- [ ] Éxito lleva a `/login`; errores no confirman la existencia de una cuenta.
+- [ ] Se solicitan nombre, email, contraseña y confirmación; `FullName` admite como máximo 88 caracteres y se muestra la política aprobada.
+- [ ] La confirmación se compara solo en UI y no se envía al API; la sesión solo se crea mediante el login posterior exitoso.
+- [ ] Solo login exitoso lleva a `/dashboard`; errores mantienen `/register` y no confirman la existencia de una cuenta.
 - [ ] Vitest cubre validación, estados de UI, respuesta genérica y navegación tras éxito.
 - [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
@@ -923,11 +923,11 @@ Crear formulario accesible y responsive con nombre completo, email y contraseña
 - Modificar: `mycroft.client/src/App.tsx`
 
 **Descripción**:
-Reemplazar el placeholder actual de ruta no disponible por `RegistrationPage`, conservando el `BrowserRouter` y las redirecciones de sesión definidas por HU-01.3. No duplicar rutas ni alterar el contrato de login/dashboard.
+Reemplazar el placeholder actual de ruta no disponible por `RegistrationPage`, conservando el `BrowserRouter` y las redirecciones de sesión definidas por HU-01.3. Mantener el enlace independiente a `/login`; el registro exitoso seguido de login navega a `/dashboard`. No duplicar rutas ni alterar el contrato de login/dashboard.
 
 **Criterios de aceptación**:
 - [ ] La navegación directa y el CTA de la Home a `/register` muestran el formulario.
-- [ ] La página conserva navegación a `/login` y funciona con el router existente.
+- [ ] La página conserva el enlace a `/login`, y el flujo de registro/login exitoso puede navegar a `/dashboard` usando el router existente.
 - [ ] No se introduce otro `BrowserRouter` ni se reemplazan rutas de HU-01.3.
 - [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 

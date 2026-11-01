@@ -6,6 +6,8 @@ import {
 } from '../services/registrationApi';
 import type { RegistrationRequest } from '../types/registration';
 
+const EMAIL_ALREADY_REGISTERED_MESSAGE = 'Este correo ya está registrado.';
+
 export function useRegistrationFlow() {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [isPending, setIsPending] = useState(false);
@@ -17,7 +19,12 @@ export function useRegistrationFlow() {
         setIsPending(true);
 
         try {
-            await registrationApi.register(request);
+            const result = await registrationApi.register(request);
+            if (result === 'emailAlreadyRegistered') {
+                setErrorMessage(EMAIL_ALREADY_REGISTERED_MESSAGE);
+                return false;
+            }
+
             setIsSuccess(true);
             return true;
         } catch (error: unknown) {

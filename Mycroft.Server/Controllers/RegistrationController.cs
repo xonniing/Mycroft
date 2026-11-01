@@ -16,9 +16,10 @@ public sealed class RegistrationController(IRegistrationService registrationServ
     /// </summary>
     /// <param name="request">The full name, email and password for the new account.</param>
     /// <param name="cancellationToken">The request cancellation token.</param>
-    /// <returns>No content after the account and personal workspace have been persisted.</returns>
+    /// <returns>No content after creation, or a conflict problem when the email is already registered.</returns>
     [HttpPost("register")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> RegisterAsync(
         RegisterRequest request,
@@ -26,12 +27,13 @@ public sealed class RegistrationController(IRegistrationService registrationServ
     {
         try
         {
-            await registrationService.RegisterAsync(request, cancellationToken);
-            return NoContent();
-        }
-        catch (RegistrationRejectedException)
-        {
-            return NoContent();
+            RegistrationResult result = await registrationService.RegisterAsync(request, cancellationToken);
+            return result switch
+            {
+                RegistrationResult.Created => NoContent(),
+                RegistrationResult.EmailAlreadyRegistered => EmailAlreadyRegisteredProblem(),
+                _ => throw new InvalidOperationException("The registration result is not supported.")
+            };
         }
         catch (ValidationException exception)
         {
@@ -40,6 +42,22 @@ public sealed class RegistrationController(IRegistrationService registrationServ
                 Status = StatusCodes.Status400BadRequest
             });
         }
+    }
+
+    private ObjectResult EmailAlreadyRegisteredProblem()
+    {
+        ProblemDetails problemDetails = new()
+        {
+            Status = StatusCodes.Status409Conflict,
+            Title = "Registration conflict"
+        };
+        problemDetails.Extensions["code"] = "email_already_registered";
+
+        return new ObjectResult(problemDetails)
+        {
+            StatusCode = StatusCodes.Status409Conflict,
+            ContentTypes = { "application/problem+json" }
+        };
     }
 
     private static Dictionary<string, string[]> ToValidationErrors(ValidationException exception)

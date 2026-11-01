@@ -22,6 +22,8 @@
 | CA-6 | EP001-HU-01.1-T01 |
 | CA-7 | EP001-HU-01.1-T01 |
 | CA-8 | EP001-HU-01.1-T03 |
+| CA-9 | EP001-HU-01.1-T02 |
+| CA-10 | EP001-HU-01.1-T02 |
 | FE-1 | EP001-HU-01.1-T02 |
 
 ## Tabla de contenidos
@@ -77,21 +79,23 @@ Instalar React Router, que no está actualmente en `package.json`, y sustituir e
 - Crear: `mycroft.client/src/features/publicHome/components/PublicHomePage.test.tsx`
 
 **Descripción**:
-Crear la landing pública en español con una presentación breve del producto, capacidades disponibles y sección de seguridad. Añadir CTA a `/register` y `/login`, usando una composición abierta, moderna y amigable con azul Azure y neutros, y tipografía sans serif de sistema con jerarquía clara, sin replicar la interfaz de Notion. Mantener la misma marca M en header y footer; centrar las acciones del hero, el bloque de capacidades y el contenido de seguridad; eliminar el pie «UN MISMO HILO DE TRABAJO», el rótulo/sello/CTA de la sección de seguridad y el acento amarillo del logo. El footer muestra el copyright con año vigente; mantener pendientes los enlaces legales hasta disponer de destinos aprobados. No presentar como disponibles flujos que todavía no estén implementados. Mantener el layout usable en móvil y escritorio.
+Crear la landing pública en español con una presentación breve del producto, capacidades disponibles y sección de seguridad. Añadir CTA a `/register` y `/login`, usando una composición abierta, moderna y amigable con azul Azure y neutros, y tipografía sans serif de sistema con jerarquía clara, sin replicar la interfaz de Notion. Mantener la misma marca M en header y footer; centrar las acciones del hero, el bloque de capacidades y el contenido de seguridad; eliminar el pie «UN MISMO HILO DE TRABAJO», el rótulo/sello/CTA de la sección de seguridad y el acento amarillo del logo. El footer muestra el copyright con año vigente; mantener pendientes los enlaces legales hasta disponer de destinos aprobados. No presentar como disponibles flujos que todavía no estén implementados. La Home debe ocupar al menos el alto completo del viewport y permitir scroll vertical si el contenido excede ese alto, sin descontar una cantidad fija del viewport. Solo en la Home pública de `/`, los enlaces de registro e inicio de sesión abren la ruta en una pestaña nueva y conservan la Home en la pestaña original; los enlaces de intercambio entre formularios de acceso no forman parte de este cambio. Mantener el layout usable en móvil y escritorio.
 
 **Criterios de aceptación**:
 - [ ] Se presenta el producto y un resumen breve de capacidades/seguridad en español.
-- [ ] Los CTA navegan a `/register` y `/login` sin llamadas API desde el componente.
+- [ ] En `/`, las acciones de registro e inicio de sesión abren respectivamente `/register` y `/login` en una pestaña nueva (`target="_blank"` con `rel="noopener noreferrer"`); la pestaña original conserva la Home.
 - [ ] Si el registro aún no está disponible, `/register` lo indica claramente y no simula un alta satisfactoria; si el servicio de login falla, se informa del error sin simular autenticación.
 - [ ] No se añaden enlaces legales/contacto ni afirmaciones de funcionalidades no disponibles.
 - [ ] La composición funciona en móvil y escritorio sin desbordamiento horizontal y sigue la dirección visual Azure/neutra/pastel aprobada por el PO, con tipografía sans serif de sistema inspirada en la legibilidad de Notion.
 - [ ] Header y footer muestran la misma marca M; el contenido restante de seguridad queda centrado, sin rótulo, icono ni CTA.
 - [ ] Las acciones del hero y el bloque de capacidades están centrados; no se muestra el texto «UN MISMO HILO DE TRABAJO» ni el punto amarillo del logo.
 - [ ] El footer muestra el copyright con el año vigente; no se añaden enlaces legales sin destinos aprobados.
-- [ ] Vitest verifica contenido y destinos de los CTA.
+- [ ] La Home tiene una altura mínima de `100svh` sin restar una altura arbitraria; cuando el contenido supera el viewport, la página permite desplazamiento vertical.
+- [ ] Vitest verifica contenido, destinos, apertura en nueva pestaña y los atributos seguros de los CTA de la Home; activar un CTA no reemplaza la ruta de la pestaña original.
 - [ ] Vitest verifica el estado de registro no disponible y el regreso a la Home.
 - [ ] Vitest verifica un error genérico de login al no estar disponible el servicio.
 - [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
+- [ ] La verificación en navegador confirma el alto completo y el scroll vertical en viewports móvil y escritorio.
 
 **Contexto a leer**:
 - `.github/context/coding-standards.md`

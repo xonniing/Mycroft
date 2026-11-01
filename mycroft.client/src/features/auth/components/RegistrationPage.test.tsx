@@ -137,7 +137,7 @@ describe('RegistrationPage', () => {
 
     it('navigates to login after registration without authenticating', async () => {
         const user = userEvent.setup();
-        const register = vi.spyOn(registrationApi, 'register').mockResolvedValue();
+        const register = vi.spyOn(registrationApi, 'register').mockResolvedValue('created');
         const login = vi.spyOn(identityApi, 'login');
         renderApp();
 
@@ -158,13 +158,31 @@ describe('RegistrationPage', () => {
         expect(window.location.pathname).toBe('/login');
     });
 
-    it('opens the registration form from the public home CTA', async () => {
-        const user = userEvent.setup();
+    it('keeps the public home open when its registration CTA targets a new tab', () => {
         renderApp('/');
 
-        await user.click(screen.getByRole('link', { name: /Explorar registro/ }));
+        const registrationLink = screen.getByRole('link', { name: /Explorar registro/ });
+        expect(registrationLink).toHaveAttribute('target', '_blank');
+        expect(registrationLink).toHaveAttribute('rel', 'noopener noreferrer');
+        expect(window.location.pathname).toBe('/');
+    });
 
-        expect(await screen.findByRole('heading', { name: 'Crear cuenta' })).toBeInTheDocument();
+    it('shows an explicit active-email message and stays on registration without authenticating', async () => {
+        const user = userEvent.setup();
+        vi.spyOn(registrationApi, 'register').mockResolvedValue('emailAlreadyRegistered');
+        const login = vi.spyOn(identityApi, 'login');
+        renderApp();
+
+        await user.type(screen.getByRole('textbox', { name: 'Nombre completo' }), 'Ada Lovelace');
+        await user.type(screen.getByRole('textbox', { name: 'Correo electrónico' }), 'ada@example.com');
+        await user.type(screen.getByLabelText('Contraseña'), 'Strong!Pass1');
+        await user.type(screen.getByLabelText('Confirmar contraseña'), 'Strong!Pass1');
+        await user.click(screen.getByRole('button', { name: /Crear cuenta/ }));
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('Este correo ya está registrado.');
+        expect(screen.getByRole('heading', { name: 'Crear cuenta' })).toBeInTheDocument();
         expect(window.location.pathname).toBe('/register');
+        expect(login).not.toHaveBeenCalled();
+        expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('no');
     });
 });

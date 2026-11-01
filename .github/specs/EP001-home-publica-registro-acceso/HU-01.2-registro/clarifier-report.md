@@ -1,6 +1,59 @@
 # Informe de Coherencia — HU-01.2
 
-## Revisión Clarifier actual — 2026-10-31
+## Revisión Clarifier vigente — 2026-11-01
+
+### Revalidación focalizada — contrato HTTP de duplicado activo
+
+#### Resultado
+- Estado del contrato: ✅ **Validado y suficiente para desbloquear T34 y sus consumidores**.
+- Decisión técnica del Clarifier: `POST /api/v1/identity/register` responde `204 No Content` sin body cuando se crea la cuenta y el workspace; si el email pertenece a una cuenta activa, responde `409 Conflict` con `ProblemDetails` RFC 7807 (`Content-Type: application/problem+json`, `status: 409`) y el miembro de extensión JSON `code: "email_already_registered"`.
+- El cliente identifica el duplicado por `status == 409` y el valor exacto de `code`; no depende del texto de `title`/`detail`, del email enviado ni de la traducción. Para esa combinación muestra el copy ya aprobado `Este correo ya está registrado.` y conserva `/register`. Respuestas 409 sin ese código y otros errores siguen siendo genéricos.
+- Esta precisión del miembro `code` completa el shape de la recomendación del Decomposer. Es una decisión técnica de contrato registrada por Clarifier; **no requiere una nueva decisión ni aprobación del PO**. La aprobación funcional de revelar el duplicado, el copy y la ruta permanece sin cambios.
+
+#### Evidencia de coherencia con el repositorio
+- ✅ `RegistrationController` ya separa las excepciones de aplicación en respuestas HTTP y usa `ProblemDetails` explícitos para el rechazo de login y `ValidationProblemDetails` para errores 400. El duplicado se captura explícitamente como `RegistrationRejectedException`; mapearlo a 409 no requiere middleware ni un mecanismo global que el repo no tenga.
+- ✅ No existe una convención de código de error ni un miembro de extensión ya establecido en el backend. RFC 7807 permite miembros de extensión; fijar aquí el nombre exacto `code` y su valor estable evita inventar una convención implícita y da al consumidor un contrato inequívoco.
+- ✅ `204` conserva la respuesta de alta creada que ya usa el endpoint y representa correctamente el éxito sin una representación de respuesta; `409` representa el conflicto con el estado existente (cuenta activa). El cuerpo del duplicado no necesita revelar datos de cuenta ni emitir JWT.
+- ✅ `registrationApi` hoy solo acepta 204 y convierte cualquier otro status en error genérico. HU-01.7-T02/T03/T04 ya asigna actualizar el consumidor, tipar los dos resultados y conectarlos a la UI; con `409` + `code` puede implementar la rama específica, y mantener genéricos los errores restantes. El contrato proporciona la información necesaria sin alterar el alcance de esas tareas.
+- ✅ La revisión fue estática. **No se ejecutaron tests ni builds.**
+
+### Resumen Ejecutivo
+- Estado general: ✅ **Contrato HTTP validado; T34 y la cadena consumidora de HU-01.7 quedan desbloqueados respecto a esta decisión.**
+- Bloqueantes de planificación: **0**. El contrato `204`/`409` y el código estable están definidos; no falta una decisión funcional o técnica para ejecutar las tareas.
+- Estado de dependencias de ejecución: **T33 está lista para iniciar; T34 espera a T33; HU-01.7-T02 espera a T34; T03 espera a T02; T04 espera a T01, T02 y T03. T01 es independiente.** Son dependencias del backlog, no bloqueantes de planificación.
+- Advertencias: **3**.
+- Revisión estática integral de spec/tasks, instrucciones/contextos disponibles, RF01, código y pruebas cercanos. **No se ejecutaron builds ni tests.**
+
+### Validaciones ✅
+
+#### Spec ↔ Tasks y decisiones PO
+- ✅ La spec distingue el resultado funcional: ante cuenta activa duplicada no se crea cuenta/workspace, la UI presenta literalmente `Este correo ya está registrado.` y conserva `/register`; ante alta creada navega a `/login`.
+- ✅ CA-8/CA-10 y la nota PO del 2026-11-01 excluyen auto-login, creación de sesión/JWT por registro y navegación a `/dashboard`. RF01 ya refleja estos resultados y la divulgación explícita de duplicado aceptada por PO.
+- ✅ T33/T34 son las únicas tareas activas de backend en HU-01.2. T33 modela resultados internos distinguibles; T34 traduce esos resultados al contrato HTTP y cubre las ramas con pruebas de controller.
+- ✅ El contrato validado para T34 es `204 No Content` sin body para alta creada y `409 Conflict` con `ProblemDetails` RFC 7807 y extensión `code: "email_already_registered"` para duplicado. La definición de ese miembro completa la recomendación del Decomposer y es una decisión técnica del Clarifier, no una decisión del PO.
+- ✅ La secuencia es acíclica y explícita: T33 → T34 → HU-01.7-T02 → T03 → T04; HU-01.7-T01 es independiente y puede avanzar en paralelo con T33/T34. T34 no puede empezar antes de T33, y los consumidores esperan a sus predecesoras según la cadena.
+
+#### Código y arquitectura
+- ✅ El código actual confirma la brecha que las tareas activas corrigen: `RegistrationController` responde `204` tanto al crear como al capturar `RegistrationRejectedException`; `registrationApi` acepta solo `204` y convierte un `409` en error genérico. T34 y HU-01.7-T02/T03/T04 cubren esos cambios; el contrato ya validado permite distinguir las ramas sin reabrir el copy o la ruta aprobados.
+- ✅ El shape se apoya en un patrón existente del Controller: respuestas explícitas `ProblemDetails`/`ValidationProblemDetails`. No hay middleware global de errores ni código estable previo; el miembro RFC 7807 `code` queda especificado literalmente para que backend y consumidor coincidan.
+- ✅ La implementación actual de `useRegistrationFlow` no llama a `identityApi.login` ni modifica la sesión; `RegistrationPage` navega a `/login` cuando el API devuelve éxito. Mantener esto al añadir la rama duplicada: únicamente el alta creada debe navegar y ninguna rama debe crear sesión.
+- ✅ T33/T34 modifican un servicio/contrato ya registrado y un Controller existente. No introducen interfaz/servicio/repositorio nuevo, acceso directo a DbContext, DTO de entrada, cambio de esquema ni necesidad de DI, FluentValidation o migración.
+- ✅ El request actual sigue siendo nombre, email y contraseña; la confirmación es local. La escritura de usuario/workspace queda en la persistencia existente y no es reabierta por estas tareas.
+
+### Advertencias ⚠️
+1. **Historial de backlog supersedido:** T23-T32 conservan instrucciones antiguas de `204` común y frases del estado previo, incluida la afirmación de que no hay tareas activas. Ese texto está dentro del bloque histórico/no ejecutable; el backlog vigente sí contiene T33/T34. Leer el historial subordinado al resumen actual y no reactivar ni copiar sus reglas.
+2. **Contexto documental:** faltan `.github/context/database.md`, `dependency-injection.md`, `frontend-architecture.md` y `frontend-standards.md`. Se leyeron los archivos de arquitectura/estándares y todos los diccionarios existentes bajo `.github/context/database/`. El diccionario Identity aún describe email único sin filtro mientras HU-00.1 y el baseline usan unicidad filtrada para cuentas eliminadas; no se modifica esa regla en T33/T34.
+3. **Pruebas de contrato pendientes de ejecución:** T34 y HU-01.7-T02 deben comprobar el status, el `ProblemDetails` y el `code` exacto, además de conservar el fallback genérico para otras respuestas. Esta revisión no ejecutó tests ni builds.
+
+### Bloqueantes ❌
+- Ninguno de planificación. El contrato HTTP ya no está pendiente de decisión. Las tareas downstream siguen sujetas a la cadena T33 → T34 → HU-01.7-T02 → T03 → T04; esto describe cuándo pueden ejecutarse, no una deficiencia del plan.
+
+### Preguntas ❓
+- No quedan preguntas abiertas sobre el contrato HTTP de alta creada/duplicado ni sobre el dato que interpretará el cliente. No requiere nueva decisión del PO.
+
+**Acción requerida:** iniciar T33; al completarla, ejecutar T34 y después HU-01.7-T02 → T03 → T04. HU-01.7-T01 puede avanzar independientemente. Esta revisión solo modifica el presente informe: no se modificaron spec, tasks ni código, y no se ejecutaron builds/tests.
+
+## Revisión anterior supersedida — 2026-10-31
 
 ### Resumen Ejecutivo
 - Estado general: ⚠️ **Sin bloqueantes para HU-01.2; quedan advertencias documentales y de cobertura.**

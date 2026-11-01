@@ -52,6 +52,7 @@
 **FE-2: Error de autenticación o sesión**
 1. Las credenciales no son válidas o falla la autenticación.
 2. El sistema no crea una sesión ni navega al dashboard como autenticado; presenta un error genérico sin revelar existencia/estado de la cuenta.
+3. Si la petición no obtiene respuesta, la interfaz no permanece indefinidamente en estado de carga; termina el estado pendiente, presenta un error genérico recuperable y permite reintentar.
 
 ### Criterios de Aceptación
 
@@ -64,6 +65,7 @@
 - [ ] CA-7: Un usuario autenticado que navega a `/login` o `/` se redirige a `/dashboard`.
 - [ ] CA-8: El flujo no incluye recuperación de contraseña; esta queda diferida fuera del MVP y no se envían enlaces ni códigos por correo.
 - [ ] CA-9: El controller no firma ni valida JWT y no contiene reglas de autorización; esta delimitación no altera el contrato de autenticación de HU-00.5.
+- [ ] CA-10: Ante una petición de login fallida o sin respuesta, el cliente termina el estado de carga, conserva el formulario, presenta un error genérico recuperable y no crea sesión ni navega a `/dashboard`.
 
 ### Mockups / Referencias Visuales
 
@@ -80,6 +82,8 @@
 > Decisión del PO del 2026-10-24: se retiran el OTP/MFA y la verificación de titularidad del email. El login usa email y contraseña; no hay dependencia SMTP. Tras autenticación válida, el usuario va a `/dashboard`; EP001 incluye una pantalla provisional protegida mientras RF02 no exista. La actualización aprobada el 2026-10-31 revoca el auto-login tras registro: después de cualquier `204`, el cliente navega a `/login` sin invocar este login automáticamente. La recuperación de contraseña no está disponible en el MVP. RF17 se conserva como capacidad futura diferida, fuera de este flujo.
 >
 > Aprobación explícita del PO para implementación y confirmación del 2026-10-30: el login devuelve al cliente un único access JWT con TTL de una hora. El Controller no firma ni valida tokens ni contiene reglas de autorización. El cliente guarda el token solo en memoria; al recargar, requiere login otra vez y no utiliza `localStorage`, cookies ni refresh token.
+
+> Actualización del PO del 2026-11-01: el login no debe quedar indefinidamente en estado de carga si la petición no obtiene respuesta; debe terminar con un error recuperable, sin crear sesión ni navegar al dashboard.
 
 ## Ambigüedades Detectadas
 

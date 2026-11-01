@@ -19,6 +19,7 @@ describe('identityApi', () => {
 
     afterEach(() => {
         vi.unstubAllGlobals();
+        vi.useRealTimers();
     });
 
     it('sends credentials to the identity endpoint and returns the access token', async () => {
@@ -31,6 +32,7 @@ describe('identityApi', () => {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: 'person@example.com', password: 'password' }),
+            signal: expect.any(AbortSignal),
         });
     });
 
@@ -63,6 +65,24 @@ describe('identityApi', () => {
                 statusCode: 0,
                 message: 'No se pudo iniciar sesión. Inténtalo de nuevo más tarde.',
             }));
+    });
+
+    it('aborts a login request that does not respond within the timeout', async () => {
+        vi.useFakeTimers();
+        fetchMock.mockImplementation((_input, init) => new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+        }));
+
+        const login = identityApi.login({ email: 'person@example.com', password: 'password' });
+        const rejection = expect(login).rejects.toMatchObject({
+            statusCode: 0,
+            message: 'No se pudo iniciar sesión. Inténtalo de nuevo más tarde.',
+        });
+
+        await vi.advanceTimersByTimeAsync(15_000);
+        await rejection;
+
+        expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
     });
 
     it('maps invalid JSON responses to an operation error', async () => {

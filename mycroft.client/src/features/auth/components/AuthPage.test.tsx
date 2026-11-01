@@ -137,6 +137,32 @@ describe('AuthPage', () => {
         expect(screen.queryByText('session-token')).not.toBeInTheDocument();
     });
 
+    it('allows retry after an unavailable login request', async () => {
+        const user = userEvent.setup();
+        const login = vi.spyOn(identityApi, 'login')
+            .mockRejectedValueOnce(new IdentityApiError(0, 'No se pudo iniciar sesión. Inténtalo de nuevo más tarde.'))
+            .mockResolvedValueOnce({ accessToken: 'session-token' });
+        renderAuthPage();
+
+        await user.type(screen.getByRole('textbox', { name: 'Correo electrónico' }), 'person@example.com');
+        await user.type(screen.getByLabelText('Contraseña'), 'password');
+        await user.click(screen.getByRole('button', { name: /Continuar/ }));
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo iniciar sesión. Inténtalo de nuevo más tarde.');
+        expect(screen.getByRole('button', { name: /Continuar/ })).toBeEnabled();
+        expect(screen.getByRole('textbox', { name: 'Correo electrónico' })).toHaveValue('person@example.com');
+        expect(screen.getByLabelText('Contraseña')).toHaveValue('password');
+        expect(screen.getByLabelText('Ruta actual')).toHaveTextContent('/login');
+        expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('no');
+
+        await user.click(screen.getByRole('button', { name: /Continuar/ }));
+
+        expect(await screen.findByText('Dashboard de prueba')).toBeInTheDocument();
+        expect(login).toHaveBeenCalledTimes(2);
+        expect(screen.getByLabelText('Ruta actual')).toHaveTextContent('/dashboard');
+        expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('sí');
+    });
+
     it.each(['/login', '/'])('redirects an active session from %s to the dashboard', async (path) => {
         window.history.replaceState({}, '', path);
         render(

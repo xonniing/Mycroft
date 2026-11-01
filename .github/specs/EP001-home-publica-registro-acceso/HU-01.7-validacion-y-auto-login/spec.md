@@ -9,11 +9,11 @@
 
 ---
 
-## HU-01.7 — Validación y rechazo genérico de emails duplicados
+## HU-01.7 — Validación de registro y respuesta a emails duplicados
 
 ### Descripción
 
-> Como visitante que intenta registrarse, quiero que el email activo duplicado no cree otra cuenta y que el registro no inicie sesión automáticamente, para continuar por el flujo normal de acceso sin revelar la existencia de cuentas.
+> Como visitante que intenta registrarse, quiero recibir una indicación clara si mi email ya está registrado y continuar desde el formulario, para corregir mi flujo sin crear una cuenta duplicada.
 
 ### Precondiciones
 
@@ -29,14 +29,15 @@
 3. La interfaz compara la contraseña con su confirmación. La confirmación es solo de uso local y no forma parte del contrato ni del cuerpo de la petición a la API.
 4. Con los datos válidos, el cliente envía al endpoint de registro únicamente nombre completo, email y contraseña.
 5. Si el email no pertenece a una cuenta activa, el sistema crea la cuenta activa y su workspace personal aislado: `IsPersonal = true`, `DomainName = NULL`, `AccountType = Personal`, rol `Admin` y nombre `{FullName}'s Workspace`. El nombre completo no es un identificador único y puede repetirse.
-6. La API responde `204 No Content` tanto cuando el registro se crea como cuando se rechaza por email de una cuenta activa. El cliente no puede distinguir ambos casos a partir de esa respuesta.
-7. Tras cualquier respuesta `204`, el cliente navega a `/login` sin intentar iniciar sesión, crear una sesión ni navegar a `/dashboard`.
+6. Si el email pertenece a una cuenta activa, la API rechaza el duplicado sin crear otra cuenta ni workspace y permite al cliente distinguirlo de un alta creada.
+7. Ante un email activo duplicado, el cliente muestra `Este correo ya está registrado.` y permanece en `/register`.
+8. Tras un alta creada correctamente, el cliente navega a `/login` sin intentar iniciar sesión, crear una sesión ni navegar a `/dashboard`.
 
 ### Flujos Alternativos
 
 **FA-1: El email ya pertenece a una cuenta activa**
-1. El endpoint de registro devuelve la misma respuesta `204 No Content` que para un alta creada y no crea otra cuenta ni workspace.
-2. El cliente navega a `/login`, igual que después de un alta creada, sin revelar si el email ya estaba asociado a una cuenta.
+1. El endpoint de registro rechaza el duplicado con un resultado distinguible del alta creada y no crea otra cuenta ni workspace.
+2. El cliente muestra `Este correo ya está registrado.` y permanece en `/register`.
 
 ### Flujos de Error
 
@@ -56,7 +57,7 @@
 3. El cliente no establece una sesión ni navega a `/dashboard`; conserva el formulario de login y presenta `Usuario no autorizado` en un mensaje de error accesible.
 
 **FE-4: Fallo de registro o de comunicación con la API**
-1. La solicitud de registro falla por una respuesta distinta de `204` o por indisponibilidad de la API.
+1. La solicitud de registro falla por una respuesta que no representa alta creada ni duplicado, o por indisponibilidad de la API.
 2. No se establece sesión ni se presenta el acceso como exitoso. El flujo y el tratamiento visual conservan el comportamiento genérico existente; no se revela información de cuenta.
 
 ### Criterios de Aceptación
@@ -66,8 +67,8 @@
 - [ ] CA-3: Se conserva la política de contraseña vigente: al menos 8 caracteres, una mayúscula, una minúscula, un dígito y un símbolo; el backend almacena su hash con BCrypt y coste mínimo 12.
 - [ ] CA-4: La interfaz compara contraseña y confirmación en vivo cuando la confirmación tiene contenido, muestra `Las contraseñas no coinciden` junto al campo si difieren, bloquea el envío mientras no coincidan y limpia el error al corregirlo. La confirmación no se añade al contrato ni a la petición de la API.
 - [ ] CA-5: Un registro creado produce una cuenta activa y un workspace personal aislado, con `IsPersonal = true`, `DomainName = NULL`, `AccountType = Personal` y rol `Admin`, asociado solo a esa cuenta.
-- [ ] CA-6: Una cuenta activa con el mismo email no genera otra cuenta ni workspace. El rechazo conserva una respuesta genérica e indistinguible: la API devuelve `204 No Content`, igual que en el alta creada.
-- [ ] CA-7: Después de cualquier `204` del registro, el cliente navega a `/login` sin intentar autenticar automáticamente; el resultado visible no depende de si se creó una cuenta o se rechazó un email activo duplicado.
+- [ ] CA-6: Una cuenta activa con el mismo email no genera otra cuenta ni workspace; el resultado de duplicado se distingue del alta creada.
+- [ ] CA-7: Ante un duplicado, el cliente muestra `Este correo ya está registrado.` y permanece en `/register`; tras un alta creada navega a `/login`.
 - [ ] CA-8: El registro no inicia sesión, no acepta ni conserva un access JWT y no navega a `/dashboard`; el acceso requiere que el usuario complete `/login` explícitamente.
 - [ ] CA-9: En `/login`, tanto un email inexistente/cuenta no activa como una contraseña incorrecta conservan el mismo error `Usuario no autorizado`; no se emite ni acepta token y no se crea sesión.
 - [ ] CA-10: El flujo no añade OTP/MFA, verificación o envío de email, SMTP, autenticación social ni recuperación de contraseña.
@@ -87,15 +88,15 @@
 > Decisiones confirmadas por el PO el 2026-10-31:
 >
 > 1. El login verifica email y contraseña como una sola operación de autenticación. Si el email no existe o la contraseña no coincide, conserva el error genérico `Usuario no autorizado` para evitar enumeración.
-> 2. El registro conserva una respuesta genérica e indistinguible para el email de una cuenta activa duplicada.
+> 2. Decisión actualizada el 2026-11-01: ante un email activo duplicado, el registro muestra `Este correo ya está registrado.` y permanece en `/register`; el alta creada continúa a `/login`. El PO acepta que la existencia de una cuenta activa sea revelada en este flujo.
 > 3. Se permiten nombres completos repetidos. `FullName` no es identificador único.
 > 4. Se añade confirmar contraseña y se compara igualdad solo en la interfaz; no se incluye en la API.
-> 5. Se revoca la decisión previa de auto-login aprobada el 2026-10-31: tras cualquier `204` de registro, tanto alta creada como rechazo genérico por email activo, el cliente navega a `/login` sin crear sesión. La UI no distingue ambos resultados.
+> 5. Decisión histórica supersedida: el 2026-10-31 se había aprobado que alta y duplicado compartieran `204` y navegaran a `/login`. La actualización del PO del 2026-11-01 reemplaza únicamente esa distinción: alta creada devuelve `204` y navega a `/login`; duplicado activo devuelve `409` con `code: "email_already_registered"`, muestra `Este correo ya está registrado.` y permanece en `/register`. En ambas ramas se mantiene la ausencia de auto-login y de sesión.
 > 6. La confirmación se valida en vivo al tener contenido; si no coincide se muestra `Las contraseñas no coinciden` junto al campo, se bloquea el envío y el mensaje se limpia al corregir. Los errores de credenciales en `/login` conservan `Usuario no autorizado`.
 >
-> La API actual devuelve `204 No Content` tanto tras crear una cuenta como cuando `RegistrationRejectedException` indica email activo duplicado. El cliente conserva el mismo resultado visible para ambos casos y navega a `/login`; no intenta login automáticamente.
+> El contrato anterior devolvía `204 No Content` tanto tras crear una cuenta como ante un email activo duplicado. Clarifier validó técnicamente el 2026-11-01 `204 No Content` para alta creada y `409 Conflict` con `ProblemDetails` RFC 7807 y extensión `code: "email_already_registered"` para duplicado.
 >
-> **Cambio aprobado respecto a la versión anterior de HU-01.7:** se revoca el auto-login aprobado previamente. La decisión actual restaura el comportamiento de ir a `/login` sin sesión automática y debe sincronizarse con RF01 y HU-01.2. El login manual conserva el contrato de HU-01.3.
+> Se conserva la decisión previa de no iniciar sesión automáticamente. El resultado del duplicado cambia por aprobación del PO del 2026-11-01 y debe sincronizarse con RF01 y HU-01.2. El login manual conserva el contrato de HU-01.3.
 >
 > Se mantienen el workspace personal aislado, las validaciones actuales de email, nombre y contraseña, y la ausencia de OTP/MFA/SMTP, login social y recuperación de contraseña. El flujo no demuestra la titularidad del email.
 
@@ -105,16 +106,16 @@
 
 | # | HU | Descripción | Estado |
 |---|-----|-------------|--------|
-| 1 | HU-01.7 | El registro no puede distinguir entre alta nueva y rechazo genérico por email activo duplicado. | ✅ Resuelta por el PO: tras cualquier `204`, se navega a `/login` sin auto-login ni diferencia visible. |
+| 1 | HU-01.7 | El contrato anterior no distinguía el duplicado; el PO aprobó hacerlo explícito. | ✅ Resuelta funcionalmente por el PO y técnicamente por Clarifier el 2026-11-01. |
 
 ## Gaps Detectados
 
 | # | HU | Descripción | Impacto |
 |---|-----|-------------|---------|
-| — | HU-01.7 | El resultado común para alta nueva y email duplicado se confirmó: navegar a `/login` sin auto-login. | ✅ Resuelto |
+| — | HU-01.7 | No quedan gaps funcionales o técnicos bloqueantes para descomponer esta actualización. | ✅ Resuelto |
 
 ## Preguntas para el PO
 
 | # | Pregunta | Respuesta | Fecha |
 |---|----------|-----------|-------|
-| — | No quedan preguntas funcionales pendientes para descomponer esta actualización. | Confirmado por el PO el 2026-10-31 | 2026-10-31 |
+| — | No quedan preguntas funcionales pendientes para descomponer esta actualización. | Confirmado por el PO el 2026-11-01 | 2026-11-01 |

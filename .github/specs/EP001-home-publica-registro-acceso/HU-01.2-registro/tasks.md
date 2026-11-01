@@ -1,28 +1,29 @@
 # Tareas — HU-01.2 Registro personal aislado
 
-## Resumen vigente (spec aprobada por el PO el 2026-10-30)
-- Tareas activas nuevas: 10 (T23-T32); estimación: 10-20 horas (1.25-2.5 días laborables).
-- Tareas históricas: T01-T22 se conservan abajo como referencia; el flujo OTP, clasificación corporativa y alta diferida está supersedido.
-- Capas afectadas ahora: Domain, Application, Infrastructure, Mycroft.Server/API y Frontend.
-- Se reutilizan `User`, `Organization`, Fluent API y el índice filtrado existente; no se prevé migración mientras el esquema actual siga cubriendo el alta.
-- El endpoint de registro no añade sesión ni JWT; tras cualquier `204`, el cliente usa el login existente y solo conserva JWT en memoria si autentica correctamente.
-- La spec está aprobada para implementación por el PO (2026-10-30); las tareas activas reflejan el workspace personal aislado.
-- Existen xUnit y Vitest; las pruebas se incorporan a las suites existentes, sin crear nuevos proyectos.
+## Resumen vigente — línea base verificada (spec aprobada por el PO el 2026-10-31)
+- Estado: el alta backend descrita por HU-01.2 ya está implementada; no hay tareas backend pendientes para este ajuste.
+- Tareas activas en esta HU: 0. T01-T22 y T23-T32 se conservan exclusivamente como historial/trazabilidad y no son ejecutables.
+- El contrato vigente fijado por el PO devuelve `204 No Content` tanto tras crear el alta como ante el rechazo genérico por email activo; el cliente no distingue ambos resultados.
+- Trabajo pendiente de flujo del cliente: HU-01.7, tareas EP001-HU-01.7-T01 a T04. Presentación standalone y visibilidad de campos: HU-01.6, tareas EP001-HU-01.6-T01 a T03. No duplicar esas tareas aquí.
+- El backend existente reutiliza `User`, `Organization`, Fluent API e índice filtrado; este ajuste no modifica código, esquema, migraciones, spec ni reportes.
+- Se conservan las advertencias técnicas del clarifier sobre la discordancia documental del índice de email y la falta de una prueba específica de atomicidad del repositorio. Son advertencias fuera del alcance de este ajuste y no generan tareas activas en HU-01.2.
 
-## Trazabilidad de criterios
+## Trazabilidad documental de criterios
 
-| Criterio | Tareas vigentes |
+La tabla conserva las referencias de la descomposición previa, pero T23-T32 son históricas y no ejecutables. La cobertura backend indicada corresponde a la línea base existente; el comportamiento frontend pendiente se mantiene en las HUs propietarias indicadas arriba.
+
+| Criterio | Cobertura documental |
 |---|---|
-| CA-1 | EP001-HU-01.2-T24, EP001-HU-01.2-T27, EP001-HU-01.2-T28, EP001-HU-01.2-T31 |
-| CA-2 | EP001-HU-01.2-T24, EP001-HU-01.2-T27, EP001-HU-01.2-T28, EP001-HU-01.2-T29, EP001-HU-01.2-T30 |
-| CA-3 | EP001-HU-01.2-T23, EP001-HU-01.2-T26, EP001-HU-01.2-T27 |
-| CA-4 | EP001-HU-01.2-T27, EP001-HU-01.2-T28, EP001-HU-01.2-T29, EP001-HU-01.2-T30, EP001-HU-01.2-T31 |
-| CA-5 | EP001-HU-01.2-T26, EP001-HU-01.2-T27, EP001-HU-01.2-T28, EP001-HU-01.2-T30, EP001-HU-01.2-T31 |
-| CA-6 | EP001-HU-01.2-T26 |
-| CA-7 | EP001-HU-01.2-T24, EP001-HU-01.2-T25, EP001-HU-01.2-T27, EP001-HU-01.2-T31 |
-| CA-8 | EP001-HU-01.2-T28, EP001-HU-01.2-T29, EP001-HU-01.2-T30, EP001-HU-01.2-T31, EP001-HU-01.2-T32 |
-| CA-9 | EP001-HU-01.2-T23, EP001-HU-01.2-T26, EP001-HU-01.2-T27, EP001-HU-01.2-T28 |
-| CA-10 | EP001-HU-01.2-T27, EP001-HU-01.2-T28, EP001-HU-01.2-T29, EP001-HU-01.2-T30, EP001-HU-01.2-T31 |
+| CA-1 | Línea base existente (T24/T27); formulario y confirmación: EP001-HU-01.7-T01; composición visual: EP001-HU-01.6-T02. |
+| CA-2 | Línea base existente (T24/T27); validación de formulario y contrato cliente: EP001-HU-01.7-T01/T02. |
+| CA-3 | Línea base existente (T23/T26/T27); no hay cambio backend pendiente en HU-01.2. |
+| CA-4 | Línea base existente (T27/T28); formulario/flujo cliente: EP001-HU-01.7-T01/T03/T04. |
+| CA-5 | Línea base existente: alta activa rechazada genéricamente con el mismo `204`; prueba cliente: EP001-HU-01.7-T02. |
+| CA-6 | Línea base existente (T26); índice/documentación discordantes permanecen como advertencia del clarifier, fuera de alcance. |
+| CA-7 | Línea base existente (T24/T25/T27); validación local: EP001-HU-01.7-T01; toggles: EP001-HU-01.6-T03. |
+| CA-8 | Contrato `204` existente (T28); cambio de flujo pendiente: EP001-HU-01.7-T02/T03/T04. |
+| CA-9 | Persistencia existente (T26/T27); la advertencia de prueba específica de atomicidad se conserva fuera de alcance. |
+| CA-10 | Línea base existente (T27/T28); no auto-login ni sesión tras `204`: EP001-HU-01.7-T03/T04. |
 
 ## Tabla de contenidos
 - [Domain](#domain)
@@ -33,12 +34,12 @@
 
 ## Historial de tareas previas (T01-T22; referencia, no ejecutar)
 
-Las tareas detalladas que siguen se conservan para trazabilidad, pero describen el diseño anterior de clasificación corporativa, OTP y correo; no son trabajo pendiente bajo la spec actual.
+Las tareas detalladas que siguen se conservan intactas para trazabilidad, pero describen el diseño anterior de clasificación corporativa, OTP y correo; no son trabajo pendiente bajo la spec actual. Cualquier status HTTP descrito en este historial está supersedido: para HU-01.2, la creación y el rechazo genérico por email activo comparten el `204 No Content` fijado por el PO.
 
 | Tarea histórica | Estado observado en el repositorio | Tratamiento vigente |
 |---|---|---|
 | T01-T19 | No se localizaron agregados, contratos, servicios, repositorios, migraciones, worker, hasher ni adaptadores exclusivos de registro | Sustituidas por T23-T28; no implementar sus requisitos de OTP, SMTP o clasificación. |
-| T20 | `/register` existe solo como placeholder de indisponibilidad en `mycroft.client/src/App.tsx` | T31 reutiliza la ruta y conecta el nuevo formulario. |
+| T20 | La tarea histórica describía una ruta no disponible; actualmente `mycroft.client/src/App.tsx` ya conecta `/register` con `RegistrationPage` | T31/T32 quedan solo como historial. El flujo vigente se gestiona en HU-01.7-T01/T03/T04 y la composición visual en HU-01.6-T01/T02; no recrear ni sustituir el router. |
 | T21 | Tarea histórica preservada; cubre concurrencia SQL Server de alta corporativa y no forma parte del alcance personal | No ejecutar; T26 cubre la persistencia personal y esta HU no requiere la prueba corporativa. |
 | T22 | No se localizó servicio ni clasificador de dominios | Retirado; no clasificar dominio ni consultar Organization por dominio. |
 
@@ -678,13 +679,17 @@ Añadir `/register` al router existente y mantener `/` como Home pública. No cr
 **Dependencias existentes**: HU-00.1 (modelo/esquema Identity) y HU-00.5 para la autenticación posterior y el verificador BCrypt reutilizado. El registro no depende de OTP, correo, SMTP ni MFA.
 **Advertencia de contexto**: no existen `.github/context/database.md`, `dependency-injection.md`, `frontend-architecture.md` ni `frontend-standards.md`; se aplican los contextos existentes. El alta reutiliza el esquema vigente y no requiere migración.
 
-## Descomposición vigente — tareas activas
+## Referencia histórica T23-T32 — no ejecutar
 
-### [EP001-HU-01.2-T23] [Creación] Definir el contrato de persistencia del alta personal
+El clarifier verificó que el contrato, validador, hasher BCrypt, servicio, repositorio, controller, registros DI, persistencia y pruebas de controller ya existen. No crear ni modificar esos artefactos desde este backlog. Las descripciones y checkboxes de este bloque se conservan solo como historial; no son tareas activas. No hay tareas activas en HU-01.2 ni tareas activas que dependan de T28.
+
+### [EP001-HU-01.2-T23] [Histórica, completada; no ejecutar] Definir el contrato de persistencia del alta personal
+
+**Estado**: Contrato existente según la línea base verificada por clarifier. No crear ni reabrir.
 
 **Capa**: Domain<br>
 **Tipo Azure DevOps**: Task<br>
-**Dependencias**: Ninguna; reutiliza las entidades existentes `User` y `Organization`<br>
+**Dependencias históricas**: Ninguna; reutiliza las entidades existentes `User` y `Organization`. No ejecutable.<br>
 **Criterios de aceptación cubiertos**: CA-3, CA-5, CA-6, CA-9<br>
 **Estimación**: 1-2 horas
 
@@ -702,11 +707,13 @@ Definir un contrato para intentar crear juntos un `Organization` y un `User`, in
 
 **Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; `.github/context/database/DB_Module_Identity.md`; spec HU-01.2; `Mycroft.Server/Domain/Entities/Identity/User.cs`; `Mycroft.Server/Domain/Entities/Identity/Organization.cs`.
 
-### [EP001-HU-01.2-T24] [Creación] Definir contrato y validación de registro
+### [EP001-HU-01.2-T24] [Histórica, completada; no ejecutar] Definir contrato y validación de registro
+
+**Estado**: Request, servicio, puerto y validador existentes. No crear ni reabrir.
 
 **Capa**: Application<br>
 **Tipo Azure DevOps**: Task<br>
-**Dependencias**: EP001-HU-01.2-T23<br>
+**Dependencias históricas**: EP001-HU-01.2-T23. No ejecutable.<br>
 **Criterios de aceptación cubiertos**: CA-1, CA-2, CA-7<br>
 **Estimación**: 1-2 horas
 
@@ -730,11 +737,13 @@ Definir request de nombre completo, email y contraseña y validar campos requeri
 
 **Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; `.github/context/database/DB_Module_Identity.md`; spec HU-01.2; `Mycroft.Server/Application/Validators/Identity/LoginRequestValidator.cs`.
 
-### [EP001-HU-01.2-T25] [Creación] Implementar hashing BCrypt de contraseñas nuevas
+### [EP001-HU-01.2-T25] [Histórica, completada; no ejecutar] Implementar hashing BCrypt de contraseñas nuevas
+
+**Estado**: Hasher BCrypt, registro DI y pruebas existentes. No crear ni reabrir.
 
 **Capa**: Infrastructure<br>
 **Tipo Azure DevOps**: Task<br>
-**Dependencias**: EP001-HU-01.2-T24<br>
+**Dependencias históricas**: EP001-HU-01.2-T24. No ejecutable.<br>
 **Criterios de aceptación cubiertos**: CA-7<br>
 **Estimación**: 1-2 horas
 
@@ -755,11 +764,13 @@ Implementar `IPasswordHasher` usando la dependencia BCrypt existente, con coste 
 
 **Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; spec HU-01.2; `Mycroft.Server/Infrastructure/Security/BcryptPasswordVerifier.cs`; `Mycroft.Server/Infrastructure/DependencyInjection.cs`.
 
-### [EP001-HU-01.2-T26] [Creación] Persistir usuario y workspace personal en una operación atómica
+### [EP001-HU-01.2-T26] [Histórica, completada; no ejecutar] Persistir usuario y workspace personal en una operación atómica
+
+**Estado**: Repositorio y persistencia existentes. La advertencia del clarifier sobre cobertura específica de atomicidad se conserva fuera de alcance; no abre una tarea de implementación en esta HU.
 
 **Capa**: Infrastructure<br>
 **Tipo Azure DevOps**: Task<br>
-**Dependencias**: EP001-HU-01.2-T23, EP001-HU-01.2-T25<br>
+**Dependencias históricas**: EP001-HU-01.2-T23, EP001-HU-01.2-T25. No ejecutable.<br>
 **Criterios de aceptación cubiertos**: CA-3, CA-5, CA-6, CA-9<br>
 **Estimación**: 1-2 horas
 
@@ -783,11 +794,13 @@ Implementar el contrato con EF Core, comprobando cuenta activa y guardando `Orga
 
 **Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; `.github/context/database/DB_Module_Identity.md`; spec HU-01.2; `Mycroft.Server/Infrastructure/Persistence/MycroftDbContext.cs`; `Mycroft.Server/Infrastructure/Persistence/Configurations/Identity/UserConfiguration.cs`.
 
-### [EP001-HU-01.2-T27] [Creación] Orquestar alta inmediata de workspace personal
+### [EP001-HU-01.2-T27] [Histórica, completada; no ejecutar] Orquestar alta inmediata de workspace personal
+
+**Estado**: Servicio y registro DI existentes, con cobertura xUnit existente. No crear ni reabrir.
 
 **Capa**: Application<br>
 **Tipo Azure DevOps**: Task<br>
-**Dependencias**: EP001-HU-01.2-T24, EP001-HU-01.2-T25, EP001-HU-01.2-T26<br>
+**Dependencias históricas**: EP001-HU-01.2-T24, EP001-HU-01.2-T25, EP001-HU-01.2-T26. No ejecutable.<br>
 **Criterios de aceptación cubiertos**: CA-1, CA-2, CA-3, CA-4, CA-5, CA-6, CA-7, CA-9, CA-10<br>
 **Estimación**: 1-2 horas
 
@@ -797,7 +810,7 @@ Implementar el contrato con EF Core, comprobando cuenta activa y guardando `Orga
 - Crear: `tests/Unit/Application/Identity/RegistrationServiceTests.cs`
 
 **Descripción**:
-Validar el request, generar el hash BCrypt y construir una `Organization` exclusiva con nombre `<FullName>'s Workspace`, `DomainName = null`, `IsPersonal = true`; construir `User` activo con `AccountType.Personal`, rol `Admin` y el `OrganizationId` recién creado. El límite de 88 caracteres de `FullName` mantiene el nombre derivado dentro de `Organizations.Name NVARCHAR(100)`. Reutilizar el esquema vigente, sin migración. Invocar el repositorio atómico. El servicio de registro no inicia sesión ni emite token; el cliente encadena el login existente después del `204` conforme a HU-01.7. No consultar dominio o invocar servicios de email.
+Validar el request, generar el hash BCrypt y construir una `Organization` exclusiva con nombre `<FullName>'s Workspace`, `DomainName = null`, `IsPersonal = true`; construir `User` activo con `AccountType.Personal`, rol `Admin` y el `OrganizationId` recién creado. El límite de 88 caracteres de `FullName` mantiene el nombre derivado dentro de `Organizations.Name NVARCHAR(100)`. Reutilizar el esquema vigente, sin migración. Invocar el repositorio atómico. El servicio de registro no inicia sesión ni emite token; tras cualquier `204`, el cliente navega a `/login` sin invocar login ni crear sesión. No consultar dominio o invocar servicios de email.
 
 **Criterios de aceptación**:
 - [ ] El flujo crea el workspace y la cuenta activa en el mismo intento; solo comunica éxito tras persistencia completa.
@@ -810,11 +823,13 @@ Validar el request, generar el hash BCrypt y construir una `Organization` exclus
 
 **Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; spec HU-01.2; `Mycroft.Server/Application/DependencyInjection.cs`; `Mycroft.Server/Domain/Entities/Identity/User.cs`; `Mycroft.Server/Domain/Entities/Identity/Organization.cs`.
 
-### [EP001-HU-01.2-T28] [Creación] Exponer endpoint anónimo de registro
+### [EP001-HU-01.2-T28] [Histórica, completada; no ejecutar] Exponer endpoint anónimo de registro
+
+**Estado**: Controller y pruebas de ambas ramas existentes. La spec aprobada fija `204 No Content` común para alta creada y rechazo por email activo; esta referencia no autoriza otro status ni requiere cambios backend.
 
 **Capa**: Mycroft.Server/API<br>
 **Tipo Azure DevOps**: Task<br>
-**Dependencias**: EP001-HU-01.2-T27<br>
+**Dependencias históricas**: EP001-HU-01.2-T27. No ejecutable.<br>
 **Criterios de aceptación cubiertos**: CA-1, CA-2, CA-4, CA-5, CA-8, CA-9, CA-10<br>
 **Estimación**: 1-2 horas
 
@@ -823,25 +838,26 @@ Validar el request, generar el hash BCrypt y construir una `Organization` exclus
 - Crear: `tests/Unit/API/RegistrationControllerTests.cs`
 
 **Descripción**:
-Exponer `POST /api/v1/identity/register` como endpoint anónimo con `[AllowAnonymous]`, delegando todo el caso de uso en `IRegistrationService`. La spec no fija códigos HTTP para el alta ni para sus errores; usar el contrato API vigente del proyecto sin presentar un status como decisión del PO. El éxito solo se comunica tras persistir cuenta y workspace; el rechazo por email activo debe ser genérico y no enumerativo.
+El endpoint existente `POST /api/v1/identity/register` es anónimo y delega en `IRegistrationService`. El controller devuelve el mismo `204 No Content` tanto tras persistir el alta como ante `RegistrationRejectedException` por email activo, sin revelar cuál ocurrió. El PO fijó expresamente este contrato; no se propone otro status para duplicados ni un cambio backend.
 
 **Criterios de aceptación**:
 - [ ] El endpoint solo recibe nombre completo, email y contraseña y no acepta UserId/OrganizationId.
 - [ ] El endpoint lleva `[AllowAnonymous]`, ya que `Program.cs` configura una política de autorización por defecto.
-- [ ] La respuesta de éxito solo se produce después de persistir cuenta y workspace; no devuelve JWT ni confirma titularidad del email.
-- [ ] Email activo produce un rechazo genérico no enumerativo, sin indicar la cuenta ni el campo duplicado; el status sigue el contrato API del proyecto y no se considera decisión aprobada por el PO.
+- [x] El alta creada y el rechazo genérico por email activo producen ambos `204 No Content`; el resultado no permite distinguirlos.
+- [x] Las pruebas existentes de Controller verifican `NoContentResult` para ambas ramas.
+- [x] El endpoint no devuelve JWT ni confirma titularidad del email.
 - [ ] El Controller no contiene lógica de persistencia ni accede a repositorios, DbContext o SQL.
 - [ ] No hay endpoints de OTP, confirmación o correo en el flujo de registro.
-- [ ] Pruebas de Controller cubren éxito, validación y respuesta genérica por email activo.
-- [ ] `dotnet test Mycroft.slnx` y `dotnet build Mycroft.slnx` terminan sin errores.
 
 **Contexto a leer**: `.github/context/architecture.md`; `.github/context/coding-standards.md`; spec HU-01.2; `Mycroft.Server/Controllers/IdentityController.cs`.
 
-### [EP001-HU-01.2-T29] [Creación] Crear cliente HTTP tipado de registro
+### [EP001-HU-01.2-T29] [Histórica, completada; no ejecutar] Crear cliente HTTP tipado de registro
+
+**Estado**: Cliente y prueba existentes. La actualización pendiente de expectativa para `204` pertenece a EP001-HU-01.7-T02; no duplicar en HU-01.2.
 
 **Capa**: Frontend<br>
 **Tipo Azure DevOps**: Task<br>
-**Dependencias**: EP001-HU-01.2-T28<br>
+**Dependencias**: Ninguna ejecutable. T28 es solo dependencia histórica completada.<br>
 **Criterios de aceptación cubiertos**: CA-2, CA-4, CA-5, CA-6, CA-8, CA-10<br>
 **Estimación**: 1-2 horas
 
@@ -862,11 +878,13 @@ Implementar el cliente `fetch` para el endpoint de registro con tipos estrictos.
 
 **Contexto a leer**: `.github/context/coding-standards.md`; spec HU-01.2; `mycroft.client/src/features/auth/services/identityApi.ts`; `mycroft.client/src/features/auth/types/auth.ts`.
 
-### [EP001-HU-01.2-T30] [Creación] Orquestar el envío del formulario de registro
+### [EP001-HU-01.2-T30] [Histórica, trasladada; no ejecutar] Completar el flujo tras el `204` sin autenticar
+
+**Estado**: El cambio pendiente de flujo sin login corresponde a EP001-HU-01.7-T03. No ejecutar desde HU-01.2.
 
 **Capa**: Frontend<br>
 **Tipo Azure DevOps**: Task<br>
-**Dependencias**: EP001-HU-01.2-T29<br>
+**Dependencias**: Ninguna ejecutable. La tarea vigente está en EP001-HU-01.7-T03.<br>
 **Criterios de aceptación cubiertos**: CA-1, CA-2, CA-4, CA-5, CA-6, CA-7, CA-8, CA-10<br>
 **Estimación**: 1-2 horas
 
@@ -875,60 +893,65 @@ Implementar el cliente `fetch` para el endpoint de registro con tipos estrictos.
 - Crear: `mycroft.client/src/features/auth/hooks/useRegistrationFlow.test.ts`
 
 **Descripción**:
-Encapsular estado de envío, carga, errores y éxito mediante `registrationApi`. Tras cualquier `204`, invocar una vez el login existente con el mismo email y contraseña. Mantener el estado pendiente hasta que finalicen ambos pasos; solo un login exitoso establece el access JWT a través del provider de sesión. Un login fallido conserva su mensaje genérico y no crea sesión.
+Encapsular estado de envío, carga, errores y éxito mediante `registrationApi`. Tratar cualquier `204` como fin satisfactorio del flujo de registro, sin invocar `identityApi.login`, consultar el provider de sesión ni aceptar/guardar un access JWT. El cliente no distingue entre alta creada y rechazo genérico de email activo; ambos reciben la misma respuesta contractual.
 
 **Criterios de aceptación**:
-- [ ] El hook ofrece estados de carga, error y éxito para el registro y login posterior, sin persistencia de credenciales/token.
+- [ ] El hook ofrece estados de carga, error y éxito únicamente para el registro; cualquier `204` completa el envío sin un paso de autenticación posterior.
 - [ ] No contempla clasificación de dominio, estado OTP, challenge, reenvío ni verificación de email.
-- [ ] Después de cualquier `204`, llama una sola vez al login existente; si este devuelve 401 presenta `Usuario no autorizado` y no crea sesión.
-- [ ] Vitest cubre éxito de ambos pasos, fallo de registro sin login, login 401 y fallo de comunicación sin sesión.
+- [ ] Después de cualquier `204`, `identityApi.login` no se invoca y no se establece ni conserva sesión/token; un fallo de registro conserva el error genérico actual.
+- [ ] Vitest cubre `204`, fallo de registro, ausencia de invocación a login y ausencia de sesión/token.
 - [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
 **Contexto a leer**: `.github/context/coding-standards.md`; spec HU-01.2; `mycroft.client/src/features/auth/hooks/useAuthFlow.ts`; `mycroft.client/src/features/auth/services/registrationApi.ts`.
 
-### [EP001-HU-01.2-T31] [Creación] Construir formulario de alta personal aislada
+### [EP001-HU-01.2-T31] [Histórica, trasladada; no ejecutar] Mantener confirmación local y formulario de alta personal
+
+**Estado**: La validación local corresponde a EP001-HU-01.7-T01; la presentación/toggles corresponden a EP001-HU-01.6-T02/T03. No ejecutar desde HU-01.2.
 
 **Capa**: Frontend<br>
 **Tipo Azure DevOps**: Task<br>
-**Dependencias**: EP001-HU-01.2-T30<br>
+**Dependencias**: Ninguna ejecutable. Consultar EP001-HU-01.7-T01 y EP001-HU-01.6-T02/T03.<br>
 **Criterios de aceptación cubiertos**: CA-1, CA-2, CA-7, CA-8, CA-10<br>
 **Estimación**: 1-2 horas
 
 **Archivos**:
-- Crear: `mycroft.client/src/features/auth/components/RegistrationPage.tsx`
-- Crear: `mycroft.client/src/features/auth/components/RegistrationPage.css`
-- Crear: `mycroft.client/src/features/auth/components/RegistrationPage.test.tsx`
+- Modificar: `mycroft.client/src/features/auth/components/RegistrationPage.tsx`
+- Modificar: `mycroft.client/src/features/auth/components/RegistrationPage.test.tsx`
 
 **Descripción**:
-Crear formulario accesible y responsive con nombre completo, email, contraseña y confirmación de contraseña. Validar la coincidencia en la interfaz, presentar estados de carga/error y conservar el enlace a login. La confirmación no se envía al API. Tras el registro y login posterior exitosos, navegar directamente a `/dashboard`; si el login falla, permanecer en `/register` sin sesión.
+Conservar el formulario existente con nombre completo, email, contraseña y confirmación local; comparar ambos valores, bloquear el envío si difieren y no añadir la confirmación al request. Preservar estados de carga/error y el enlace a login. La navegación tras el `204` se cubre en T32.
 
 **Criterios de aceptación**:
 - [ ] Se solicitan nombre, email, contraseña y confirmación; `FullName` admite como máximo 88 caracteres y se muestra la política aprobada.
-- [ ] La confirmación se compara solo en UI y no se envía al API; la sesión solo se crea mediante el login posterior exitoso.
-- [ ] Solo login exitoso lleva a `/dashboard`; errores mantienen `/register` y no confirman la existencia de una cuenta.
-- [ ] Vitest cubre validación, estados de UI, respuesta genérica y navegación tras éxito.
+- [ ] La confirmación se compara solo en UI, muestra el error cuando difiere y bloquea el envío hasta coincidir.
+- [ ] El request contiene únicamente `fullName`, `email` y `password`; no se añaden confirmación, token ni datos de sesión.
+- [ ] Vitest cubre discrepancia, corrección, bloqueo del envío y payload sin confirmación.
 - [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
 **Contexto a leer**: `.github/context/coding-standards.md`; spec HU-01.2; `mycroft.client/src/features/auth/components/AuthPage.tsx`; `mycroft.client/src/App.tsx`.
 
-### [EP001-HU-01.2-T32] [Refactorización] Conectar la ruta pública /register
+### [EP001-HU-01.2-T32] [Histórica, trasladada; no ejecutar] Completar el alta en la ruta pública con destino `/login`
+
+**Estado**: El flujo tras `204` corresponde a EP001-HU-01.7-T04; el enrutamiento/composición visual auth corresponde a EP001-HU-01.6-T01/T02. No ejecutar desde HU-01.2.
 
 **Capa**: Frontend<br>
 **Tipo Azure DevOps**: Task<br>
-**Dependencias**: EP001-HU-01.2-T31, EP001-HU-01.3-T06<br>
+**Dependencias**: Ninguna ejecutable. Consultar EP001-HU-01.7-T04 y EP001-HU-01.6-T01/T02.<br>
 **Criterios de aceptación cubiertos**: CA-1, CA-8<br>
 **Estimación**: 1-2 horas
 
 **Archivos**:
-- Modificar: `mycroft.client/src/App.tsx`
+- Modificar: `mycroft.client/src/features/auth/components/RegistrationPage.tsx`
+- Modificar: `mycroft.client/src/features/auth/components/RegistrationPage.test.tsx`
 
 **Descripción**:
-Reemplazar el placeholder actual de ruta no disponible por `RegistrationPage`, conservando el `BrowserRouter` y las redirecciones de sesión definidas por HU-01.3. Mantener el enlace independiente a `/login`; el registro exitoso seguido de login navega a `/dashboard`. No duplicar rutas ni alterar el contrato de login/dashboard.
+Reutilizar la ruta `/register` ya conectada en `App.tsx`. Tras cualquier `204`, navegar a `/login` sin invocar login, establecer sesión, aceptar JWT ni navegar a `/dashboard`. La respuesta y el destino visibles son iguales para alta nueva y rechazo genérico por email activo; un error distinto de `204` mantiene el formulario y el mensaje genérico existente.
 
 **Criterios de aceptación**:
-- [ ] La navegación directa y el CTA de la Home a `/register` muestran el formulario.
-- [ ] La página conserva el enlace a `/login`, y el flujo de registro/login exitoso puede navegar a `/dashboard` usando el router existente.
-- [ ] No se introduce otro `BrowserRouter` ni se reemplazan rutas de HU-01.3.
+- [ ] La ruta directa y el CTA de la Home siguen mostrando `RegistrationPage`; no se modifica ni duplica el router existente.
+- [ ] Cualquier `204` conduce a `/login`; las pruebas verifican que no se llama a login, no hay sesión/token y no se alcanza `/dashboard`.
+- [ ] Alta nueva y rechazo de email activo usan el mismo `204` y producen el mismo resultado visible; no se modifica el contrato API.
+- [ ] Un fallo distinto de `204` no navega ni comunica éxito y conserva el error genérico.
 - [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
 **Contexto a leer**: `.github/context/coding-standards.md`; spec HU-01.2; spec HU-01.3; `mycroft.client/src/App.tsx`.

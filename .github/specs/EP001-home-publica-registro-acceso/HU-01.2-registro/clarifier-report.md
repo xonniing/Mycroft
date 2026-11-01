@@ -1,6 +1,112 @@
 # Informe de Coherencia — HU-01.2
 
-## Revisión vigente — 2026-10-30
+## Revisión Clarifier actual — 2026-10-31
+
+### Resumen Ejecutivo
+- Estado general: ⚠️ **Sin bloqueantes para HU-01.2; quedan advertencias documentales y de cobertura.**
+- Bloqueantes: **0**.
+- Advertencias: **4**.
+- Se revisaron íntegramente la spec, tasks, informe previo, instrucciones del repositorio y contextos disponibles, además de las referencias HU-00.1, HU-00.5, HU-01.6 y HU-01.7. Revisión documental; no se ejecutaron builds ni tests.
+
+### Validaciones ✅
+
+#### Spec ↔ Tasks
+- ✅ CA-1 a CA-10 tienen cada uno una fila de trazabilidad en la tabla de `tasks.md`.
+- ✅ `tasks.md` declara **0 tareas activas**. T01-T22 están bajo “Historial de tareas previas (referencia, no ejecutar)” y T23-T32 bajo “Referencia histórica T23-T32 — no ejecutar”; sus estados individuales también identifican los artefactos como existentes o trasladados.
+- ✅ T28 fija `204 No Content` para alta creada y rechazo genérico por email activo; no propone status alternativo para esos resultados. Mantiene las pruebas de ambas ramas como `NoContentResult`.
+- ✅ Las tareas vigentes en las HUs propietarias no contradicen la spec: HU-01.7-T01/T02/T03/T04 cubre validación local, contrato `204` y destino `/login` sin sesión; HU-01.6-T01/T02/T03 cubre presentación y visibilidad de campos sin alterar la lógica API.
+
+#### Trazabilidad documental CA-1..CA-10
+La cobertura de baseline indicada por `tasks.md` describe comportamiento existente y no reabre esas tareas:
+
+| Criterio | Baseline y HUs propietarias documentadas |
+|---|---|
+| CA-1 | T24/T27; HU-01.7-T01 para confirmación local; HU-01.6-T02 para composición del formulario. |
+| CA-2 | T24/T27; HU-01.7-T01/T02 para validación y contrato cliente sin inferir disponibilidad/dominio. |
+| CA-3 | T23/T26/T27 para usuario/workspace personal y BCrypt; no requiere cambio en HU-01.7 ni HU-01.6. |
+| CA-4 | T27/T28; HU-01.7-T01/T03/T04 para el flujo cliente sin OTP/email y sin sesión. |
+| CA-5 | T26 para persistencia/rechazo genérico; HU-01.7-T02 para la respuesta común `204`. |
+| CA-6 | T26; HU-00.1 CA-3/CA-5 y TASK-003/TASK-004 especifican unicidad filtrada por `IsDeleted = 0`. |
+| CA-7 | T24/T25/T27; HU-01.7-T01 para confirmación local; HU-01.6-T03 para visibilidad independiente sin alterar el payload. |
+| CA-8 | T28; HU-01.7-T02/T03/T04 cubre cualquier `204`, ausencia de login/sesión y navegación a `/login`. |
+| CA-9 | T26/T27 para persistencia conjunta; la brecha de prueba de atomicidad queda advertida abajo. |
+| CA-10 | T27/T28; HU-01.7-T03/T04 confirma ausencia de auto-login, sesión y JWT después del registro. |
+
+- ✅ HU-01.7 limita su trabajo frontend pendiente y afirma que el backend existente ya responde `204` para alta y duplicado. Sus tareas no cambian ese contrato.
+- ✅ HU-01.6 limita su alcance a presentación; T01/T02 están marcadas completadas y T03 cubre los toggles locales. No reabre los criterios funcionales de HU-01.2.
+- ✅ La spec HU-00.1 y sus tareas completadas confirman que el email de una cuenta eliminada puede reutilizarse mediante el índice filtrado; CA-6 conserva referencia documental al baseline.
+
+#### Arquitectura y contextos
+- ✅ No hay tareas ejecutables que introduzcan servicios, repositorios, capas, persistencia, DTOs o cambios de esquema; no se requiere una nueva tarea de DI, validación o migración en este ajuste.
+- ✅ Se consultaron las instrucciones del repositorio y del Clarifier, `architecture.md`, `coding-standards.md`, los cuatro diccionarios de `.github/context/database/`, RF01, HU-00.1, HU-00.5, HU-01.6 y HU-01.7.
+
+### Advertencias ⚠️
+
+1. **Diccionario Identity desalineado con el baseline validado.** `.github/context/database/DB_Module_Identity.md` describe `Users.Email` como único y la regla de negocio como unicidad estricta, sin filtro. HU-00.1 CA-3/CA-5 y TASK-003/TASK-004 especifican el índice único filtrado por `IsDeleted = 0`, que sustenta CA-6. **Corrección precisa:** alinear el diccionario con el filtro validado en HU-00.1 o resolver formalmente la divergencia antes de cambiar el comportamiento. Fuera del alcance de esta revisión.
+2. **Atomicidad sin prueba específica del repositorio.** T26 documenta guardar `Organization` y `User` mediante el mismo contexto/operación, pero la advertencia previa indica que no hay una prueba del repositorio que demuestre ausencia de organización huérfana ante fallo. **Corrección precisa:** cuando se vuelva a planificar cobertura de esta garantía, añadir una prueba del repositorio que compruebe rollback/no persistencia parcial; no abre una tarea activa en HU-01.2.
+3. **Detalle histórico con requisitos retirados.** T01-T22 conservan texto de OTP, SMTP y clasificación corporativa incompatible con la spec actual. Está marcado como historial no ejecutable y no hay tareas activas que lo reactiven. **Recomendación:** conservar ese rótulo en futuras ediciones o mover el detalle a un archivo histórico para reducir el riesgo de ejecución accidental.
+4. **Contextos nombrados por la guía que no existen como archivos.** No están `.github/context/database.md`, `dependency-injection.md`, `frontend-architecture.md` ni `frontend-standards.md`; sí se consultaron los documentos disponibles, incluidos los cuatro módulos de base de datos. No bloquea esta revisión porque no hay tareas ejecutables que requieran esos contextos.
+
+### Bloqueantes ❌
+- Ninguno. No hay tareas activas en HU-01.2 y T28 está alineada con el status exigido por la spec.
+
+### Preguntas ❓
+- Ninguna. La política funcional, el status común `204` y el destino del cliente después de cualquier `204` están definidos y aprobados en la documentación vigente.
+
+**Resultado:** HU-01.2 queda sin bloqueantes; las advertencias restantes son de alineación documental, cobertura de atomicidad y preservación clara del historial. No se ejecutaron builds ni tests, conforme a la solicitud.
+
+---
+
+## Revisión anterior supersedida — conservar solo como historial
+
+## Revisión Clarifier — 2026-10-31
+
+### Resumen Ejecutivo
+- Estado general: ❌ **Bloqueada para ejecución sin aclarar T28**: contradice el status HTTP fijado en la spec.
+- Bloqueantes: **1**.
+- Advertencias: **5**.
+- Se revisaron íntegramente `spec.md`, `tasks.md`, las instrucciones del agente y los contextos/documentos disponibles. Se inspeccionó código y tests de forma estática; no se ejecutaron builds ni tests.
+
+### Validaciones ✅
+
+#### Spec ↔ Tasks
+- ✅ CA-1 a CA-10 están trazados a las tareas activas T23-T32. Las tareas vigentes especifican workspace personal aislado, validación, hash BCrypt, duplicado no enumerativo, ausencia de sesión/JWT y navegación tras `204`.
+- ✅ La confirmación de contraseña se compara en UI y no se incluye en `RegisterRequest`; T31 pide payload solo con `fullName`, `email` y `password`.
+- ✅ T30 y T32 trazan cualquier `204` al mismo fin de flujo y destino `/login`, sin llamada a login, sesión, token ni `/dashboard`.
+- ✅ Las tareas antiguas T01-T22 se declaran expresamente como referencia histórica, supersedidas y no ejecutables; la descomposición vigente se identifica como T23-T32.
+
+#### Arquitectura y persistencia
+- ✅ T23 define `IUserRegistrationRepository` en Domain; T24/T27 mantienen validación y servicio en Application; T25/T26 implementan hash y persistencia en Infrastructure; T28 delega desde API al servicio.
+- ✅ DI se especifica explícitamente: T25/T26 en Infrastructure y T27 en Application. No se propone acceso a `DbContext` desde Controller ni inyección de implementaciones concretas en API.
+- ✅ No se añaden entidades ni cambia el esquema: reutilizar el único `MycroftDbContext`, las configuraciones actuales y EF Core para la escritura es coherente; no hace falta migración ni Dapper.
+- ✅ La ruta cliente `/register` ya existe en `mycroft.client/src/App.tsx`. El endpoint real es `POST /api/v1/identity/register` en `Mycroft.Server/Controllers/RegistrationController.cs`; coincide con el cliente tipado.
+
+#### Evidencia de código y pruebas
+- ✅ `RegisterRequest` tiene únicamente nombre, email y contraseña; el validador aplica máximo 88 para nombre, máximo 150 y formato para email, y la política acordada de contraseña.
+- ✅ El servicio crea cuenta activa y workspace personal `Admin`, `AccountType.Personal`, `IsPersonal=true`, `DomainName=null`, con hash BCrypt de coste mínimo 12. El repositorio persiste las dos entidades mediante el mismo `MycroftDbContext`/`SaveChangesAsync` y trata el email activo sin detalles.
+- ✅ El controller devuelve `204 No Content` para creación y para `RegistrationRejectedException`. Los tests existentes de `RegistrationControllerTests` cubren ambos resultados y el acceso anónimo.
+- ✅ Los scripts `test`, `build` y `lint` existen en `mycroft.client/package.json`; Vitest y xUnit ya están configurados. Existen suites de registro de API/Application y de `registrationApi`, hook y página frontend.
+- ✅ El código cliente actual todavía hace login y navega a `/dashboard` tras el alta. Las tareas T30-T32 identifican precisamente ese trabajo pendiente; los tests frontend actuales también contienen expectativas antiguas de auto-login y deberán cambiar con esas tareas.
+
+### Bloqueantes ❌
+
+1. **EP001-HU-01.2-T28 — contrato HTTP contradictorio.** La descripción afirma que la spec no fija códigos HTTP para alta ni errores y que el status no es una decisión del PO. La spec vigente exige explícitamente `204 No Content` tanto para alta creada como para email activo duplicado; T29-T32 también dependen de ese contrato.
+	- **Corrección precisa:** actualizar la descripción y criterios de T28 para fijar `204` común en éxito y duplicado no enumerativo, y exigir pruebas de Controller para ambas ramas que verifiquen el mismo `NoContentResult`. El `400` de validación puede conservarse según el contrato vigente.
+
+### Advertencias ⚠️
+
+1. **Acciones de backlog desfasadas respecto al árbol actual.** T23-T28 dicen crear interfaces, contrato, hasher, repositorio, servicio y controller que ya existen en `Mycroft.Server/Domain/Repositories/IUserRegistrationRepository.cs`, `Mycroft.Server/Application/Contracts/Identity/RegisterRequest.cs`, `Mycroft.Server/Infrastructure/Security/BcryptPasswordHasher.cs`, `Mycroft.Server/Infrastructure/Repositories/Identity/UserRegistrationRepository.cs`, `Mycroft.Server/Application/Services/Identity/RegistrationService.cs` y `Mycroft.Server/Controllers/RegistrationController.cs`; sus registros DI y tests también existen. No duplicar ni sobrescribir estos archivos: ajustar las tareas a verificar/modificar lo ya implementado y reservar el trabajo restante a la alineación del contrato y tests pendientes.
+2. **Contexto Identity discordante.** `.github/context/database/DB_Module_Identity.md` describe email como índice único sin filtro y unicidad estricta; la configuración y snapshot EF actuales usan `[IsDeleted] = 0`, permitiendo reutilización por cuenta eliminada, como exigen HU-00.1/spec. **Corrección precisa:** alinear el diccionario y la regla de unicidad documentada con el filtro real (o resolver explícitamente la divergencia antes de cambiarlo).
+3. **Atomicidad sin test específico de repositorio.** T26 exige guardar ambas entidades juntas, pero las pruebas actuales de `RegistrationServiceTests` usan un repositorio mock; no se encontró prueba del `UserRegistrationRepository` que demuestre rollback/ausencia de organización huérfana ante fallo de persistencia. Añadir una prueba apropiada o dejar en la tarea cómo se verificará esta garantía.
+4. **Contextos requeridos ausentes.** No existen `.github/context/database.md`, `.github/context/dependency-injection.md`, `.github/context/frontend-architecture.md` ni `.github/context/frontend-standards.md`. Se consultaron `.github/context/architecture.md`, `.github/context/coding-standards.md`, los cuatro módulos bajo `.github/context/database/`, RF01 y los documentos relacionados disponibles; no se atribuyen reglas no presentes a los archivos ausentes.
+5. **Tareas históricas con requisitos ya revocados.** T01-T22 conservan texto detallado de OTP, correo y clasificación corporativa. Su encabezado y resumen dicen “referencia/no ejecutar” y T23-T32 delimitan el alcance actual, por lo que no se consideran tareas activas contradictorias. Para evitar reactivación accidental, conviene trasladar el detalle a un archivo de archivo histórico o reducirlo a una referencia.
+
+### Preguntas ❓
+- Ninguna funcional pendiente identificada. La resolución necesaria es editorial/técnica en T28 y la sincronización del backlog/contexto con el código existente.
+
+**Acción requerida:** resolver el bloqueante T28 antes de iniciar la ejecución del backlog. No se modificaron código, spec ni tasks durante esta revisión.
+
+## Informe anterior supersedido — 2026-10-30
 
 ### Resumen ejecutivo
 - Estado general: ✅ **Apta para iniciar implementación**. La spec está aprobada por el PO el 2026-10-30.

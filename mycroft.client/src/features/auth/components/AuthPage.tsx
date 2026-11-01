@@ -8,6 +8,7 @@ export function AuthPage() {
     const navigate = useNavigate();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
     async function submitCredentials(event: FormEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault();
@@ -41,17 +42,33 @@ export function AuthPage() {
                     />
 
                     <label className="field-label field-label-password" htmlFor="password">Contraseña</label>
-                    <input
-                        id="password"
-                        name="password"
-                        type="password"
-                        autoComplete="current-password"
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        placeholder="Introduce tu contraseña"
-                        required
-                        disabled={auth.isPending}
-                    />
+                    <div className="password-field">
+                        <input
+                            id="password"
+                            name="password"
+                            type={isPasswordVisible ? 'text' : 'password'}
+                            autoComplete="current-password"
+                            value={password}
+                            onChange={(event) => setPassword(event.target.value)}
+                            placeholder="Introduce tu contraseña"
+                            required
+                            disabled={auth.isPending}
+                        />
+                        <button
+                            className="password-visibility-button"
+                            type="button"
+                            aria-label={`${isPasswordVisible ? 'Ocultar' : 'Mostrar'} contraseña de acceso`}
+                            aria-pressed={isPasswordVisible}
+                            onClick={() => setIsPasswordVisible(!isPasswordVisible)}
+                            disabled={auth.isPending}
+                        >
+                            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                                <path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z" />
+                                <circle cx="12" cy="12" r="2.7" />
+                                {!isPasswordVisible && <path d="m4 4 16 16" />}
+                            </svg>
+                        </button>
+                    </div>
 
                     {auth.errorMessage && <p className="form-error" role="alert">{auth.errorMessage}</p>}
 

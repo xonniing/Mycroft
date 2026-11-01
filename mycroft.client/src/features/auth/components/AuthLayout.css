@@ -105,6 +105,52 @@
     transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
+.auth-layout .password-field {
+    position: relative;
+    width: 100%;
+}
+
+.auth-layout .password-field input {
+    padding-right: 52px;
+}
+
+.auth-layout .password-visibility-button {
+    position: absolute;
+    top: 50%;
+    right: 5px;
+    display: grid;
+    width: 38px;
+    height: 38px;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 4px;
+    padding: 0;
+    color: #68778d;
+    background: transparent;
+    cursor: pointer;
+    place-items: center;
+}
+
+.auth-layout .password-visibility-button:hover:not(:disabled) {
+    color: #2867bd;
+    background: #eef4fc;
+}
+
+.auth-layout .password-visibility-button:disabled {
+    color: #98a3b2;
+    cursor: not-allowed;
+}
+
+.auth-layout .password-visibility-button svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
 .auth-layout .auth-form input::placeholder {
     color: #98a3b2;
 }

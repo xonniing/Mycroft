@@ -29,8 +29,8 @@
 4. Si el email no pertenece a una cuenta activa, el sistema crea inmediatamente una cuenta activa y un workspace personal aislado asociado exclusivamente a ella.
 5. El workspace se crea con `IsPersonal = true`, `DomainName = NULL`; el usuario recibe `AccountType = Personal` y rol `Admin`. Su nombre es `FullName's Workspace`.
 6. La contraseña se almacena como hash BCrypt con coste mínimo 12. No se envía ningún correo ni código de verificación.
-7. Tras completar el alta, la API responde `204 No Content`; el cliente intenta el login existente de HU-00.5/HU-01.3 con el mismo email y contraseña, sin distinguir entre alta creada y rechazo genérico por email activo.
-8. Si el login autentica correctamente, el cliente conserva el access JWT solo en memoria y navega a `/dashboard`. Si falla, no crea sesión, permanece en `/register` y muestra el error genérico de login.
+7. Tras completar el alta o rechazar un email activo duplicado, la API responde `204 No Content`; el cliente no puede distinguir ambos casos a partir de esa respuesta.
+8. Tras cualquier `204`, el cliente navega a `/login` sin intentar login, crear una sesión ni navegar a `/dashboard`.
 
 ### Flujos Alternativos
 
@@ -46,7 +46,8 @@
 
 **FE-2: Email asociado a una cuenta activa**
 1. El email ya está asociado a una cuenta activa.
-2. El sistema devuelve una respuesta genérica que no confirma si existe la cuenta y no crea otra cuenta ni organización.
+2. El sistema devuelve la misma respuesta `204 No Content` que para un alta creada, sin confirmar si existe la cuenta y sin crear otra cuenta ni organización.
+3. El cliente navega a `/login`, igual que después de un alta creada, y no crea una sesión automática.
 
 **FE-3: Fallo de persistencia**
 1. Falla la creación de la cuenta o de su workspace.
@@ -56,15 +57,15 @@
 ### Criterios de Aceptación
 
 - [ ] CA-1: El formulario solicita nombre completo, email, contraseña y confirmación de contraseña; esta se compara solo en UI y no se envía a la API. `FullName` admite como máximo 88 caracteres para que `FullName's Workspace` quepa en `Organizations.Name` (`NVARCHAR(100)`). No se cambia el esquema.
-- [ ] CA-2: Se valida el formato sintáctico del email, pero no se intenta verificar la existencia ni la titularidad del buzón.
+- [ ] CA-2: Se valida el formato sintáctico del email, pero no se verifica la existencia del buzón ni la titularidad de la dirección. El rechazo genérico de una cuenta activa con el mismo email se conserva conforme a CA-5.
 - [ ] CA-3: Cada alta crea una organización personal aislada con `IsPersonal = true`, `DomainName = NULL`, `AccountType = Personal` y rol `Admin`, sin clasificar o agrupar por dominio.
 - [ ] CA-4: El usuario se crea activo inmediatamente tras validar los datos; no requiere OTP, confirmación por correo, enlace, envío de correo ni servicio SMTP.
 - [ ] CA-5: Una cuenta activa con el mismo email produce una respuesta genérica y no crea otra cuenta ni organización.
 - [ ] CA-6: Un email perteneciente a un usuario con `IsDeleted = true` puede registrarse de nuevo como identidad nueva, conforme al índice filtrado de HU-00.1.
 - [ ] CA-7: La contraseña exige al menos ocho caracteres, una mayúscula, una minúscula, un dígito y un símbolo; se almacena con BCrypt con coste mínimo 12.
-- [ ] CA-8: Tras cualquier `204` del registro, el cliente intenta el login existente con email y contraseña. Solo si autentica correctamente conserva el access JWT en memoria y navega a `/dashboard`; si no, permanece en `/register` sin sesión y muestra un error genérico.
+- [ ] CA-8: Tras cualquier `204` del registro, el cliente navega a `/login` sin intentar login ni crear una sesión; el destino no depende de si se creó una cuenta o se rechazó un email activo duplicado.
 - [ ] CA-9: El registro solo se comunica como satisfactorio si se han creado la cuenta activa y su workspace personal; la estrategia de consistencia ante fallos es técnica y queda pendiente de descomposición.
-- [ ] CA-10: El endpoint de registro no emite JWT ni confirma que el usuario controla la dirección de email. Un access JWT solo puede emitirse como resultado del login posterior exitoso y se conserva en memoria.
+- [ ] CA-10: El endpoint de registro no emite JWT ni confirma que el usuario controla la dirección de email. El registro no inicia sesión automáticamente; el usuario debe completar `/login` para obtener un access JWT.
 
 ### Mockups / Referencias Visuales
 
@@ -78,11 +79,11 @@
 
 ### Notas del PO
 
-> Decisiones del PO del 2026-10-24: no se dispone de dominio propio ni de un proveedor de correo; el registro valida únicamente el formato del email y crea la cuenta de inmediato, sin demostrar posesión de la dirección ni enviar mensajes. Cada cuenta recibe su propio workspace personal, aislado de otros usuarios incluso cuando compartan dominio. El usuario confirmó explícitamente esta política para evitar que alguien reclame o se incorpore a una organización corporativa usando un email no verificado. Se conserva la política de contraseña, el rechazo genérico de emails activos duplicados y la posibilidad de registrar de nuevo un email eliminado. La decisión original de navegar a `/login` sin autenticación automática quedó supersedida por la aprobación de HU-01.7 del 2026-10-31.
+> Decisiones del PO del 2026-10-24: no se dispone de dominio propio ni de un proveedor de correo; el registro valida únicamente el formato del email y crea la cuenta de inmediato, sin demostrar posesión de la dirección ni enviar mensajes. Cada cuenta recibe su propio workspace personal, aislado de otros usuarios incluso cuando compartan dominio. El usuario confirmó explícitamente esta política para evitar que alguien reclame o se incorpore a una organización corporativa usando un email no verificado. Se conserva la política de contraseña, el rechazo genérico de emails activos duplicados y la posibilidad de registrar de nuevo un email eliminado. La decisión previa de auto-login de HU-01.7 quedó revocada por la actualización aprobada el 2026-10-31: después de cualquier `204`, el cliente navega a `/login` sin sesión automática y sin distinguir un alta nueva del rechazo genérico de email activo duplicado.
 >
 > Aprobación explícita del PO del 2026-10-30 para implementación: `FullName` admite como máximo 88 caracteres, de modo que el nombre generado `FullName's Workspace` no supera los 100 caracteres de `Organizations.Name`. No se modifica el esquema.
 >
-> Aprobación explícita del PO del 2026-10-31, registrada en HU-01.7: tras cualquier `204` de registro, el cliente intenta login con las mismas credenciales. Solo un login exitoso crea sesión en memoria y navega a `/dashboard`; si falla, permanece en `/register` sin sesión. La confirmación de contraseña es validación local y no se añade al request/API.
+> Aprobación explícita del PO del 2026-10-31: tras cualquier `204` de registro, el cliente navega a `/login` sin intentar login ni crear sesión. La confirmación de contraseña es validación local y no se añade al request/API.
 
 ## Ambigüedades Detectadas
 

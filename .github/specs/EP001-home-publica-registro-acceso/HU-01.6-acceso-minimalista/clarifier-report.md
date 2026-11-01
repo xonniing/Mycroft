@@ -1,5 +1,46 @@
 # Informe de Coherencia — HU-01.6
 
+## Revisión Clarifier — 2026-10-31
+
+### Resumen Ejecutivo
+- Estado general: ⚠️ **Coherente y lista para ejecutar T03**; los controles CA-12 aún no están implementados en el código inspeccionado.
+- Bloqueantes: **0**.
+- Advertencias: **1**.
+- Se revisaron íntegramente `spec.md`, `tasks.md`, las instrucciones del agente y el contexto/documentación disponible. Revisión estática solamente; no se ejecutaron tests, build ni lint.
+
+### Validaciones ✅
+
+#### Spec ↔ Tasks
+- ✅ CA-1 a CA-11 tienen trazabilidad a T01/T02; CA-12 está asignado explícitamente a T03.
+- ✅ T03 nombra los tres campos requeridos —contraseña de login, contraseña de registro y confirmación—, exige ocultos por defecto y alternancia independiente por botón.
+- ✅ T03 asigna pruebas a `AuthPage.test.tsx` y `RegistrationPage.test.tsx` para estado inicial y alternancia independiente; también exige conservar confirmación local y no alterar el request.
+- ✅ T01/T02 limitan el cambio a las rutas de autenticación y su composición visual. La Home pública raíz y los resultados de login/registro quedan fuera de cambios funcionales.
+
+#### Código, rutas y pruebas
+- ✅ `mycroft.client/src/App.tsx` registra `/login` y `/register` con `AuthPage` y `RegistrationPage`; `/` mantiene `PublicHomePage`. Los enlaces entre flujos existen.
+- ✅ `AuthPage.tsx` y `RegistrationPage.tsx` usan actualmente `type="password"` por defecto. La confirmación se compara localmente y `RegistrationPage` envía solo nombre, email y contraseña.
+- ✅ El código aún no contiene botones de mostrar/ocultar ni estado independiente. `RegistrationPage.test.tsx` comprueba que los dos campos de registro empiezan ocultos; `AuthPage.test.tsx` todavía no comprueba el tipo inicial del campo de login ni hay pruebas de toggles. T03 cubre expresamente estas brechas.
+- ✅ Las rutas y carpetas usadas por las tareas corresponden a componentes feature-based reales. `mycroft.client/package.json` declara `test` (Vitest), `build` y `lint`, y las dos suites solicitadas existen. No se ejecutaron.
+- ✅ La autenticación conserva el error genérico y los destinos existentes según la implementación y pruebas actuales; T03 no cambia servicios, hooks ni API.
+- ✅ Se marcaron T01 y T02 completadas en `tasks.md`; el código revisado es consistente con separación standalone de `/login` y `/register`. T03 permanece pendiente.
+
+#### Arquitectura backend
+- ✅ El alcance es solo frontend; no requiere cambios de backend, repositorios, DI, EF Core, migraciones ni validadores.
+
+### Advertencias ⚠️
+
+1. **Contextos requeridos no disponibles.** Faltan `.github/context/database.md`, `.github/context/dependency-injection.md`, `.github/context/frontend-architecture.md` y `.github/context/frontend-standards.md`. Se consultaron `.github/context/architecture.md`, `.github/context/coding-standards.md`, los módulos existentes bajo `.github/context/database/`, las specs dependientes y el código frontend real. Los contextos de base de datos/DI no son aplicables a estas tareas, pero se deja constancia de su ausencia.
+
+### Bloqueantes ❌
+- Ninguno. CA-12 está concretado en una tarea pendiente y en archivos de prueba existentes; el código no conforme constituye trabajo pendiente de T03, no una omisión del plan.
+
+### Preguntas ❓
+- Ninguna. La decisión del PO sobre iconos, independencia y estado inicial oculto está expresada en CA-12.
+
+**Acción requerida:** ejecutar T03 y verificar sus pruebas Vitest de forma independiente por campo. No se modificaron código, spec ni tasks durante esta revisión.
+
+## Informe anterior supersedido — conservar solo como historial
+
 ## Resumen Ejecutivo
 - Estado general: ✅ Lista para implementación: la aprobación integral explícita del PO está registrada en la spec el 2026-10-31.
 - Bloqueantes técnicos/funcionales identificados: 0.

@@ -1,11 +1,11 @@
 # HU-01.6 — Acceso y registro minimalistas
 
 ## Resumen
-- Total de tareas: 2.
+- Total de tareas: 3.
 - Capas afectadas: Frontend.
 - Archivos a crear: 2.
 - Archivos a modificar: 8.
-- Estimación total: 2-4 horas.
+- Estimación total: 4-6 horas.
 - Estado de la spec: aprobada para implementación por el PO el 2026-10-31.
 - Alcance: rutas `/login` y `/register` y su presentación frontend. Se conserva la Home pública de `/`; no se modifican hooks, servicios, tipos ni contratos/API.
 - Dependencias funcionales ya implementadas: HU-01.2 y HU-01.3. La composición de Home en rutas auth de HU-01.5 se reemplaza solo en esas rutas.
@@ -25,6 +25,7 @@
 | CA-9 | EP001-HU-01.6-T01, EP001-HU-01.6-T02 |
 | CA-10 | EP001-HU-01.6-T01, EP001-HU-01.6-T02 |
 | CA-11 | EP001-HU-01.6-T02 |
+| CA-12 | EP001-HU-01.6-T03 |
 
 ## Tabla de contenidos
 - [Frontend](#frontend)
@@ -120,6 +121,40 @@ Componer ambas pantallas con un layout standalone compartido: fondo blanco, colu
 - `mycroft.client/src/features/auth/components/RegistrationPage.test.tsx`
 - `mycroft.client/src/features/publicHome/components/PublicHomePage.tsx`
 - `mycroft.client/src/features/publicHome/components/PublicHomePage.css`
+
+### [EP001-HU-01.6-T03] [Refactorización] Añadir visibilidad independiente a los campos de contraseña
+
+**Capa**: Frontend  
+**Tipo Azure DevOps**: Task  
+**Dependencias**: EP001-HU-01.6-T02.  
+**Criterios de aceptación cubiertos**: CA-12  
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Modificar: `mycroft.client/src/features/auth/components/AuthPage.tsx`
+- Modificar: `mycroft.client/src/features/auth/components/AuthPage.test.tsx`
+- Modificar: `mycroft.client/src/features/auth/components/RegistrationPage.tsx`
+- Modificar: `mycroft.client/src/features/auth/components/RegistrationPage.test.tsx`
+- Modificar: `mycroft.client/src/features/auth/components/AuthLayout.css`
+
+**Descripción**:
+Mantener ocultos por defecto la contraseña de login, la contraseña de registro y su confirmación. Añadir a cada campo un botón con icono de mostrar/ocultar y estado independiente, usando los estilos del layout existente y sin incorporar dependencias de iconos ni cambiar el valor, la validación o el contrato enviado.
+
+**Criterios de aceptación**:
+- [ ] Los tres campos comienzan con `type="password"` y cada botón tiene nombre accesible que identifica la acción sobre su campo.
+- [ ] Activar el botón de un campo alterna solo ese campo entre oculto y visible; los otros dos conservan su estado.
+- [ ] La confirmación sigue siendo validación local y no se añade a la petición de registro.
+- [ ] Las pruebas Vitest existentes de `AuthPage.test.tsx` y `RegistrationPage.test.tsx` verifican visibilidad inicial y alternancia independiente.
+- [ ] `npm run test --prefix mycroft.client`, `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
+
+**Contexto a leer**:
+- `.github/context/coding-standards.md`
+- `.github/specs/EP001-home-publica-registro-acceso/HU-01.6-acceso-minimalista/spec.md`
+- `.github/specs/EP001-home-publica-registro-acceso/HU-01.2-registro/spec.md`
+- `mycroft.client/package.json`
+- `mycroft.client/src/features/auth/components/AuthPage.tsx`
+- `mycroft.client/src/features/auth/components/RegistrationPage.tsx`
+- `mycroft.client/src/features/auth/components/AuthLayout.css`
 
 ## Advertencias
 - La spec fue aprobada para implementación por el PO el 2026-10-31.

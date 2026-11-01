@@ -1,4 +1,46 @@
-# Informe de Coherencia — HU-01.7 (revisión de tasks.md)
+# Informe de Coherencia — HU-01.7
+
+## Revisión Clarifier — 2026-10-31
+
+### Resumen Ejecutivo
+- Estado general: ⚠️ **Coherente para ejecutar las cuatro tareas frontend**; la implementación actual todavía conserva el auto-login antiguo.
+- Bloqueantes: **0**.
+- Advertencias: **2**.
+- Se revisaron íntegramente `spec.md`, `tasks.md`, las instrucciones del agente y los contextos/documentos disponibles. Se verificó código y tests existentes por lectura estática; no se ejecutaron tests, build ni lint.
+
+### Validaciones ✅
+
+#### Spec ↔ Tasks
+- ✅ CA-1 a CA-11 están trazados en la matriz vigente. T01 cubre validación local de confirmación; T02 el contrato genérico `204`; T03 el hook sin sesión; T04 la navegación posterior.
+- ✅ HU-01.2 y HU-01.7 exigen `204 No Content` tanto para alta como para email activo duplicado y el mismo destino `/login` tras cualquier `204`. La confirmación permanece local, bloquea el envío si difiere y no forma parte del payload.
+- ✅ El backlog actual contiene solo T01-T04; no hay una tarea activa que prescriba login automático, token, sesión o `/dashboard` tras el registro. Las notas de decisión identifican explícitamente el auto-login anterior como revocado.
+- ✅ Las rutas reales coinciden: UI `/register` y `/login`; registro `POST /api/v1/identity/register`; login `POST /api/v1/identity/login`. T01-T04 apuntan a componentes, hook, servicio y pruebas existentes bajo `src/features/auth/`.
+
+#### Contrato backend y ausencia de cambios requeridos
+- ✅ No se planifican cambios backend, y esa afirmación es veraz para los requisitos actuales: el contrato `RegisterRequest` contiene solo `FullName`, `Email` y `Password`; la confirmación no se serializa.
+- ✅ `RegistrationController` responde `204` tanto después de creación como al capturar `RegistrationRejectedException`; `RegistrationControllerTests` cubre ambas respuestas como `NoContentResult`.
+- ✅ `RegistrationService` crea usuario activo y workspace personal aislado con hash BCrypt; `UserRegistrationRepository` usa el mismo `MycroftDbContext` para ambas entidades. Los tests de Application/API existentes cubren la creación, rechazo de duplicado y respuesta común.
+- ✅ `AuthenticationService` rechaza con la misma excepción si no encuentra usuario activo o falla la verificación de contraseña; `IdentityController` convierte el rechazo en `401` y `ProblemDetails.Title = "Usuario no autorizado"`, sin token. `UserAuthenticationRepository` filtra `IsDeleted`; existe prueba UI de error genérico y tests de Controller/servicio para rechazo y ausencia de token con contraseña inválida.
+- ✅ No hacen falta nuevos servicios/repositorios, registros DI, DTOs, validadores backend, tablas ni migraciones para estas tareas frontend.
+
+#### Scripts y cobertura existente
+- ✅ `mycroft.client/package.json` declara `test` (Vitest), `build` y `lint`; existen las suites indicadas por T01-T04, incluidas `registrationApi.test.ts`, `useRegistrationFlow.test.ts`, `RegistrationPage.test.tsx` y `AuthPage.test.tsx`. También existen las pruebas xUnit citadas en `tasks.md`.
+- ✅ La suite backend existente cubre `204` en alta/rechazo y el mensaje genérico 401; la suite frontend actual contiene expectativas de auto-login antiguas que T02-T04 deben reemplazar.
+
+### Advertencias ⚠️
+
+1. **Código cliente aún no actualizado.** `useRegistrationFlow.ts` actualmente llama a `identityApi.login` y guarda el access token después del registro; `RegistrationPage.tsx` navega a `/dashboard`. Las pruebas de hook/página también esperan ese comportamiento. T03/T04 asignan directamente la corrección y actualización de las pruebas, así que no es una omisión de descomposición, pero HU-01.7 no puede considerarse implementada hasta completar esas tareas.
+2. **Contextos requeridos ausentes y cobertura de cuenta eliminada.** No existen `.github/context/database.md`, `.github/context/dependency-injection.md`, `.github/context/frontend-architecture.md` ni `.github/context/frontend-standards.md`. Se consultaron `.github/context/architecture.md`, `.github/context/coding-standards.md`, los cuatro módulos disponibles de `.github/context/database/`, RF01 y las specs dependientes. Además, el repositorio de autenticación filtra explícitamente cuentas eliminadas, pero no se encontró un test específico de `IsDeleted=true`; las pruebas existentes cubren usuario no encontrado y contraseña incorrecta. Añadir ese caso a una suite existente sería una mejora de cobertura, no requiere cambio de producción ni bloquea estas tareas.
+
+### Bloqueantes ❌
+- Ninguno. La afirmación de que el backend no requiere cambios se valida contra el código actual; las modificaciones necesarias están limitadas al cliente y sus pruebas.
+
+### Preguntas ❓
+- Ninguna. El contrato común, destino `/login`, ausencia de sesión/JWT y mensaje genérico de login están resueltos en la spec vigente.
+
+**Acción requerida:** ejecutar T01-T04; actualizar las expectativas antiguas de auto-login y comprobar que la confirmación sigue ausente del request. No se modificaron código, spec ni tasks durante esta revisión.
+
+## Informe anterior supersedido — conservar solo como historial
 
 ## Resumen Ejecutivo
 - **Estado general**: ✅ Coherencia técnica suficiente; aprobación integral del PO registrada el 2026-10-31.

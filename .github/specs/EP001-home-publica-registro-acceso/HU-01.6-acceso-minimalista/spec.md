@@ -17,7 +17,7 @@
 
 ### Alcance y relación con HU-01.5
 
-Esta HU ajusta y reemplaza **únicamente los requisitos visuales de autenticación** de HU-01.5 para `/login` y `/register`. En esas rutas ya no se presenta la Home pública completa: se quitan su header, hero, secciones de capacidades y seguridad, y footer. Cada ruta presenta una pantalla propia para su flujo, con marca Mycroft, el formulario correspondiente y un enlace al otro flujo.
+Esta HU ajusta y reemplaza **únicamente los requisitos visuales de autenticación** de HU-01.5 para `/login` y `/register`. En esas rutas ya no se presenta la Home pública completa: se quitan su header, hero, secciones de capacidades y seguridad, y footer. Cada ruta presenta una pantalla propia para su flujo, con marca Mycroft, el formulario correspondiente y un enlace al otro flujo. Los campos de contraseña incluyen controles para mostrar u ocultar su contenido; esta interacción no cambia el contrato ni el comportamiento de autenticación.
 
 La referencia visual indicada por el PO es Notion, solo como inspiración general de sencillez y minimalismo. No se copiarán su marca ni elementos de interfaz identificativos. Esta HU no reabre ni modifica el comportamiento funcional, los campos, las validaciones, el contrato/API, los estados de carga o error, la sesión ni los destinos aprobados en HU-01.2, HU-01.3 y HU-01.5.
 
@@ -77,8 +77,9 @@ La referencia visual indicada por el PO es Notion, solo como inspiración genera
 - [ ] CA-7: El registro solicita nombre completo (máximo 88 caracteres), email y contraseña conforme a la política vigente de HU-01.2; conserva el contrato y los estados de carga/error actuales.
 - [ ] CA-8: Un login exitoso conserva la sesión únicamente en memoria y navega a `/dashboard`; no se altera el comportamiento de sesión vigente de HU-01.3.
 - [ ] CA-9: Un registro exitoso navega a `/login` y no inicia una sesión automáticamente.
-- [ ] CA-10: La presentación visual no modifica el contrato/API ni los resultados, validaciones o mensajes de error funcionales de HU-01.2 y HU-01.3.
+- [ ] CA-10: La presentación visual no modifica el contrato/API ni los resultados, validaciones o mensajes de error funcionales de HU-01.2 y HU-01.3, excepto por el control local de mostrar/ocultar contraseña especificado en CA-12.
 - [ ] CA-11: El alcance no añade login social o proveedores (incluidos Google o SSO), recuperación de contraseña, copy legal, términos u otras funciones o requisitos no solicitados.
+- [ ] CA-12: Los tres campos de contraseña (login, contraseña de registro y confirmación de contraseña) comienzan ocultos y cada uno tiene un botón con icono que alterna su visibilidad de manera independiente. El control no envía ni almacena el contenido de forma distinta.
 
 ### Mockups / Referencias Visuales
 
@@ -99,6 +100,8 @@ La referencia visual indicada por el PO es Notion, solo como inspiración genera
 > Se preserva el comportamiento funcional aprobado: login con email y contraseña, sesión solo en memoria, estados de carga/error y éxito a `/dashboard`; registro con nombre completo de máximo 88 caracteres, email y contraseña según política vigente, estados de carga/error y éxito a `/login` sin sesión automática. Se mantiene la navegación entre ambos flujos. No se añaden copy legal, términos, recuperación de contraseña ni otros requisitos no solicitados.
 >
 > El PO aprobó la especificación completa para implementación el 2026-10-31. Se consultó `.github/docs/Index_Mycroft.md` porque `.github/specs/_index.md` no existe en el repositorio.
+>
+> El PO confirmó el 2026-10-31 que los campos de contraseña de login, registro y confirmación deben iniciar ocultos y disponer cada uno de un icono independiente para mostrar/ocultar el contenido.
 
 ## Ambigüedades Detectadas
 

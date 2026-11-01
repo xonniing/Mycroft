@@ -1,9 +1,9 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthSessionProvider, useAuthSession } from '../../../shared/auth/AuthSessionProvider';
 import App from '../../../App';
-import { identityApi, IdentityApiError } from '../services/identityApi';
+import { identityApi } from '../services/identityApi';
 import { REGISTRATION_ERROR_MESSAGE, RegistrationApiError, registrationApi } from '../services/registrationApi';
 
 function SessionProbe() {
@@ -52,6 +52,31 @@ describe('RegistrationPage', () => {
         expect(document.querySelectorAll('.registration-form-wrap input')).toHaveLength(4);
     });
 
+    it('toggles registration and confirmation visibility independently', async () => {
+        const user = userEvent.setup();
+        renderApp();
+
+        const password = screen.getByLabelText('Contraseña');
+        const confirmation = screen.getByLabelText('Confirmar contraseña');
+        expect(password).toHaveAttribute('type', 'password');
+        expect(confirmation).toHaveAttribute('type', 'password');
+
+        await user.click(screen.getByRole('button', { name: 'Mostrar contraseña de registro' }));
+
+        expect(password).toHaveAttribute('type', 'text');
+        expect(confirmation).toHaveAttribute('type', 'password');
+
+        await user.click(screen.getByRole('button', { name: 'Mostrar confirmación de contraseña' }));
+
+        expect(password).toHaveAttribute('type', 'text');
+        expect(confirmation).toHaveAttribute('type', 'text');
+
+        await user.click(screen.getByRole('button', { name: 'Ocultar contraseña de registro' }));
+
+        expect(password).toHaveAttribute('type', 'password');
+        expect(confirmation).toHaveAttribute('type', 'text');
+    });
+
     it('validates password confirmation live and blocks submission until values match', async () => {
         const user = userEvent.setup();
         const register = vi.spyOn(registrationApi, 'register');
@@ -95,7 +120,7 @@ describe('RegistrationPage', () => {
     it('shows a generic rejection without navigating or exposing server details', async () => {
         const user = userEvent.setup();
         vi.spyOn(registrationApi, 'register').mockRejectedValue(
-            new RegistrationApiError(409, REGISTRATION_ERROR_MESSAGE),
+            new RegistrationApiError(400, REGISTRATION_ERROR_MESSAGE),
         );
         renderApp();
 
@@ -110,13 +135,10 @@ describe('RegistrationPage', () => {
         expect(window.location.pathname).toBe('/register');
     });
 
-    it('navigates to dashboard only after registration and login succeed', async () => {
+    it('navigates to login after registration without authenticating', async () => {
         const user = userEvent.setup();
-        let resolveRegistration: () => void = () => undefined;
-        const register = vi.spyOn(registrationApi, 'register').mockReturnValue(new Promise((resolve) => {
-            resolveRegistration = resolve;
-        }));
-        const login = vi.spyOn(identityApi, 'login').mockResolvedValue({ accessToken: 'session-token' });
+        const register = vi.spyOn(registrationApi, 'register').mockResolvedValue();
+        const login = vi.spyOn(identityApi, 'login');
         renderApp();
 
         await user.type(screen.getByRole('textbox', { name: 'Nombre completo' }), 'Ada Lovelace');
@@ -125,39 +147,15 @@ describe('RegistrationPage', () => {
         await user.type(screen.getByLabelText('Confirmar contraseña'), 'Strong!Pass1');
         await user.click(screen.getByRole('button', { name: /Crear cuenta/ }));
 
-        expect(screen.getByRole('button', { name: /Procesando/ })).toBeDisabled();
         expect(register).toHaveBeenCalledWith({
             fullName: 'Ada Lovelace',
             email: 'ada@example.com',
             password: 'Strong!Pass1',
         });
-
-        await act(async () => {
-            resolveRegistration();
-        });
-
-        expect(login).toHaveBeenCalledWith({ email: 'ada@example.com', password: 'Strong!Pass1' });
-        expect(await screen.findByRole('heading', { name: 'Acceso confirmado' })).toBeInTheDocument();
-        expect(window.location.pathname).toBe('/dashboard');
-        expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('sí');
-    });
-
-    it('remains on registration with a generic error and no session when login fails', async () => {
-        const user = userEvent.setup();
-        vi.spyOn(registrationApi, 'register').mockResolvedValue();
-        vi.spyOn(identityApi, 'login').mockRejectedValue(new IdentityApiError(401, 'Usuario no autorizado'));
-        renderApp();
-
-        await user.type(screen.getByRole('textbox', { name: 'Nombre completo' }), 'Ada Lovelace');
-        await user.type(screen.getByRole('textbox', { name: 'Correo electrónico' }), 'ada@example.com');
-        await user.type(screen.getByLabelText('Contraseña'), 'Strong!Pass1');
-        await user.type(screen.getByLabelText('Confirmar contraseña'), 'Strong!Pass1');
-        await user.click(screen.getByRole('button', { name: /Crear cuenta/ }));
-
-        expect(await screen.findByRole('alert')).toHaveTextContent('Usuario no autorizado');
-        expect(screen.getByRole('heading', { name: 'Crear cuenta' })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
+        expect(login).not.toHaveBeenCalled();
         expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('no');
-        expect(window.location.pathname).toBe('/register');
+        expect(window.location.pathname).toBe('/login');
     });
 
     it('opens the registration form from the public home CTA', async () => {

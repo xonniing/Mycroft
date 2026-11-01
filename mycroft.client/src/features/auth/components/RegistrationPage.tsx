@@ -13,6 +13,8 @@ export function RegistrationPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+    const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+    const [isConfirmationVisible, setIsConfirmationVisible] = useState(false);
     const passwordsDoNotMatch = confirmPassword.length > 0 && password !== confirmPassword;
 
     async function submitRegistration(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -24,7 +26,7 @@ export function RegistrationPage() {
         const succeeded = await registration.submitRegistration({ fullName, email, password });
 
         if (succeeded) {
-            navigate('/dashboard');
+            navigate('/login');
         }
     }
 
@@ -71,21 +73,37 @@ export function RegistrationPage() {
                     <label className="field-label registration-field-label" htmlFor="registration-password">
                         Contraseña
                     </label>
-                    <input
-                        id="registration-password"
-                        name="password"
-                        type="password"
-                        autoComplete="new-password"
-                        minLength={8}
-                        pattern={PASSWORD_POLICY_PATTERN}
-                        title="Mínimo 8 caracteres, con mayúscula, minúscula, dígito y símbolo."
-                        aria-describedby="registration-password-policy"
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        placeholder="Crea una contraseña"
-                        required
-                        disabled={registration.isPending}
-                    />
+                    <div className="password-field">
+                        <input
+                            id="registration-password"
+                            name="password"
+                            type={isPasswordVisible ? 'text' : 'password'}
+                            autoComplete="new-password"
+                            minLength={8}
+                            pattern={PASSWORD_POLICY_PATTERN}
+                            title="Mínimo 8 caracteres, con mayúscula, minúscula, dígito y símbolo."
+                            aria-describedby="registration-password-policy"
+                            value={password}
+                            onChange={(event) => setPassword(event.target.value)}
+                            placeholder="Crea una contraseña"
+                            required
+                            disabled={registration.isPending}
+                        />
+                        <button
+                            className="password-visibility-button"
+                            type="button"
+                            aria-label={`${isPasswordVisible ? 'Ocultar' : 'Mostrar'} contraseña de registro`}
+                            aria-pressed={isPasswordVisible}
+                            onClick={() => setIsPasswordVisible(!isPasswordVisible)}
+                            disabled={registration.isPending}
+                        >
+                            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                                <path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z" />
+                                <circle cx="12" cy="12" r="2.7" />
+                                {!isPasswordVisible && <path d="m4 4 16 16" />}
+                            </svg>
+                        </button>
+                    </div>
                     <p className="registration-policy" id="registration-password-policy">
                         Mínimo 8 caracteres, con al menos una mayúscula, una minúscula, un dígito y un símbolo.
                     </p>
@@ -93,19 +111,35 @@ export function RegistrationPage() {
                     <label className="field-label registration-field-label" htmlFor="registration-confirm-password">
                         Confirmar contraseña
                     </label>
-                    <input
-                        id="registration-confirm-password"
-                        name="confirmPassword"
-                        type="password"
-                        autoComplete="new-password"
-                        value={confirmPassword}
-                        onChange={(event) => setConfirmPassword(event.target.value)}
-                        placeholder="Repite tu contraseña"
-                        required
-                        aria-invalid={passwordsDoNotMatch}
-                        aria-describedby={passwordsDoNotMatch ? 'registration-confirm-password-error' : undefined}
-                        disabled={registration.isPending}
-                    />
+                    <div className="password-field">
+                        <input
+                            id="registration-confirm-password"
+                            name="confirmPassword"
+                            type={isConfirmationVisible ? 'text' : 'password'}
+                            autoComplete="new-password"
+                            value={confirmPassword}
+                            onChange={(event) => setConfirmPassword(event.target.value)}
+                            placeholder="Repite tu contraseña"
+                            required
+                            aria-invalid={passwordsDoNotMatch}
+                            aria-describedby={passwordsDoNotMatch ? 'registration-confirm-password-error' : undefined}
+                            disabled={registration.isPending}
+                        />
+                        <button
+                            className="password-visibility-button"
+                            type="button"
+                            aria-label={`${isConfirmationVisible ? 'Ocultar' : 'Mostrar'} confirmación de contraseña`}
+                            aria-pressed={isConfirmationVisible}
+                            onClick={() => setIsConfirmationVisible(!isConfirmationVisible)}
+                            disabled={registration.isPending}
+                        >
+                            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                                <path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z" />
+                                <circle cx="12" cy="12" r="2.7" />
+                                {!isConfirmationVisible && <path d="m4 4 16 16" />}
+                            </svg>
+                        </button>
+                    </div>
                     {passwordsDoNotMatch && (
                         <p className="form-error" id="registration-confirm-password-error" role="alert">
                             Las contraseñas no coinciden

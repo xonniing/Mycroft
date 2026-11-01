@@ -70,6 +70,23 @@ describe('AuthPage', () => {
         expect(screen.queryByText(/recuperar contraseña|mfa|verificación/i)).not.toBeInTheDocument();
     });
 
+    it('toggles the login password visibility independently', async () => {
+        const user = userEvent.setup();
+        renderAuthPage();
+
+        const password = screen.getByLabelText('Contraseña');
+        expect(password).toHaveAttribute('type', 'password');
+
+        await user.click(screen.getByRole('button', { name: 'Mostrar contraseña de acceso' }));
+
+        expect(password).toHaveAttribute('type', 'text');
+        expect(screen.getByRole('button', { name: 'Ocultar contraseña de acceso' })).toHaveAttribute('aria-pressed', 'true');
+
+        await user.click(screen.getByRole('button', { name: 'Ocultar contraseña de acceso' }));
+
+        expect(password).toHaveAttribute('type', 'password');
+    });
+
     it('renders the login route without the public home sections', () => {
         window.history.replaceState({}, '', '/login');
         render(

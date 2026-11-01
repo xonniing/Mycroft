@@ -62,7 +62,7 @@ describe('registrationApi', () => {
             });
     });
 
-    it('keeps active-email rejection generic and does not parse server details', async () => {
+    it('treats a 409 as a generic failure because active-email registration uses 204', async () => {
         const response = createResponse(409);
         fetchMock.mockResolvedValue(response);
 

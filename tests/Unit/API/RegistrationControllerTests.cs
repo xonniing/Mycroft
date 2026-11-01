@@ -21,7 +21,7 @@ public sealed class RegistrationControllerTests
         RegisterRequest request = new("Example Person", "person@example.com", "ValidPass1!");
         Mock<IRegistrationService> registrationService = new();
         registrationService.Setup(service => service.RegisterAsync(request, CancellationToken.None))
-            .Returns(Task.CompletedTask);
+            .ReturnsAsync(RegistrationResult.Created);
         RegistrationController controller = new(registrationService.Object);
 
         IActionResult result = await controller.RegisterAsync(request, CancellationToken.None);
@@ -49,17 +49,23 @@ public sealed class RegistrationControllerTests
     }
 
     [Fact]
-    public async Task RegisterAsync_ShouldReturnSameResponseForRejectedRegistration()
+    public async Task RegisterAsync_ShouldReturnConflictProblemForActiveEmail()
     {
         RegisterRequest request = new("Example Person", "person@example.com", "ValidPass1!");
         Mock<IRegistrationService> registrationService = new();
         registrationService.Setup(service => service.RegisterAsync(request, CancellationToken.None))
-            .ThrowsAsync(new RegistrationRejectedException());
+            .ReturnsAsync(RegistrationResult.EmailAlreadyRegistered);
         RegistrationController controller = new(registrationService.Object);
 
         IActionResult result = await controller.RegisterAsync(request, CancellationToken.None);
 
-        result.Should().BeOfType<NoContentResult>();
+        ObjectResult conflict = result.Should().BeOfType<ObjectResult>().Subject;
+        ProblemDetails details = conflict.Value.Should().BeOfType<ProblemDetails>().Subject;
+
+        conflict.StatusCode.Should().Be(StatusCodes.Status409Conflict);
+        conflict.ContentTypes.Should().Contain("application/problem+json");
+        details.Status.Should().Be(StatusCodes.Status409Conflict);
+        details.Extensions.Should().ContainKey("code").WhoseValue.Should().Be("email_already_registered");
     }
 
     [Fact]

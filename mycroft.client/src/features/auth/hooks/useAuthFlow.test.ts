@@ -51,6 +51,25 @@ describe('useAuthFlow', () => {
         expect(result.current.isPending).toBe(false);
     });
 
+    it('clears pending state and does not create a session after a timed-out request', async () => {
+        vi.spyOn(identityApi, 'login').mockRejectedValue(new IdentityApiError(
+            0,
+            'No se pudo iniciar sesión. Inténtalo de nuevo más tarde.',
+        ));
+        const { result } = renderHook(() => useAuthFlow(), { wrapper: createWrapper() });
+
+        let loginSucceeded = true;
+        await act(async () => {
+            loginSucceeded = await result.current.login('person@example.com', 'password');
+        });
+
+        expect(loginSucceeded).toBe(false);
+        expect(result.current.stage).toBe('credentials');
+        expect(result.current.errorMessage).toBe('No se pudo iniciar sesión. Inténtalo de nuevo más tarde.');
+        expect(result.current.isPending).toBe(false);
+        expect(result.current.accessToken).toBeNull();
+    });
+
     it('preserves API errors and clears the shared session on reset', async () => {
         vi.spyOn(identityApi, 'login').mockResolvedValue({ accessToken: 'session-token' });
         const { result } = renderHook(() => useAuthFlow(), { wrapper: createWrapper() });

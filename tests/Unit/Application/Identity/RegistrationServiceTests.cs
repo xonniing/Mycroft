@@ -32,8 +32,9 @@ public sealed class RegistrationServiceTests
             })
             .ReturnsAsync(true);
 
-        await fixture.CreateService().RegisterAsync(request);
+        RegistrationResult result = await fixture.CreateService().RegisterAsync(request);
 
+        result.Should().Be(RegistrationResult.Created);
         fixture.Organization.Should().NotBeNull();
         fixture.Organization!.Name.Should().Be("Example Person's Workspace");
         fixture.Organization.IsPersonal.Should().BeTrue();
@@ -55,7 +56,7 @@ public sealed class RegistrationServiceTests
     }
 
     [Fact]
-    public async Task RegisterAsync_ShouldRejectActiveEmailWithoutReturningSuccess()
+    public async Task RegisterAsync_ShouldReturnDuplicateResultForActiveEmail()
     {
         RegisterRequest request = new("Example Person", "person@example.com", "ValidPass1!");
         RegistrationServiceFixture fixture = new();
@@ -67,11 +68,9 @@ public sealed class RegistrationServiceTests
                 CancellationToken.None))
             .ReturnsAsync(false);
 
-        Func<Task> register = () => fixture.CreateService().RegisterAsync(request);
+        RegistrationResult result = await fixture.CreateService().RegisterAsync(request);
 
-        await register.Should()
-            .ThrowAsync<RegistrationRejectedException>()
-            .Where(exception => !exception.Message.Contains(request.Email));
+        result.Should().Be(RegistrationResult.EmailAlreadyRegistered);
         fixture.UserRegistrationRepository.Verify(repository => repository.TryCreateAsync(
             It.IsAny<Organization>(),
             It.IsAny<User>(),

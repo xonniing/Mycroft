@@ -2,7 +2,7 @@
 
 ## Resumen
 - Tareas históricas: T01-T03 conservadas como referencia; no se encontraron implementadas las partes de sesión compartida/dashboard.
-- Tareas activas nuevas: 4 (T04-T07); estimación: 4-8 horas (0.5-1 día laborable).
+- Tareas activas: 4 (T04-T07); T04/T06 incorporan la respuesta recuperable a peticiones sin respuesta aprobada el 2026-11-01; estimación: 4-8 horas (0.5-1 día laborable).
 - Capas afectadas: Frontend. HU-00.5 implementa el endpoint de login directo en T17-T18.
 - No se añade OTP/MFA, SMTP, recuperación de contraseña ni persistencia del access token.
 - La spec está aprobada para implementación por el PO (2026-10-30); la sesión es solo en memoria y se pierde al recargar.
@@ -20,6 +20,7 @@
 | CA-7 | EP001-HU-01.3-T07 |
 | CA-8 | EP001-HU-01.3-T04, EP001-HU-01.3-T06 |
 | CA-9 | EP00-HU005-T17, EP00-HU005-T18; interfaz consumidora en EP001-HU-01.3-T04 y EP001-HU-01.3-T06 |
+| CA-10 | EP001-HU-01.3-T04, EP001-HU-01.3-T06 |
 
 ## Tabla de contenidos
 - [Frontend](#frontend)
@@ -155,12 +156,14 @@ Añadir guard de ruta y página provisional para `/dashboard`. Sin sesión, redi
 - Modificar: `mycroft.client/src/features/auth/hooks/useAuthFlow.test.ts`
 
 **Descripción**:
-Cambiar el cliente y el hook para que una petición de credenciales devuelva directamente el access token. Eliminar challengeId, verificación/reenvío OTP, contador, pantallas y tipos asociados. El hook entrega el token a la sesión compartida, no lo persiste en storage web.
+Cambiar el cliente y el hook para que una petición de credenciales devuelva directamente el access token. Eliminar challengeId, verificación/reenvío OTP, contador, pantallas y tipos asociados. El hook entrega el token a la sesión compartida, no lo persiste en storage web. La petición debe tener un límite de espera finito para que una respuesta que no llega termine como error genérico recuperable; el valor concreto es una decisión técnica de implementación, no una nueva regla funcional.
 
 **Criterios de aceptación**:
 - [ ] Login envía únicamente email y contraseña al endpoint acordado de HU-00.5 y recibe `AuthenticationResponse`.
 - [ ] Un `401` presenta «Usuario no autorizado» sin distinguir cuenta inexistente, eliminada o contraseña errónea.
 - [ ] No quedan paths, DTOs, etapas ni requests OTP/MFA/SMTP en el cliente de identidad.
+- [ ] Una petición `fetch` que no obtiene respuesta dentro del plazo finito elegido termina con un error genérico recuperable; el timeout aborta/cancela la petición cuando corresponda y no añade dependencias.
+- [ ] Tests Vitest de `identityApi.test.ts` cubren la petición sin respuesta y su conversión al error genérico; las pruebas del hook confirman que termina `isPending` y no crea sesión/token.
 - [ ] Vitest cubre token directo y rechazo 401 genérico.
 - [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
@@ -206,16 +209,17 @@ Proveer un estado de sesión compartido entre rutas SPA con establecimiento de s
 - Modificar: `mycroft.client/src/features/auth/components/AuthPage.test.tsx`
 
 **Descripción**:
-Mantener `/login` con solo email y contraseña, enlace a `/register` y navegación a `/dashboard` tras login correcto. Una sesión existente que entra a `/login` o `/` va a `/dashboard`; después de una recarga, exigir login porque la sesión en memoria no se restaura. No añadir recuperación, MFA ni lógica JWT en frontend.
+Mantener `/login` con solo email y contraseña, enlace a `/register` y navegación a `/dashboard` tras login correcto. Una sesión existente que entra a `/login` o `/` va a `/dashboard`; después de una recarga, exigir login porque la sesión en memoria no se restaura. Si una petición falla o excede el límite finito de espera, mostrar el error genérico recuperable, conservar el formulario y permitir reintentar sin sesión ni navegación al dashboard. No añadir recuperación, MFA ni lógica JWT en frontend.
 
 **Criterios de aceptación**:
 - [ ] El formulario solo muestra email y contraseña, estados de carga y error genérico.
 - [ ] Login satisfactorio establece sesión y navega a `/dashboard`.
 - [ ] Login conserva el enlace a `/register` sin crear cuentas desde la pantalla de acceso.
+- [ ] Tras timeout/fallo de red, `/login` conserva email y contraseña, muestra un error accesible y recuperable, habilita un nuevo intento y no establece sesión ni navega a `/dashboard`.
 - [ ] Una sesión existente redirige desde `/login` y `/` a `/dashboard`.
 - [ ] Después de recargar la SPA, la sesión no se restaura y `/dashboard` requiere login.
 - [ ] No aparecen recuperación de contraseña, OTP, MFA ni verificación de email.
-- [ ] Vitest cubre login, 401 genérico, navegación y redirección de sesión.
+- [ ] Vitest cubre login, 401 genérico, timeout/error recuperable, reintento, ausencia de sesión/navegación ante fallo, navegación exitosa y redirección de sesión.
 - [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
 **Contexto a leer**: `.github/context/coding-standards.md`; spec HU-01.3; spec HU-01.1; `mycroft.client/src/App.tsx`; `mycroft.client/src/features/auth/components/AuthPage.tsx`.

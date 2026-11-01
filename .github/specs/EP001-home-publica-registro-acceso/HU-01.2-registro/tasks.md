@@ -1,12 +1,14 @@
 # Tareas — HU-01.2 Registro personal aislado
 
-## Resumen vigente — línea base verificada (spec aprobada por el PO el 2026-10-31)
-- Estado: el alta backend descrita por HU-01.2 ya está implementada; no hay tareas backend pendientes para este ajuste.
-- Tareas activas en esta HU: 0. T01-T22 y T23-T32 se conservan exclusivamente como historial/trazabilidad y no son ejecutables.
-- El contrato vigente fijado por el PO devuelve `204 No Content` tanto tras crear el alta como ante el rechazo genérico por email activo; el cliente no distingue ambos resultados.
-- Trabajo pendiente de flujo del cliente: HU-01.7, tareas EP001-HU-01.7-T01 a T04. Presentación standalone y visibilidad de campos: HU-01.6, tareas EP001-HU-01.6-T01 a T03. No duplicar esas tareas aquí.
-- El backend existente reutiliza `User`, `Organization`, Fluent API e índice filtrado; este ajuste no modifica código, esquema, migraciones, spec ni reportes.
-- Se conservan las advertencias técnicas del clarifier sobre la discordancia documental del índice de email y la falta de una prueba específica de atomicidad del repositorio. Son advertencias fuera del alcance de este ajuste y no generan tareas activas en HU-01.2.
+## Resumen vigente — actualización aprobada por el PO el 2026-11-01
+- Estado: la creación de cuenta/workspace, validación y persistencia ya están implementadas; queda pendiente distinguir el resultado de alta creada del email activo duplicado.
+- Tareas activas: 2 nuevas (T33-T34), estimación total 2-4 horas. T01-T22 y T23-T32 se conservan como historial/trazabilidad y no son ejecutables.
+- Capas afectadas: Application y Mycroft.Server/API. Se crea 1 archivo y se modifican 5 archivos, incluidas las pruebas xUnit existentes.
+- Hecho observado: `RegistrationController` devuelve actualmente `204 No Content` tanto para alta creada como para `RegistrationRejectedException`; ese comportamiento no distingue los resultados que ahora exige CA-5/CA-8.
+- Contrato técnico validado por Clarifier el 2026-11-01: alta creada devuelve `204 No Content` sin body; email activo duplicado devuelve `409 Conflict` con `ProblemDetails` RFC 7807 (`Content-Type: application/problem+json`, `status: 409`) y extensión `code: "email_already_registered"`. No requiere una nueva decisión ni aprobación del PO.
+- La interfaz y las pruebas de cliente se planifican en HU-01.7-T02/T03/T04. Presentación standalone y visibilidad de campos siguen en HU-01.6-T01/T02/T03; no duplicar esas tareas aquí.
+- El backend existente reutiliza `User`, `Organization`, Fluent API e índice filtrado; no se proponen cambios de esquema ni migraciones.
+- Se conservan las advertencias técnicas del clarifier sobre la discordancia documental del índice de email y la falta de una prueba específica de atomicidad del repositorio, fuera de este cambio funcional.
 
 ## Trazabilidad documental de criterios
 
@@ -18,12 +20,12 @@ La tabla conserva las referencias de la descomposición previa, pero T23-T32 son
 | CA-2 | Línea base existente (T24/T27); validación de formulario y contrato cliente: EP001-HU-01.7-T01/T02. |
 | CA-3 | Línea base existente (T23/T26/T27); no hay cambio backend pendiente en HU-01.2. |
 | CA-4 | Línea base existente (T27/T28); formulario/flujo cliente: EP001-HU-01.7-T01/T03/T04. |
-| CA-5 | Línea base existente: alta activa rechazada genéricamente con el mismo `204`; prueba cliente: EP001-HU-01.7-T02. |
-| CA-6 | Línea base existente (T26); índice/documentación discordantes permanecen como advertencia del clarifier, fuera de alcance. |
+| CA-5 | EP001-HU-01.2-T33, EP001-HU-01.2-T34; consumo y mensaje: EP001-HU-01.7-T02/T03/T04. |
+| CA-6 | Línea base de persistencia existente (T26); distinción API: EP001-HU-01.2-T33/T34; cliente: EP001-HU-01.7-T02/T03/T04. La discordancia documental del índice permanece como advertencia. |
 | CA-7 | Línea base existente (T24/T25/T27); validación local: EP001-HU-01.7-T01; toggles: EP001-HU-01.6-T03. |
-| CA-8 | Contrato `204` existente (T28); cambio de flujo pendiente: EP001-HU-01.7-T02/T03/T04. |
+| CA-8 | EP001-HU-01.2-T34; ausencia de sesión y navegación diferenciada: EP001-HU-01.7-T03/T04. |
 | CA-9 | Persistencia existente (T26/T27); la advertencia de prueba específica de atomicidad se conserva fuera de alcance. |
-| CA-10 | Línea base existente (T27/T28); no auto-login ni sesión tras `204`: EP001-HU-01.7-T03/T04. |
+| CA-10 | Línea base existente (T27/T28); el endpoint no emite JWT y el cliente no crea sesión ni auto-login en ninguna rama: EP001-HU-01.7-T03/T04. |
 
 ## Tabla de contenidos
 - [Domain](#domain)
@@ -32,9 +34,82 @@ La tabla conserva las referencias de la descomposición previa, pero T23-T32 son
 - [Mycroft.Server/API](#mycroftserverapi)
 - [Frontend](#frontend)
 
+## Descomposición vigente — cambio aprobado el 2026-11-01
+
+Las tareas siguientes son el único trabajo activo de esta HU. T34 implementa el contrato HTTP confirmado por Clarifier: `204 No Content` sin body para alta creada y `409 Conflict` con `ProblemDetails` RFC 7807 y extensión `code: "email_already_registered"` para email activo duplicado.
+
+### Application
+
+### [EP001-HU-01.2-T33] [Refactorización] Exponer el resultado interno de registro creado o duplicado
+
+**Capa**: Application  
+**Tipo Azure DevOps**: Task  
+**Dependencias**: Ninguna; reutiliza el servicio y repositorio actuales  
+**Criterios de aceptación cubiertos**: CA-5, CA-6  
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Crear: `Mycroft.Server/Application/Services/Identity/RegistrationResult.cs`
+- Modificar: `Mycroft.Server/Application/Services/Identity/IRegistrationService.cs`
+- Modificar: `Mycroft.Server/Application/Services/Identity/RegistrationService.cs`
+- Modificar: `tests/Unit/Application/Identity/RegistrationServiceTests.cs`
+
+**Descripción**:
+Cambiar el resultado interno del caso de uso para que Application represente explícitamente alta creada frente a rechazo por email asociado a una cuenta activa, reutilizando el resultado booleano que ya entrega el repositorio. Mantener el contrato interno explícito y tipado, sin acoplar Application al protocolo HTTP. La tarea no altera la creación atómica de cuenta y workspace ni devuelve JWT, datos de cuenta u otros detalles.
+
+**Criterios de aceptación**:
+- [ ] Application devuelve dos resultados distinguibles: alta persistida y duplicado de cuenta activa.
+- [ ] La rama duplicada no crea User ni Organization; la rama creada conserva el flujo existente de persistencia de ambas entidades.
+- [ ] El contrato interno no expone entidades persistentes, tokens ni información adicional de la cuenta.
+- [ ] Las pruebas xUnit existentes de `RegistrationServiceTests` cubren ambos resultados y la ausencia de creación en duplicado.
+- [ ] `dotnet test Mycroft.slnx` y `dotnet build Mycroft.slnx` terminan sin errores.
+
+**Contexto a leer**:
+- `.github/context/architecture.md`
+- `.github/context/coding-standards.md`
+- `.github/context/database/DB_Module_Identity.md`
+- `.github/specs/EP001-home-publica-registro-acceso/HU-01.2-registro/spec.md`
+- `Mycroft.Server/Application/Services/Identity/IRegistrationService.cs`
+- `Mycroft.Server/Application/Services/Identity/RegistrationService.cs`
+- `Mycroft.Server/Domain/Repositories/IUserRegistrationRepository.cs`
+
+### Mycroft.Server/API
+
+### [EP001-HU-01.2-T34] [Refactorización] Exponer respuestas HTTP distinguibles para registro
+
+**Capa**: Mycroft.Server/API  
+**Tipo Azure DevOps**: Task  
+**Dependencias**: EP001-HU-01.2-T33  
+**Criterios de aceptación cubiertos**: CA-5, CA-6, CA-8, CA-10  
+**Estimación**: 1-2 horas
+
+**Archivos**:
+- Modificar: `Mycroft.Server/Controllers/RegistrationController.cs`
+- Modificar: `tests/Unit/API/RegistrationControllerTests.cs`
+
+**Descripción**:
+Adaptar el endpoint existente `POST /api/v1/identity/register` al resultado de Application y al contrato técnico validado por Clarifier. La alta creada devuelve `204 No Content` sin body. Un email asociado a una cuenta activa devuelve `409 Conflict` con `ProblemDetails` RFC 7807, `Content-Type: application/problem+json`, `status: 409` y miembro de extensión `code: "email_already_registered"`. El contrato no emite JWT ni expone datos adicionales de la cuenta.
+
+**Criterios de aceptación**:
+- [ ] La alta creada devuelve exactamente `204 No Content` sin body.
+- [ ] El email activo duplicado devuelve `409 Conflict` con `ProblemDetails` RFC 7807, `Content-Type: application/problem+json`, `status: 409` y extensión `code: "email_already_registered"`.
+- [ ] La API conserva la validación HTTP 400 existente; el duplicado no crea otra cuenta/workspace ni emite JWT.
+- [ ] La respuesta de duplicado se limita a identificar el tipo de resultado, sin revelar datos adicionales de la cuenta.
+- [ ] Las pruebas xUnit de `RegistrationControllerTests` verifican por separado el 204 sin body de alta creada y el 409 con tipo de contenido, status y code exactos de duplicado, además de validación 400 y ausencia de token.
+- [ ] `dotnet test Mycroft.slnx` y `dotnet build Mycroft.slnx` terminan sin errores.
+
+**Contexto a leer**:
+- `.github/context/architecture.md`
+- `.github/context/coding-standards.md`
+- `.github/specs/EP001-home-publica-registro-acceso/HU-01.2-registro/spec.md`
+- `.github/specs/EP001-home-publica-registro-acceso/HU-01.7-validacion-y-auto-login/spec.md`
+- `Mycroft.Server/Controllers/RegistrationController.cs`
+- `Mycroft.Server/Controllers/IdentityController.cs`
+- `tests/Unit/API/RegistrationControllerTests.cs`
+
 ## Historial de tareas previas (T01-T22; referencia, no ejecutar)
 
-Las tareas detalladas que siguen se conservan intactas para trazabilidad, pero describen el diseño anterior de clasificación corporativa, OTP y correo; no son trabajo pendiente bajo la spec actual. Cualquier status HTTP descrito en este historial está supersedido: para HU-01.2, la creación y el rechazo genérico por email activo comparten el `204 No Content` fijado por el PO.
+Las tareas detalladas que siguen se conservan como historial no ejecutable y describen diseños anteriores de clasificación corporativa, OTP, correo y contratos HTTP. Cualquier referencia histórica a `204 No Content` común para alta y duplicado está supersedida por el contrato validado por Clarifier el 2026-11-01: `204` sin body para alta creada y `409` con `ProblemDetails`/`code: "email_already_registered"` para duplicado. No reactivar ni copiar los contratos históricos.
 
 | Tarea histórica | Estado observado en el repositorio | Tratamiento vigente |
 |---|---|---|
@@ -825,7 +900,7 @@ Validar el request, generar el hash BCrypt y construir una `Organization` exclus
 
 ### [EP001-HU-01.2-T28] [Histórica, completada; no ejecutar] Exponer endpoint anónimo de registro
 
-**Estado**: Controller y pruebas de ambas ramas existentes. La spec aprobada fija `204 No Content` común para alta creada y rechazo por email activo; esta referencia no autoriza otro status ni requiere cambios backend.
+**Estado**: Controller y pruebas de ambas ramas existentes. La descripción de `204 No Content` común que sigue documenta el contrato histórico y está supersedida por el contrato validado por Clarifier el 2026-11-01; esta tarea sigue completada y no ejecutable.
 
 **Capa**: Mycroft.Server/API<br>
 **Tipo Azure DevOps**: Task<br>
@@ -838,7 +913,7 @@ Validar el request, generar el hash BCrypt y construir una `Organization` exclus
 - Crear: `tests/Unit/API/RegistrationControllerTests.cs`
 
 **Descripción**:
-El endpoint existente `POST /api/v1/identity/register` es anónimo y delega en `IRegistrationService`. El controller devuelve el mismo `204 No Content` tanto tras persistir el alta como ante `RegistrationRejectedException` por email activo, sin revelar cuál ocurrió. El PO fijó expresamente este contrato; no se propone otro status para duplicados ni un cambio backend.
+Descripción histórica: el endpoint existente `POST /api/v1/identity/register` es anónimo y delega en `IRegistrationService`. En la línea base revisada, el controller devolvía el mismo `204 No Content` tras persistir el alta y ante `RegistrationRejectedException` por email activo. Esa respuesta común fue supersedida por el contrato validado por Clarifier; el cambio activo pertenece a T33/T34.
 
 **Criterios de aceptación**:
 - [ ] El endpoint solo recibe nombre completo, email y contraseña y no acepta UserId/OrganizationId.
@@ -853,7 +928,7 @@ El endpoint existente `POST /api/v1/identity/register` es anónimo y delega en `
 
 ### [EP001-HU-01.2-T29] [Histórica, completada; no ejecutar] Crear cliente HTTP tipado de registro
 
-**Estado**: Cliente y prueba existentes. La actualización pendiente de expectativa para `204` pertenece a EP001-HU-01.7-T02; no duplicar en HU-01.2.
+**Estado**: Cliente y prueba existentes. La actualización del consumidor al contrato HTTP validado pertenece a EP001-HU-01.7-T02; no duplicar en HU-01.2. La expectativa histórica de solo `204` está supersedida.
 
 **Capa**: Frontend<br>
 **Tipo Azure DevOps**: Task<br>

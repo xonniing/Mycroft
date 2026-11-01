@@ -7,7 +7,8 @@ import { IdentityApiError, identityApi } from '../../auth/services/identityApi';
 import { AuthSessionProvider } from '../../../shared/auth/AuthSessionProvider';
 import { PublicHomePage } from './PublicHomePage';
 
-function renderApp() {
+function renderApp(path = '/') {
+    window.history.pushState({}, '', path);
     return render(
         <AuthSessionProvider>
             <App />
@@ -27,8 +28,22 @@ describe('PublicHomePage', () => {
         expect(screen.getByRole('heading', { name: 'Una estructura para avanzar.' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { name: 'La confianza empieza con la identidad.' })).toBeInTheDocument();
         expect(screen.getByText('DEL PLAN A LO COTIDIANO')).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute('href', '/register');
-        expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/login');
+        const headerRegisterLink = screen.getByRole('link', { name: 'Crear cuenta' });
+        expect(headerRegisterLink).toHaveAttribute('href', '/register');
+        expect(headerRegisterLink).toHaveAttribute('target', '_blank');
+        expect(headerRegisterLink).toHaveAttribute('rel', 'noopener noreferrer');
+        const headerLoginLink = screen.getByRole('link', { name: 'Iniciar sesión' });
+        expect(headerLoginLink).toHaveAttribute('href', '/login');
+        expect(headerLoginLink).toHaveAttribute('target', '_blank');
+        expect(headerLoginLink).toHaveAttribute('rel', 'noopener noreferrer');
+        const heroRegisterLink = screen.getByRole('link', { name: 'Explorar registro' });
+        expect(heroRegisterLink).toHaveAttribute('href', '/register');
+        expect(heroRegisterLink).toHaveAttribute('target', '_blank');
+        expect(heroRegisterLink).toHaveAttribute('rel', 'noopener noreferrer');
+        const heroLoginLink = screen.getByRole('link', { name: 'Ya tengo una cuenta' });
+        expect(heroLoginLink).toHaveAttribute('href', '/login');
+        expect(heroLoginLink).toHaveAttribute('target', '_blank');
+        expect(heroLoginLink).toHaveAttribute('rel', 'noopener noreferrer');
         expect(document.querySelectorAll('.public-brand-mark')).toHaveLength(2);
         expect([...document.querySelectorAll('.public-brand-mark')].map((mark) => mark.textContent)).toEqual(['M', 'M']);
         expect(screen.queryByText('UN MISMO HILO DE TRABAJO')).not.toBeInTheDocument();
@@ -55,28 +70,9 @@ describe('PublicHomePage', () => {
         expect(screen.getAllByRole('link', { name: label })).toHaveLength(2);
         expect(screen.getAllByRole('link', { name: label }).map((link) => link.getAttribute('href')))
             .toEqual([destination, destination]);
+        expect(screen.getAllByRole('link', { name: label }).every((link) => link.getAttribute('target') === null))
+            .toBe(true);
         expect(screen.getAllByRole('link').filter((link) => link.getAttribute('href') === currentRoute)).toHaveLength(0);
-    });
-
-    it('routes visitors to the registration form', async () => {
-        const user = userEvent.setup();
-        renderApp();
-
-        await user.click(screen.getByRole('link', { name: 'Crear cuenta' }));
-
-        expect(screen.getByRole('heading', { name: 'Crear cuenta' })).toBeInTheDocument();
-        expect(screen.getByRole('textbox', { name: 'Nombre completo' })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/login');
-        expect(screen.queryByRole('heading', { name: 'Una estructura para avanzar.' })).not.toBeInTheDocument();
-    });
-
-    it('routes visitors to the existing authentication page', async () => {
-        const user = userEvent.setup();
-        renderApp();
-
-        await user.click(screen.getByRole('link', { name: 'Iniciar sesión' }));
-
-        expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
     });
 
     it('shows an unavailable message when the login service cannot be reached', async () => {
@@ -84,9 +80,8 @@ describe('PublicHomePage', () => {
         vi.spyOn(identityApi, 'login').mockRejectedValue(
             new IdentityApiError(0, 'No se pudo iniciar sesión. Inténtalo de nuevo más tarde.'),
         );
-        renderApp();
+        renderApp('/login');
 
-        await user.click(screen.getByRole('link', { name: 'Iniciar sesión' }));
         await user.type(screen.getByRole('textbox', { name: 'Correo electrónico' }), 'person@example.com');
         await user.type(screen.getByLabelText('Contraseña'), 'password');
         await user.click(screen.getByRole('button', { name: /Continuar/ }));

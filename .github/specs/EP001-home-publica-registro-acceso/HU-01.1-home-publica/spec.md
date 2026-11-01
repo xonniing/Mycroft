@@ -53,6 +53,8 @@
 - [ ] CA-6: Una sesión autenticada que accede a `/` se redirige a `/dashboard`.
 - [ ] CA-7: Mientras RF02 esté pendiente, `/dashboard` está protegido y muestra únicamente el estado provisional de sesión descrito en HU-01.3; no implementa grid, KPIs ni creación de tareas de RF02/RF03.
 - [ ] CA-8: Al iniciar la aplicación con el perfil de desarrollo, el navegador abre `/` y presenta la Home pública para navegar; la respuesta del endpoint de ejemplo WeatherForecast no se utiliza como página de entrada.
+- [ ] CA-9: La Home ocupa como mínimo el alto completo del viewport y permite desplazamiento vertical cuando su contenido excede ese alto; no descuenta espacio arbitrario del viewport.
+- [ ] CA-10: Los enlaces de inicio de sesión y registro abren sus rutas en una pestaña nueva, conservando la Home abierta en la pestaña original.
 
 ### Mockups / Referencias Visuales
 
@@ -72,6 +74,8 @@
 > Dirección visual actualizada el 2026-10-24: azul Azure y tonos neutros/pastel; composición abierta, moderna y amigable, sin panel verde oscuro dominante ni réplica de Notion.
 
 > Inicio de aplicación actualizado el 2026-10-24: el perfil de desarrollo abre la ruta raíz `/`, que presenta la Home pública como entrada de navegación.
+
+> Actualización del PO del 2026-11-01: la Home pública debe ocupar todo el alto del viewport. Los enlaces de iniciar sesión y registrarse deben abrir una pestaña nueva para conservar la Home original.
 
 ## Ambigüedades Detectadas
 

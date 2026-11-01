@@ -24,7 +24,7 @@ describe('useRegistrationFlow', () => {
     });
 
     it('completes registration without authenticating or creating a session', async () => {
-        let resolveRegistration: () => void = () => undefined;
+        let resolveRegistration: (result: 'created' | 'emailAlreadyRegistered') => void = () => undefined;
         vi.spyOn(registrationApi, 'register').mockReturnValue(new Promise((resolve) => {
             resolveRegistration = resolve;
         }));
@@ -46,7 +46,7 @@ describe('useRegistrationFlow', () => {
         expect(login).not.toHaveBeenCalled();
 
         await act(async () => {
-            resolveRegistration();
+            resolveRegistration('created');
         });
 
         await act(async () => {
@@ -76,6 +76,28 @@ describe('useRegistrationFlow', () => {
         expect(result.current.isPending).toBe(false);
         expect(result.current.isSuccess).toBe(false);
         expect(login).not.toHaveBeenCalled();
+    });
+
+    it('shows the duplicate message without authenticating or creating a session', async () => {
+        vi.spyOn(registrationApi, 'register').mockResolvedValue('emailAlreadyRegistered');
+        const login = vi.spyOn(identityApi, 'login');
+        const { result } = renderHook(
+            () => ({ flow: useRegistrationFlow(), session: useAuthSession() }),
+            { wrapper: createWrapper() },
+        );
+
+        let succeeded = true;
+        await act(async () => {
+            succeeded = await result.current.flow.submitRegistration(registrationRequest);
+        });
+
+        expect(succeeded).toBe(false);
+        expect(result.current.flow.errorMessage).toBe('Este correo ya está registrado.');
+        expect(result.current.flow.isPending).toBe(false);
+        expect(result.current.flow.isSuccess).toBe(false);
+        expect(login).not.toHaveBeenCalled();
+        expect(result.current.session.isAuthenticated).toBe(false);
+        expect(result.current.session.accessToken).toBeNull();
     });
 
 });

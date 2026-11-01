@@ -5,6 +5,7 @@ import type {
 
 const IDENTITY_PATH = '/api/v1/identity';
 const UNAUTHORIZED_MESSAGE = 'Usuario no autorizado';
+const IDENTITY_REQUEST_TIMEOUT_MS = 15_000;
 
 export class IdentityApiError extends Error {
     readonly statusCode: number;
@@ -24,27 +25,34 @@ async function post<TRequest, TResponse>(
     request: TRequest,
     unavailableMessage: string,
 ): Promise<TResponse> {
-    let response: Response;
-
+    const abortController = new AbortController();
+    const timeoutId = setTimeout(() => abortController.abort(), IDENTITY_REQUEST_TIMEOUT_MS);
     try {
-        response = await fetch(`${IDENTITY_PATH}/${path}`, {
+        const response = await fetch(`${IDENTITY_PATH}/${path}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(request),
+            signal: abortController.signal,
         });
-    } catch {
+
+        if (!response.ok) {
+            const message = response.status === 401 ? UNAUTHORIZED_MESSAGE : unavailableMessage;
+            throw new IdentityApiError(response.status, message);
+        }
+
+        try {
+            return (await response.json()) as TResponse;
+        } catch {
+            throw new IdentityApiError(response.status, unavailableMessage);
+        }
+    } catch (error: unknown) {
+        if (error instanceof IdentityApiError) {
+            throw error;
+        }
+
         throw new IdentityApiError(0, unavailableMessage);
-    }
-
-    if (!response.ok) {
-        const message = response.status === 401 ? UNAUTHORIZED_MESSAGE : unavailableMessage;
-        throw new IdentityApiError(response.status, message);
-    }
-
-    try {
-        return (await response.json()) as TResponse;
-    } catch {
-        throw new IdentityApiError(response.status, unavailableMessage);
+    } finally {
+        clearTimeout(timeoutId);
     }
 }
 

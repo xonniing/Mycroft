@@ -9,7 +9,7 @@
 
     display: flex;
     width: min(1240px, 100%);
-    min-height: calc(100svh - 64px);
+    min-height: 100svh;
     flex-direction: column;
     margin: 0 auto;
     border: 1px solid #e4eaf2;

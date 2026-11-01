@@ -1,6 +1,52 @@
 # Informe de Coherencia — HU-01.7
 
-## Revisión Clarifier — 2026-10-31
+## Revisión Clarifier vigente — 2026-11-01
+
+### Resumen Ejecutivo
+- Estado general: ✅ **La contradicción histórica quedó resuelta; spec, tareas y contratos relacionados están alineados.**
+- Bloqueantes de planificación: **0**.
+- Dependencias de ejecución restantes: **HU-01.2-T33 → HU-01.2-T34 → HU-01.7-T02 → T03 → T04**; T01 es independiente y T04 también espera T01. Son predecesoras de implementación, no bloqueantes de planificación.
+- Advertencias: **2**.
+- Revisión estática de spec/tasks, contexto disponible, RF01, HU-01.2-T34, HU-01.3 y referencias de código/pruebas consignadas. **No se ejecutaron builds ni tests.**
+
+### Validaciones ✅
+
+#### Spec ↔ Tasks y decisiones aprobadas
+- ✅ CA-1–CA-11 tienen cobertura trazada entre T01-T04 y la línea base backend/HU-01.2/HU-01.3.
+- ✅ La advertencia anterior sobre la nota histórica quedó resuelta: el punto 5 de “Notas del PO” identifica expresamente como supersedida la decisión del 2026-10-31 y define el contrato vigente del 2026-11-01. La mención posterior del contrato anterior está formulada como antecedente y no contradice el contrato actual.
+- ✅ El PO aprobó el 2026-11-01 la divulgación explícita del duplicado: `Este correo ya está registrado.` y permanencia en `/register`. RF01 ya refleja esa decisión; no se trata como incumplimiento de privacidad en este flujo.
+- ✅ Alta creada: `/login` sin invocar login, crear sesión/token ni ir a `/dashboard`. Duplicado: `/register`, mensaje literal, sin sesión/token. T03 separa resultados; T04 conecta resultado con UI.
+- ✅ Alineación contractual con HU-01.2-T34: `204 No Content` sin body solo para alta creada; `409 Conflict` con `ProblemDetails` RFC 7807, `Content-Type: application/problem+json`, `status: 409` y `code: "email_already_registered"` solo para email activo duplicado.
+- ✅ Alineación del consumidor/UI: HU-01.7-T02 reconoce el alta solo por `204` y el duplicado solo por `409` más el código exacto; T04 muestra el copy aprobado y conserva `/register` para duplicado, mientras que tras alta navega a `/login`. Los dos resultados evitan auto-login, sesión/token y `/dashboard`. RF01 y los flujos/CA de HU-01.2 coinciden con esos resultados.
+- ✅ La confirmación de contraseña permanece local y no se envía en el payload. CA-11 excluye consulta en vivo/debounce de disponibilidad.
+- ✅ Las dependencias no forman ciclos: T33 habilita T34; T34 habilita T02; T02 habilita T03; T04 requiere T01/T02/T03. T01 puede ejecutarse independientemente, incluso en paralelo con HU-01.2.
+- ✅ El comportamiento de fallo/timeout de login se asigna a HU-01.3-T04/T06: plazo finito, mensaje genérico recuperable, formulario conservado, reintento habilitado y ninguna sesión/navegación al dashboard ante fallo. El destino exitoso del login permanece el dashboard provisional de HU-01.3 hasta RF02.
+
+#### Contraste con código cercano
+- ✅ La página actual valida la confirmación y navega a `/login` cuando `registrationApi.register` resuelve; no llama a `identityApi.login`. El hook no lee ni modifica `AuthSessionProvider`.
+- ✅ La línea base de código aún devuelve `204` tanto para alta como para duplicado, y el cliente todavía no interpreta el nuevo `409`; es trabajo pendiente, no contradicción documental ni bloqueo de planificación. HU-01.2-T33/T34 y HU-01.7-T02/T04 asignan los cambios correspondientes.
+- ✅ El login mantiene 401 genérico; `identityApi` actual sí convierte un rechazo de red en error, pero carece de timeout finito para una petición que no resuelve. La cobertura de este nuevo requisito es la de HU-01.3-T04/T06, no la prueba actual de 401.
+- ✅ No hay nuevas tareas de persistencia/entidades/servicios ni cambios de DI o migración en HU-01.7; T34 es el cambio API propietario en HU-01.2.
+
+### Advertencias ⚠️
+1. **Cobertura de CA-9 y dependencia funcional del login:** `AuthPage` cubre el rechazo 401 genérico, mientras que los casos de timeout/fallo recuperable y reintento pertenecen a HU-01.3-T04/T06. No se debe dar por terminada esa cobertura de login solo con el test 401. Tampoco se encontró una prueba específica para `IsDeleted = true`; es una mejora de cobertura, no un bloqueante del cambio de registro.
+2. **Contexto ausente:** no existen `.github/context/database.md`, `dependency-injection.md`, `frontend-architecture.md` ni `frontend-standards.md`. Se consultaron `.github/context/architecture.md`, `.github/context/coding-standards.md` y el módulo disponible `.github/context/database/DB_Module_Identity.md`; la ausencia no impide validar el alcance actual.
+
+### Bloqueantes ❌
+- Ninguno de planificación. La decisión histórica está expresamente supersedida y el contrato HTTP/API más los resultados visibles están definidos sin ambigüedad.
+
+**Dependencias de ejecución pendientes:**
+- Completar HU-01.2-T33 y luego HU-01.2-T34 antes de consumir el contrato nuevo en HU-01.7-T02.
+- Completar HU-01.7-T02 antes de T03; T04 requiere T01, T02 y T03. T01 puede ejecutarse ya e independientemente.
+- El login explícito posterior sigue dependiendo del flujo de HU-01.3; en concreto, sus requisitos de timeout/fallo recuperable corresponden a HU-01.3-T04/T06 y no se trasladan a las tareas de HU-01.7.
+- El backend/API y el cliente todavía conservan el comportamiento de línea base descrito en `tasks.md`; la revisión no afirma que el contrato actualizado esté implementado.
+
+### Preguntas ❓
+- No quedan preguntas funcionales ni técnicas sobre status, shape, código, copy, ruta o ausencia de auto-login.
+
+**Acción requerida:** ejecutar las tareas respetando esas predecesoras; no hay bloqueantes de planificación. Esta revisión solo actualiza el presente informe: no se modificaron spec, tasks ni código, y no se ejecutaron builds/tests.
+
+## Revisión anterior supersedida — 2026-10-31
 
 ### Resumen Ejecutivo
 - Estado general: ⚠️ **Coherente para ejecutar las cuatro tareas frontend**; la implementación actual todavía conserva el auto-login antiguo.

@@ -3,11 +3,11 @@ import { REGISTRATION_ERROR_MESSAGE, registrationApi } from './registrationApi';
 
 const fetchMock = vi.fn<typeof fetch>();
 
-function createResponse(status: number): Response {
+function createResponse(status: number, body?: unknown): Response {
     return {
         ok: status >= 200 && status < 300,
         status,
-        json: vi.fn(),
+        json: vi.fn().mockResolvedValue(body),
     } as unknown as Response;
 }
 
@@ -30,7 +30,7 @@ describe('registrationApi', () => {
             password: 'Strong!Pass1',
         };
 
-        await expect(registrationApi.register(request)).resolves.toBeUndefined();
+        await expect(registrationApi.register(request)).resolves.toBe('created');
 
         expect(fetchMock).toHaveBeenCalledWith('/api/v1/identity/register', {
             method: 'POST',
@@ -62,8 +62,21 @@ describe('registrationApi', () => {
             });
     });
 
-    it('treats a 409 as a generic failure because active-email registration uses 204', async () => {
-        const response = createResponse(409);
+    it('returns a duplicate result for the exact active-email problem code', async () => {
+        const response = createResponse(409, { code: 'email_already_registered' });
+        fetchMock.mockResolvedValue(response);
+
+        await expect(registrationApi.register({
+            fullName: 'Ada Lovelace',
+            email: 'ada@example.com',
+            password: 'Strong!Pass1',
+        })).resolves.toBe('emailAlreadyRegistered');
+
+        expect(response.json).toHaveBeenCalledOnce();
+    });
+
+    it('keeps other 409 responses generic', async () => {
+        const response = createResponse(409, { code: 'some_other_conflict' });
         fetchMock.mockResolvedValue(response);
 
         await expect(registrationApi.register({
@@ -75,7 +88,7 @@ describe('registrationApi', () => {
             message: REGISTRATION_ERROR_MESSAGE,
         });
 
-        expect(response.json).not.toHaveBeenCalled();
+        expect(response.json).toHaveBeenCalledOnce();
     });
 
     it('maps network failures to the same generic registration error', async () => {

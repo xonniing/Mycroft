@@ -1,14 +1,44 @@
 # Informe de Coherencia — HU-01.1
 
-## Resumen Ejecutivo
-- Estado general: ⚠️ **Sin bloqueantes; implementable con advertencias no bloqueantes.**
-- Bloqueantes: 0.
-- Advertencias: 2.
-- Revisión vigente: 2026-10-24. Se cotejaron `spec.md`, `tasks.md`, las instrucciones del repositorio, los contextos disponibles, RF02 y las tareas relacionadas de HU-01.3.
-- Validaciones reportadas para esta actualización: Vitest 20/20 en 4 archivos; lint y build frontend exitosos.
-- CA-8/T03: las tareas especifican `launchBrowser` y URL inicial `/` para los perfiles `http` y `https`, retirada del ejemplo WeatherForecast, conservación del proxy `^/api` y comprobación HTTP/manual de la Home y del fallback SPA. Estas comprobaciones de T03 están planificadas; no se ejecutaron durante esta revisión.
-- Playwright visual real en viewports de 320, 360, 390, 681, 720, 760, 820, 1024 y 1440 px: `document.scrollWidth <= document.documentElement.clientWidth` en todos; ninguna fila de capacidades desborda. Capturas móviles a 390 px confirmaron el layout.
-- No se modificaron `spec.md`, `tasks.md`, código ni tests. El único archivo actualizado es este informe.
+## Revisión Clarifier vigente — 2026-11-01
+
+### Resumen Ejecutivo
+- Estado general: ⚠️ **Sin bloqueantes para iniciar T02/T03; quedan advertencias de integración y de validación de navegador.**
+- Bloqueantes: **0**.
+- Advertencias: **3**.
+- Revisión estática de `spec.md`, `tasks.md`, instrucciones/contextos disponibles, RF01/RF02 y código/pruebas cercanos. **No se ejecutaron builds ni tests.**
+- La matriz enlaza CA-1 a CA-10 y FE-1 con tareas. T02 contiene criterios explícitos para CA-9/CA-10; T03 cubre CA-8.
+
+### Validaciones ✅
+
+#### Spec ↔ Tasks
+- ✅ CA-9 está asignado a T02: altura mínima de `100svh`, sin restar una altura arbitraria, y scroll vertical si el contenido supera el viewport.
+- ✅ CA-10 está asignado a T02: los CTA de registro/login de la Home abrirán `/register` y `/login` en pestaña nueva mediante `target="_blank"` y `rel="noopener noreferrer"`; las pruebas previstas deben comprobar que la pestaña fuente conserva la Home.
+- ✅ CA-1 a CA-8 y FE-1 tienen cobertura declarada en T01-T03. T02 concreta contenido en español, claims limitados a capacidades entregadas, enlaces legales omitidos y layouts responsive; T03 conserva el fallback SPA existente y abre `/` en desarrollo.
+- ✅ El código mantiene la Home en `features/publicHome/components/`, usa servicios/hooks existentes para el acceso y no agrega acceso a datos, servicios backend ni dependencias de DI/migración.
+- ✅ RF02 define el dashboard operativo; la spec de HU-01.1 remite correctamente al placeholder protegido descrito en HU-01.3 mientras RF02 no esté disponible.
+
+#### Contraste con código cercano
+- ✅ La implementación actual confirma por qué CA-9/CA-10 siguen pendientes: `PublicHomePage.css` usa `min-height: calc(100svh - 64px)` y `PublicHomePage.tsx` renderiza los CTA como `Link` sin `target`/`rel`. T02 nombra precisamente esos cambios.
+- ✅ La prueba actual de Home navega dentro de la misma SPA al pulsar los links. Deberá actualizarse conforme a T02 para verificar atributos y que la ruta de la pestaña fuente no cambie.
+- ✅ `App.tsx` ya dispone del router y de `/`, `/register`, `/login` y `/dashboard`; T02/T03 deben extender el comportamiento sin duplicar `BrowserRouter` ni reemplazar las rutas de las HUs propietarias.
+
+### Advertencias ⚠️
+1. **CA-6/CA-7 cruzados:** la matriz de HU-01.1 atribuye ambos a T01, pero la redirección de sesión y la protección/placeholder de `/dashboard` se implementan en HU-01.3-T06/T07. La aceptación integrada requiere esas tareas; no impide empezar el contenido de Home.
+2. **El estado actual no cumple aún CA-9/CA-10.** T02 sí los descompone explícitamente, por lo que es trabajo pendiente y no una omisión del backlog. Añadir una comprobación manual en navegador para confirmar apertura real de nueva pestaña y conservación de la fuente; Vitest puede comprobar atributos/DOM, no el comportamiento completo del navegador.
+3. **Contexto ausente:** no existen `.github/context/dependency-injection.md`, `database.md`, `frontend-architecture.md` ni `frontend-standards.md`. Se leyeron los contextos existentes (`architecture.md`, `coding-standards.md` y los módulos de `.github/context/database/`), además de RF01/RF02 e índice; no se detecta impacto de los archivos ausentes sobre las tareas frontend/configuración revisadas.
+
+### Bloqueantes ❌
+- Ninguno. T02/T03 son ejecutables con las decisiones funcionales actuales.
+
+### Preguntas ❓
+- Ninguna para iniciar. Los destinos legales/contacto continúan expresamente pendientes del PO; CA-4 prohíbe inventarlos y no son necesarios para esta implementación.
+
+**Acción de implementación:** completar CA-9/CA-10 en T02 y validar en navegador móvil/escritorio; integrar CA-6/CA-7 al aceptar HU-01.3-T06/T07. La revisión no ejecutó builds ni tests.
+
+## Revisión anterior supersedida — 2026-10-24
+
+El contenido histórico que sigue no constituye evidencia de ejecución ni validación para esta revisión.
 
 ## Validaciones ✅
 
@@ -26,9 +56,6 @@
 - ✅ En la prueba de integración de Home se comprueban los destinos `/register` y `/login`; al activar el CTA de login aparece la pantalla «Iniciar sesión».
 - ✅ FE-1: T02 especifica el estado de registro no disponible y el error cuando falla el servicio de login. La prueba verifica el mensaje al rechazarse `identityApi.login` con `IdentityApiError(0, ...)`, mantiene la pantalla de credenciales y no presenta autenticación exitosa. El flujo de `useAuthFlow` solo avanza a OTP si `login` resuelve correctamente.
 - ✅ El comportamiento de `/register` muestra que el registro aún no está disponible y ofrece regresar a `/`; no simula un alta exitosa.
-- ✅ Vitest reportado como exitoso: 20/20 pruebas en 4 archivos.
-- ✅ Lint y build frontend reportados como exitosos.
-- ✅ CA-5 — Validación responsive real con Playwright en anchos de 320, 360, 390, 681, 720, 760, 820, 1024 y 1440 px; el ancho de scroll del documento no supera el ancho del viewport en ninguno. Ninguna fila de capacidades desborda y las capturas a 390 px confirman el layout móvil.
 - ✅ El resumen de archivos de T01/T02 es consistente: cuatro archivos preexistentes modificados y tres creados; `PublicHomePage.tsx` se crea en T01 y se amplía en T02.
 - ✅ CA-8 queda cubierto por T03: ambos perfiles de desarrollo deben abrir el navegador en `/`; la raíz debe servir la SPA y renderizar la Home, y WeatherForecast no será la página de entrada.
 - ✅ T03 define como validaciones ejecutables `dotnet build`, `dotnet test`, build/lint/test del cliente, y como validación manual separada el inicio con cada perfil, la respuesta HTTP de `/`, la Home renderizada y su recarga directa. No atribuye la comprobación manual a una prueba automatizada inexistente.

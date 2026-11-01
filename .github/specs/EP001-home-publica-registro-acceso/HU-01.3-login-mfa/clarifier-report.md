@@ -1,6 +1,41 @@
 # Informe de Coherencia — HU-01.3
 
-## Revisión vigente — 2026-10-30
+## Revisión Clarifier vigente — 2026-11-01
+
+### Resumen Ejecutivo
+- Estado general: ⚠️ **Sin bloqueo global para empezar; T05 es independiente, aunque varios componentes/tareas ya existen y deben verificarse antes de recrearlos.**
+- Bloqueantes de especificación: **0**.
+- Advertencias: **3**.
+- Revisión estática de spec/tasks, instrucciones/contextos disponibles, RF01/RF02 y código/pruebas cercanos. **No se ejecutaron builds ni tests.**
+
+### Validaciones ✅
+
+#### Spec ↔ Tasks
+- ✅ CA-1–CA-10 están trazados. T04/T06 cubren el login directo y el fallo de comunicación; T05 la sesión en memoria; T06 las rutas/redirecciones; T07 el guard y estado provisional.
+- ✅ El comportamiento aprobado para falta de respuesta está descompuesto: T04 requiere límite finito de espera y cancelación cuando corresponda; T06 conserva el formulario, presenta error accesible y recuperable, habilita reintento y prohíbe sesión/navegación a `/dashboard` tras fallo. El timeout concreto es decisión de implementación, no decisión PO pendiente.
+- ✅ T04/T05/T06/T07 tienen un grafo acíclico: T05 es independiente; T04 depende de T05 y HU-00.5-T17/T18; T06 depende de T04/T05 y las tareas de routing/login indicadas; T07 depende de T05/T06.
+- ✅ T07 limita `/dashboard` a ruta protegida con placeholder mínimo y logout, sin grid/KPIs/datos ficticios. RF02 sigue siendo el propietario del dashboard operativo.
+
+#### Contraste con código
+- ✅ `identityApi` ya hace login directo y presenta 401 genérico, pero `fetch` no tiene timeout; una promesa de red que nunca resuelve deja `isPending` activo indefinidamente. T04/T06 cubren exactamente esa brecha y el reintento.
+- ✅ `AuthPage` conserva email/contraseña ante rechazo y solo navega al dashboard cuando `login` devuelve éxito; el hook solo establece sesión tras respuesta válida. La nueva ruta de error debe preservar estas invariantes.
+- ✅ `AuthSessionProvider`, su test, el wrapper en `main.tsx`, `SessionDashboardPlaceholder` y `/dashboard` protegido en `App.tsx` ya existen en el árbol. El token está en estado React en memoria y el placeholder no implementa RF02.
+- ✅ No se planifican cambios backend, persistencia, DI ni migración para la cadena activa de HU-01.3.
+
+### Advertencias ⚠️
+1. **Deriva entre tareas y código existente:** el resumen dice que faltan sesión compartida/dashboard y T05/T07 listan crear archivos que ya existen. No duplicar ni sustituir esos componentes; al implementar, verificar sus criterios y limitar cambios/pruebas a cualquier gap real. El hecho de que los archivos existan no certifica por sí solo todos los CA.
+2. **Timeout todavía ausente:** el código actual no finaliza una petición colgada. T04/T06 sí cubren timeout, mensaje recuperable, reintento y ausencia de sesión/navegación; no afirmar que CA-10 ya está satisfecho hasta completar y verificar ese comportamiento.
+3. **Contexto/documentación:** no existen `frontend-architecture.md`, `frontend-standards.md`, `dependency-injection.md` ni `database.md` en `.github/context/`. Se consultaron los contextos presentes, RF01, RF02 e índice. RF01 contiene recomendaciones generales de TanStack Query/Toast que no corresponden al patrón implementado; las tareas siguen el código existente y los estándares que prohíben introducir librerías por preferencia.
+
+### Bloqueantes ❌
+- Ninguno para iniciar HU-01.3 en general: T05 es independiente y los demás gates están expresados como dependencias. Antes de ejecutar T04/T06, respetar la aceptación de HU-00.5-T17/T18 que figura en sus dependencias; no asumir que la existencia del endpoint equivale a aceptación de esas tareas.
+
+### Preguntas ❓
+- Ninguna funcional pendiente. La duración del timeout queda como decisión técnica de implementación dentro del requisito de que sea finito y permita reintentar.
+
+**Acción requerida:** comenzar solo tareas que no estén bloqueadas por sus dependencias; revisar T05/T07 contra los componentes ya presentes y completar timeout/reintento en T04/T06. Mantener `/dashboard` provisional hasta RF02. No se modificaron spec/tasks/código ni se ejecutaron builds/tests.
+
+## Revisión anterior supersedida — 2026-10-30
 
 ### Resumen ejecutivo
 - Estado general: ✅ **Apta para iniciar tareas independientes**. La spec está aprobada por el PO el 2026-10-30.

@@ -28,8 +28,15 @@ export function PublicHomePage({ authMode, heroContent }: PublicHomePageProps) {
                         </Link>
                     ) : (
                         <>
-                            <Link className="public-login-link" to="/login">Iniciar sesión</Link>
-                            <Link className="public-register-link" to="/register">
+                            <Link className="public-login-link" to="/login" target="_blank" rel="noopener noreferrer">
+                                Iniciar sesión
+                            </Link>
+                            <Link
+                                className="public-register-link"
+                                to="/register"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
                                 Crear cuenta <span aria-hidden="true">→</span>
                             </Link>
                         </>
@@ -52,10 +59,22 @@ export function PublicHomePage({ authMode, heroContent }: PublicHomePageProps) {
                             </Link>
                         ) : (
                             <>
-                                <Link className="public-primary-action" to="/register">
+                                <Link
+                                    className="public-primary-action"
+                                    to="/register"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
                                     Explorar registro <span aria-hidden="true">→</span>
                                 </Link>
-                                <Link className="public-secondary-action" to="/login">Ya tengo una cuenta</Link>
+                                <Link
+                                    className="public-secondary-action"
+                                    to="/login"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Ya tengo una cuenta
+                                </Link>
                             </>
                         )}
                     </div>

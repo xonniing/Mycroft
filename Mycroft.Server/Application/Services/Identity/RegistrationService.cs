@@ -12,7 +12,7 @@ public sealed class RegistrationService(
     IPasswordHasher passwordHasher,
     IValidator<RegisterRequest> registerRequestValidator) : IRegistrationService
 {
-    public async Task RegisterAsync(
+    public async Task<RegistrationResult> RegisterAsync(
         RegisterRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -39,9 +39,6 @@ public sealed class RegistrationService(
             user,
             cancellationToken);
 
-        if (!created)
-        {
-            throw new RegistrationRejectedException();
-        }
+        return created ? RegistrationResult.Created : RegistrationResult.EmailAlreadyRegistered;
     }
 }

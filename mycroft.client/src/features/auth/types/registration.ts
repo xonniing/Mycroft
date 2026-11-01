@@ -3,3 +3,5 @@ export interface RegistrationRequest {
     email: string;
     password: string;
 }
+
+export type RegistrationResult = 'created' | 'emailAlreadyRegistered';

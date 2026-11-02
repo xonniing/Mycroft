@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import { AuthSessionProvider, useAuthSession } from '../../../shared/auth/AuthSessionProvider';
+import { AuthSessionProvider } from '../../../shared/auth/AuthSessionProvider';
+import { useAuthSession } from '../../../shared/auth/AuthSessionContext';
 import App from '../../../App';
 
 function AuthenticatedApp() {
@@ -21,8 +22,8 @@ function SessionProbe() {
     return <output aria-label="Sesión activa">{isAuthenticated ? 'sí' : 'no'}</output>;
 }
 
-function renderApp(path: string, authenticated = false) {
-    window.history.replaceState({}, '', path);
+function renderApp(path: string, authenticated = false, historyState: unknown = {}) {
+    window.history.replaceState(historyState, '', path);
 
     return render(
         <AuthSessionProvider>
@@ -59,6 +60,25 @@ describe('SessionDashboardPlaceholder', () => {
         expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
         expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('no');
         expect(window.location.pathname).toBe('/login');
+    });
+
+    it('announces the registration toast once, consumes navigation state and allows dismissal', async () => {
+        const user = userEvent.setup();
+        window.history.replaceState(
+            { usr: { toastMessage: 'Registro completado' }, key: 'registration-toast', idx: 0 },
+            '',
+            '/dashboard',
+        );
+        renderApp('/dashboard', true, window.history.state);
+
+        expect(await screen.findByText('Registro completado')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Cerrar notificación' })).toBeInTheDocument();
+        expect(window.history.state.usr).toBeNull();
+
+        await user.click(screen.getByRole('button', { name: 'Cerrar notificación' }));
+
+        expect(screen.queryByText('Registro completado')).not.toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Acceso confirmado' })).toBeInTheDocument();
     });
 
     it.each(['/login', '/'])('redirects an active session from %s to dashboard', async (path) => {

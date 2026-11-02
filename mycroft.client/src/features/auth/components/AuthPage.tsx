@@ -19,7 +19,7 @@ export function AuthPage() {
     }
 
     return (
-        <AuthLayout>
+        <AuthLayout isLoading={auth.isPending} loadingMessage="Iniciando sesión…">
             <section className="auth-form-wrap" aria-labelledby="auth-title">
                 <p className="eyebrow form-kicker">ACCESO DE USUARIO</p>
                 <h2 id="auth-title">Iniciar sesión</h2>

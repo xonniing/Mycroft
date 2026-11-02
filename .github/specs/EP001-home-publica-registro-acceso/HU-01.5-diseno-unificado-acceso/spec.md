@@ -28,7 +28,7 @@
 3. En la columna derecha del hero, el sistema presenta el formulario correspondiente a la ruta. Este formulario sustituye el visual actual de Proyectos/Tareas/Tiempo.
 4. El header y el CTA del hero ofrecen únicamente la navegación a la ruta opuesta: desde `/login` a `/register` y desde `/register` a `/login`; no ofrecen un CTA duplicado hacia la ruta actual.
 5. El visitante puede completar el formulario de registro o login. El sistema conserva íntegramente los campos, validaciones, contrato/API, estados y resultados de éxito o error vigentes.
-6. Si el registro finaliza correctamente, el sistema navega a `/login` y no inicia una sesión automáticamente.
+6. Si el registro finaliza correctamente, el comportamiento posterior sigue HU-01.8: el cliente usa el login existente y, si autentica, navega a `/dashboard`; un fallo ofrece `/login`.
 7. Si el login finaliza correctamente, el sistema conserva su comportamiento autenticado vigente y navega a `/dashboard`.
 
 ### Flujos Alternativos
@@ -62,8 +62,8 @@
 - [ ] CA-6: Se permite ajustar el copy y la presentación UX, pero el contenido permanece en español, conserva la identidad Mycroft y no afirma capacidades no entregadas.
 - [ ] CA-7: El formulario de `/login` conserva exactamente los campos y validaciones actuales: email y contraseña.
 - [ ] CA-8: El formulario de `/register` conserva exactamente los campos y validaciones actuales: nombre completo con máximo de 88 caracteres, email y contraseña conforme a la política vigente de HU-01.2.
-- [ ] CA-9: La presentación visual no modifica el contrato/API, los estados ni los comportamientos de éxito y error vigentes de registro y login.
-- [ ] CA-10: Tras un registro exitoso, la navegación sigue siendo a `/login` y no se inicia sesión automáticamente.
+- [ ] CA-9: La presentación visual no modifica el contrato/API ni los estados de registro y login definidos por HU-01.2, HU-01.3 y HU-01.8.
+- [ ] CA-10: Tras registro exitoso, se conserva la secuencia de HU-01.8; login normal mantiene la navegación autenticada a `/dashboard` definida por HU-01.3.
 - [ ] CA-11: Tras un login exitoso, se conserva la navegación autenticada a `/dashboard`; los demás comportamientos de sesión siguen siendo los definidos en HU-01.3.
 
 ### Mockups / Referencias Visuales
@@ -80,7 +80,7 @@
 
 > Requisitos confirmados el 2026-10-31: las rutas `/login` y `/register` conservan la Home pública completa de HU-01.1. El formulario se ubica en la columna derecha del hero y sustituye el visual actual de Proyectos/Tareas/Tiempo. En header y CTA del hero se ofrece solo la ruta opuesta, sin CTA duplicado hacia la ruta actual. La experiencia debe ser usable en móvil y escritorio.
 >
-> Se permite ajustar copy y presentación UX. Se preservan exactamente los campos y validaciones actuales, la API/contrato, los estados y las rutas de éxito/error. El registro continúa redirigiendo a `/login` sin sesión automática; el login conserva la navegación autenticada a `/dashboard`. El PO aprobó la spec para implementación el 2026-10-31.
+> Se permite ajustar copy y presentación UX. Se preservan exactamente los campos, validaciones, API y estados. La decisión visual anterior de redirigir el registro a `/login` sin sesión quedó supersedida por HU-01.8, aprobada el 2026-11-02; el login conserva su navegación autenticada a `/dashboard`.
 
 ## Ambigüedades Detectadas
 

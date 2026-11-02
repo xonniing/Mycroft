@@ -1,14 +1,6 @@
-import { createContext, useContext, useState } from 'react';
+import { useState } from 'react';
 import type { PropsWithChildren } from 'react';
-
-interface AuthSessionContextValue {
-    accessToken: string | null;
-    isAuthenticated: boolean;
-    setAccessToken: (accessToken: string) => void;
-    logout: () => void;
-}
-
-const AuthSessionContext = createContext<AuthSessionContextValue | null>(null);
+import { AuthSessionContext } from './AuthSessionContext';
 
 export function AuthSessionProvider({ children }: PropsWithChildren) {
     const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -29,14 +21,4 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
             {children}
         </AuthSessionContext.Provider>
     );
-}
-
-export function useAuthSession(): AuthSessionContextValue {
-    const session = useContext(AuthSessionContext);
-
-    if (session === null) {
-        throw new Error('useAuthSession must be used within an AuthSessionProvider.');
-    }
-
-    return session;
 }

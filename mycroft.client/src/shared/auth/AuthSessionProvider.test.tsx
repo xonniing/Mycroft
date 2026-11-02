@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Link, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import { AuthSessionProvider, useAuthSession } from './AuthSessionProvider';
+import { AuthSessionProvider } from './AuthSessionProvider';
+import { useAuthSession } from './AuthSessionContext';
 
 function LoginRoute() {
     const { setAccessToken } = useAuthSession();

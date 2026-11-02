@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthSessionProvider, useAuthSession } from '../../../shared/auth/AuthSessionProvider';
+import { AuthSessionProvider } from '../../../shared/auth/AuthSessionProvider';
+import { useAuthSession } from '../../../shared/auth/AuthSessionContext';
 import App from '../../../App';
 import { identityApi } from '../services/identityApi';
 import { REGISTRATION_ERROR_MESSAGE, RegistrationApiError, registrationApi } from '../services/registrationApi';
@@ -135,10 +136,16 @@ describe('RegistrationPage', () => {
         expect(window.location.pathname).toBe('/register');
     });
 
-    it('navigates to login after registration without authenticating', async () => {
+    it('keeps one blocking load through registration and auto-login, then navigates to dashboard', async () => {
         const user = userEvent.setup();
-        const register = vi.spyOn(registrationApi, 'register').mockResolvedValue('created');
-        const login = vi.spyOn(identityApi, 'login');
+        let resolveRegistration: (result: 'created' | 'emailAlreadyRegistered') => void = () => undefined;
+        const register = vi.spyOn(registrationApi, 'register').mockReturnValue(new Promise((resolve) => {
+            resolveRegistration = resolve;
+        }));
+        let resolveLogin: (response: { accessToken: string }) => void = () => undefined;
+        const login = vi.spyOn(identityApi, 'login').mockReturnValue(new Promise((resolve) => {
+            resolveLogin = resolve;
+        }));
         renderApp();
 
         await user.type(screen.getByRole('textbox', { name: 'Nombre completo' }), 'Ada Lovelace');
@@ -147,15 +154,39 @@ describe('RegistrationPage', () => {
         await user.type(screen.getByLabelText('Confirmar contraseña'), 'Strong!Pass1');
         await user.click(screen.getByRole('button', { name: /Crear cuenta/ }));
 
+        expect(register).toHaveBeenCalledTimes(1);
         expect(register).toHaveBeenCalledWith({
             fullName: 'Ada Lovelace',
             email: 'ada@example.com',
             password: 'Strong!Pass1',
         });
-        expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
-        expect(login).not.toHaveBeenCalled();
-        expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('no');
-        expect(window.location.pathname).toBe('/login');
+        expect(document.querySelector('.blocking-loading-overlay__content')).toHaveTextContent('Creando cuenta…');
+        expect(document.querySelector('.auth-layout')).toHaveAttribute('inert');
+        expect(window.location.pathname).toBe('/register');
+
+        fireEvent.submit(document.querySelector<HTMLFormElement>('.auth-form')!);
+        expect(register).toHaveBeenCalledTimes(1);
+
+        await act(async () => {
+            resolveRegistration('created');
+            await Promise.resolve();
+        });
+
+        await waitFor(() => expect(login).toHaveBeenCalledTimes(1));
+        expect(login).toHaveBeenCalledWith({ email: 'ada@example.com', password: 'Strong!Pass1' });
+        expect(document.querySelector('.blocking-loading-overlay__content')).toHaveTextContent('Iniciando sesión…');
+        expect(document.querySelector('.auth-layout')).toHaveAttribute('inert');
+        expect(window.location.pathname).toBe('/register');
+
+        await act(async () => {
+            resolveLogin({ accessToken: 'session-token' });
+        });
+
+        expect(await screen.findByRole('heading', { name: 'Acceso confirmado' })).toBeInTheDocument();
+        expect(await screen.findByText('Registro completado')).toBeInTheDocument();
+        expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('sí');
+        expect(window.location.pathname).toBe('/dashboard');
+        expect(screen.queryByText('session-token')).not.toBeInTheDocument();
     });
 
     it('keeps the public home open when its registration CTA targets a new tab', () => {
@@ -184,5 +215,29 @@ describe('RegistrationPage', () => {
         expect(window.location.pathname).toBe('/register');
         expect(login).not.toHaveBeenCalled();
         expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('no');
+    });
+
+    it('offers login and prevents resubmission when automatic login fails after account creation', async () => {
+        const user = userEvent.setup();
+        const register = vi.spyOn(registrationApi, 'register').mockResolvedValue('created');
+        vi.spyOn(identityApi, 'login').mockRejectedValue(new Error('Unavailable'));
+        renderApp();
+
+        await user.type(screen.getByRole('textbox', { name: 'Nombre completo' }), 'Ada Lovelace');
+        await user.type(screen.getByRole('textbox', { name: 'Correo electrónico' }), 'ada@example.com');
+        await user.type(screen.getByLabelText('Contraseña'), 'Strong!Pass1');
+        await user.type(screen.getByLabelText('Confirmar contraseña'), 'Strong!Pass1');
+        await user.click(screen.getByRole('button', { name: /Crear cuenta/ }));
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('La cuenta se creó, pero no se pudo iniciar sesión.');
+        expect(screen.getByRole('link', { name: 'Ir a iniciar sesión' })).toHaveAttribute('href', '/login');
+        expect(screen.getByRole('heading', { name: 'Crear cuenta' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Crear cuenta/ })).toBeDisabled();
+        expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('no');
+        expect(window.location.pathname).toBe('/register');
+
+        fireEvent.submit(screen.getByRole('button', { name: /Crear cuenta/ }).closest('form')!);
+
+        expect(register).toHaveBeenCalledTimes(1);
     });
 });

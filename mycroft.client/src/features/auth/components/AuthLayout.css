@@ -18,6 +18,11 @@
     gap: 30px;
 }
 
+.auth-layout[inert] {
+    pointer-events: none;
+    user-select: none;
+}
+
 .auth-brand {
     display: inline-flex;
     width: fit-content;

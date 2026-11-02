@@ -31,7 +31,7 @@
 6. La contraseña se almacena como hash BCrypt con coste mínimo 12. No se envía ningún correo ni código de verificación.
 7. Si el email pertenece a una cuenta activa, el registro se rechaza sin crear otra cuenta ni workspace y la respuesta permite al cliente distinguir este caso de un alta creada.
 8. Ante un email activo duplicado, la interfaz muestra `Este correo ya está registrado.` y permanece en `/register`.
-9. Tras un alta creada correctamente, el cliente navega a `/login` sin intentar login, crear una sesión ni navegar a `/dashboard`.
+9. Tras un alta creada correctamente (`204 No Content`), el cliente continúa con el login existente de HU-00.5/HU-01.3 sin mostrar la pantalla `/login`; si el login automático tiene éxito, establece la sesión solo en memoria y navega a `/dashboard`, conforme a HU-01.8. Si falla, informa que la cuenta ya se creó y ofrece ir a `/login`. El endpoint de registro no emite JWT.
 
 ### Flujos Alternativos
 
@@ -64,9 +64,9 @@
 - [ ] CA-5: Una cuenta activa con el mismo email no crea otra cuenta ni organización; el cliente puede distinguir el duplicado y muestra `Este correo ya está registrado.` permaneciendo en `/register`.
 - [ ] CA-6: Un email perteneciente a un usuario con `IsDeleted = true` puede registrarse de nuevo como identidad nueva, conforme al índice filtrado de HU-00.1.
 - [ ] CA-7: La contraseña exige al menos ocho caracteres, una mayúscula, una minúscula, un dígito y un símbolo; se almacena con BCrypt con coste mínimo 12.
-- [ ] CA-8: Tras un alta creada, el cliente navega a `/login` sin intentar login ni crear una sesión. Ante un email activo duplicado, permanece en `/register` y muestra el mensaje de CA-5.
+- [ ] CA-8: Tras un alta creada, el endpoint devuelve `204 No Content` sin JWT y el cliente inicia el login existente según HU-01.8; ante login correcto navega a `/dashboard` con sesión en memoria, y ante fallo ofrece `/login`. Ante un email activo duplicado, permanece en `/register` y muestra el mensaje de CA-5 sin iniciar login.
 - [ ] CA-9: El registro solo se comunica como satisfactorio si se han creado la cuenta activa y su workspace personal; la estrategia de consistencia ante fallos es técnica y queda pendiente de descomposición.
-- [ ] CA-10: El endpoint de registro no emite JWT ni confirma que el usuario controla la dirección de email. El registro no inicia sesión automáticamente; el usuario debe completar `/login` para obtener un access JWT.
+- [ ] CA-10: El endpoint de registro no emite JWT ni confirma que el usuario controla la dirección de email. Tras `204`, el cliente puede invocar el endpoint de login existente según HU-01.8; cualquier access JWT procede exclusivamente de una respuesta válida de login.
 
 ### Mockups / Referencias Visuales
 
@@ -84,7 +84,7 @@
 >
 > Aprobación explícita del PO del 2026-10-30 para implementación: `FullName` admite como máximo 88 caracteres, de modo que el nombre generado `FullName's Workspace` no supera los 100 caracteres de `Organizations.Name`. No se modifica el esquema.
 >
-> Aprobación explícita del PO del 2026-10-31: tras cualquier `204` de registro, el cliente navega a `/login` sin intentar login ni crear sesión. La confirmación de contraseña es validación local y no se añade al request/API.
+> Decisión anterior del PO del 2026-10-31, supersedida por HU-01.8 aprobada el 2026-11-02: tras `204`, el cliente ya no termina necesariamente en `/login`; continúa mediante el endpoint de login existente y, si autentica, establece sesión en memoria y navega al dashboard. La confirmación de contraseña sigue siendo validación local y no se añade al request/API.
 
 > Actualización aprobada por el PO el 2026-11-01: un email asociado a una cuenta activa debe producir el mensaje `Este correo ya está registrado.` y mantener al visitante en `/register`; el alta exitosa conserva la navegación a `/login`. El contrato de respuesta debe permitir distinguir esos resultados. El status HTTP y el shape concreto quedan para Decomposer/Clarifier.
 

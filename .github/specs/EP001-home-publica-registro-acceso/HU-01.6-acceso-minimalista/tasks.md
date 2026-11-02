@@ -48,13 +48,13 @@
 - Modificar: `mycroft.client/src/features/publicHome/components/PublicHomePage.test.tsx`
 
 **Descripción**:
-Renderizar `AuthPage` y `RegistrationPage` directamente en `/login` y `/register`, sin envolverlas en `PublicHomePage`. Mantener la ruta raíz `/` con la Home pública completa y conservar los destinos y redirecciones actuales: login exitoso a `/dashboard`, registro exitoso a `/login` sin sesión automática y sesión activa en `/login` a `/dashboard`. No eliminar ni cambiar la implementación de `PublicHomePage`; su uso en `/` permanece vigente. No tocar los componentes de formulario ni la lógica de los flujos en esta tarea.
+Renderizar `AuthPage` y `RegistrationPage` directamente en `/login` y `/register`, sin envolverlas en `PublicHomePage`. Mantener la ruta raíz `/` con la Home pública completa y conservar los destinos de login definidos por HU-01.3. El resultado de registro que figuraba como línea base de esta tarea queda supersedido por HU-01.8. No eliminar ni cambiar la implementación de `PublicHomePage`; su uso en `/` permanece vigente. No tocar los componentes de formulario ni la lógica de los flujos en esta tarea.
 
 **Criterios de aceptación**:
 - [x] `/login` y `/register` renderizan su formulario sin header, hero, secciones de capacidades o seguridad ni footer de `PublicHomePage`.
 - [x] `/` sigue mostrando la Home pública completa y sus enlaces de acceso/registro.
 - [x] Los tests de ruta verifican el enlace entre login y registro y que una navegación a auth no elimina ni altera la Home raíz.
-- [x] Se conservan los resultados funcionales ya cubiertos: error y carga de login, destino `/dashboard`, registro con nombre/email/contraseña y destino `/login` sin sesión automática.
+- [x] Se conservaron los resultados funcionales vigentes al completar la tarea visual; la ruta actual tras alta está definida por HU-01.8 y no se reabre el trabajo de presentación.
 - [x] No se modifican hooks, servicios, tipos ni contratos/API; no se añade funcionalidad fuera de CA-1 a CA-3 y preservación de CA-6 a CA-10.
 - [x] Los tests Vitest de `AuthPage.test.tsx`, `RegistrationPage.test.tsx` y `PublicHomePage.test.tsx` pasan.
 - [x] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
@@ -98,7 +98,7 @@ Componer ambas pantallas con un layout standalone compartido: fondo blanco, colu
 - [x] Login y registro usan la misma composición visual standalone y muestran el símbolo `M`, el nombre `MYCROFT`, su formulario actual y un CTA azul.
 - [x] Se conserva el copy existente de login y registro; no se incorporan textos de producto, capacidades o ayudas funcionales nuevas.
 - [x] Login mantiene únicamente email y contraseña; registro mantiene nombre completo con máximo 88 caracteres, email y contraseña con la política y ayudas actuales.
-- [x] Se conservan el estado de carga/error, el destino de éxito del login (`/dashboard`), el destino de éxito del registro (`/login`) y la ausencia de sesión automática tras registro.
+- [x] Línea base al completar esta tarea visual: se conservaron los estados de carga/error y destinos vigentes en ese momento. El resultado actual del registro está definido por HU-01.8 y no reabre esta tarea.
 - [x] No se modifican hooks, servicios, tipos ni contratos/API. No se añade OAuth, login social/SSO, contenido legal, recuperación de contraseña ni otra funcionalidad.
 - [x] Los tests existentes de `AuthPage.test.tsx`, `RegistrationPage.test.tsx` y `PublicHomePage.test.tsx`, además del conjunto `npm test --prefix mycroft.client`, pasan.
 - [x] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.

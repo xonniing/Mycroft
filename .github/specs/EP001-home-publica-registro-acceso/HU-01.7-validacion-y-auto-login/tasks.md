@@ -10,7 +10,7 @@
 - **Archivos que se modificarían al ejecutar las tareas**: 6 rutas únicas entre código y pruebas.
 - **Estimación total**: 4-8 horas (0.5-1 día laborable de 8 horas).
 - **Contrato HTTP confirmado por Clarifier el 2026-11-01**: alta creada devuelve `204 No Content` sin body; email activo duplicado devuelve `409 Conflict` con `ProblemDetails` RFC 7807 (`Content-Type: application/problem+json`, `status: 409`) y extensión `code: "email_already_registered"`. Secuencia de trabajo: HU-01.2-T33 → HU-01.2-T34 → HU-01.7-T02 → T03 → T04; T01 es independiente.
-- **Límite funcional**: no intentar login ni crear sesión al registrar, no añadir confirmación de contraseña al DTO/API, persistencia de token, OTP/MFA, verificación/envío de email, SMTP, autenticación social, recuperación de contraseña ni consulta de disponibilidad.
+- **Límite funcional**: HU-01.7 valida el formulario y distingue el duplicado; HU-01.8 es propietaria del login automático tras alta creada, sesión y navegación. El endpoint de registro no emite JWT. No añadir confirmación de contraseña al DTO/API, persistencia de token, OTP/MFA, verificación/envío de email, SMTP, autenticación social, recuperación de contraseña ni consulta de disponibilidad.
 
 ## Evidencia del comportamiento backend existente
 
@@ -28,8 +28,8 @@ Evidencia inspeccionada: `Mycroft.Server/Application/Contracts/Identity/Register
 | CA-4 | EP001-HU-01.7-T01 |
 | CA-5 | Sin cambio funcional de persistencia: alta/workspace existentes y `RegistrationServiceTests.cs`; distinción del resultado API: EP001-HU-01.2-T33/T34; consumo UI: EP001-HU-01.7-T02/T03/T04. |
 | CA-6 | EP001-HU-01.2-T33/T34 para resultado backend; EP001-HU-01.7-T02/T03/T04 para distinguirlo en el cliente. La prueba actual del controller confirma que ambas ramas todavía devuelven 204. |
-| CA-7 | EP001-HU-01.7-T02/T03/T04: error de duplicado con el copy literal y permanencia en `/register`; alta creada navega a `/login`. |
-| CA-8 | EP001-HU-01.7-T03, EP001-HU-01.7-T04; el registro no modifica la sesión en memoria existente. |
+| CA-7 | EP001-HU-01.7-T02/T03/T04: error de duplicado con el copy literal y permanencia en `/register`; alta creada continúa en HU-01.8. |
+| CA-8 | EP001-HU-01.7-T03/T04 conserva la validación/resultado; login y sesión tras alta se cubren en EP001-HU-01.8-T06/T07. |
 | CA-9 | Sin tarea de cambio backend: comportamiento genérico existente cubierto por `AuthenticationServiceTests.cs` y `IdentityControllerTests.cs`; la UI tiene cobertura en `AuthPage.test.tsx`. |
 | CA-10 | EP001-HU-01.7-T01, EP001-HU-01.7-T02, EP001-HU-01.7-T03, EP001-HU-01.7-T04 |
 | CA-11 | EP001-HU-01.7-T02 |
@@ -140,11 +140,11 @@ Actualizar el servicio y sus pruebas para interpretar el contrato técnico confi
 - Modificar: `mycroft.client/src/features/auth/hooks/useRegistrationFlow.test.ts`
 
 **Descripción**:
-Refactorizar `useRegistrationFlow` para conservar resultados diferentes de alta creada y email activo duplicado. El resultado de alta habilita la navegación a `/login`; el duplicado expone un estado recuperable a la página sin llamar a `identityApi.login`, usar `useAuthFlow` ni cambiar `AuthSessionProvider`. Mantener el estado de carga y los errores genéricos para fallos no relacionados con el duplicado.
+Refactorizar `useRegistrationFlow` para conservar resultados diferentes de alta creada y email activo duplicado. Exponer el resultado `created` para que HU-01.8 continúe con su flujo de login; el duplicado expone un estado recuperable sin iniciar login. Mantener el estado de carga y los errores genéricos para fallos no relacionados con el duplicado.
 
 **Criterios de aceptación**:
 - [ ] El hook distingue alta creada y duplicado usando el resultado tipado de `registrationApi`; no determina la rama por el email.
-- [ ] En ambas ramas `identityApi.login` no se invoca y el provider permanece sin sesión ni access token; el hook no lee ni modifica la sesión.
+- [ ] El duplicado no invoca `identityApi.login` y no modifica sesión; el resultado `created` queda disponible para el flujo propietario de HU-01.8.
 - [ ] Los errores de registro conservan el mensaje genérico y nunca se convierten en éxito.
 - [ ] Las pruebas Vitest existentes de `useRegistrationFlow.test.ts` cubren los resultados de alta y duplicado por separado, error genérico, ausencia de login y ausencia de sesión/token en ambas ramas.
 - [ ] `npm run test --prefix mycroft.client` termina sin errores.
@@ -158,7 +158,7 @@ Refactorizar `useRegistrationFlow` para conservar resultados diferentes de alta 
 - `mycroft.client/src/features/auth/hooks/useRegistrationFlow.test.ts`
 - `mycroft.client/src/shared/auth/AuthSessionProvider.tsx`
 
-### [EP001-HU-01.7-T04] [Refactorización] Mostrar el duplicado y navegar a login tras el alta
+### [EP001-HU-01.7-T04] [Refactorización] Mostrar el duplicado y delegar el alta creada
 
 **Capa**: Frontend  
 **Tipo Azure DevOps**: Task  
@@ -171,14 +171,14 @@ Refactorizar `useRegistrationFlow` para conservar resultados diferentes de alta 
 - Modificar: `mycroft.client/src/features/auth/components/RegistrationPage.test.tsx`
 
 **Descripción**:
-Conectar los dos resultados de `useRegistrationFlow` con la UI: alta creada navega a `/login`; email activo duplicado permanece en `/register` y muestra literalmente `Este correo ya está registrado.`. Los errores ajenos al duplicado conservan el tratamiento genérico existente. Ningún resultado inicia sesión, establece token o navega a `/dashboard`; reutilizar las rutas sin modificar el router.
+Conectar los resultados de `useRegistrationFlow` con la UI: email activo duplicado permanece en `/register` y muestra literalmente `Este correo ya está registrado.`; el resultado `created` se entrega al flujo de HU-01.8, propietario del login automático, sesión y navegación. Los errores ajenos al duplicado conservan el tratamiento genérico existente; no duplicar lógica de autenticación ni cambiar el router.
 
 **Criterios de aceptación**:
-- [ ] Alta creada navega a `/login`; no se intenta autenticar ni se crea sesión/token.
+- [ ] Alta creada delega el siguiente paso en HU-01.8; esta tarea no prescribe una ruta incompatible ni emite JWT desde registro.
 - [ ] El duplicado muestra exactamente `Este correo ya está registrado.`, permanece en `/register` y permite corregir/reintentar el formulario.
-- [ ] Ninguno de los dos resultados crea sesión/token ni navega a `/dashboard`.
+- [ ] El duplicado no crea sesión/token ni navega a `/dashboard`; el alta creada no crea sesión/token desde el endpoint de registro.
 - [ ] Un error de registro mantiene `/register`, muestra el mensaje accesible existente y no comunica éxito.
-- [ ] Las pruebas Vitest de `RegistrationPage.test.tsx` cubren discrepancia local, request sin confirmación, `/login` tras alta creada, copy literal y permanencia en `/register` ante duplicado, error genérico, ausencia de login/sesión y ausencia de navegación a `/dashboard`.
+- [ ] Las pruebas Vitest de `RegistrationPage.test.tsx` cubren discrepancia local, request sin confirmación, delegación del resultado `created` a HU-01.8, copy literal y permanencia en `/register` ante duplicado, y error genérico. Esta tarea no fija destino para el alta ni ejecuta su login automático.
 - [ ] `npm run test --prefix mycroft.client` termina sin errores.
 - [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
@@ -192,6 +192,6 @@ Conectar los dos resultados de `useRegistrationFlow` con la UI: alta creada nave
 ## Advertencias de contexto
 
 - No existen `.github/context/dependency-injection.md`, `.github/context/database.md`, `.github/context/frontend-architecture.md` ni `.github/context/frontend-standards.md`, que aparecen en la lista de prerrequisitos del agente. Se consultaron `.github/context/architecture.md`, `.github/context/coding-standards.md` y el contexto disponible `.github/context/database/DB_Module_Identity.md`; el frontend se contrastó con la estructura y convenciones efectivamente existentes.
-- La aprobación del 2026-11-01 sustituye la UI genérica anterior para email activo duplicado: se revela que existe una cuenta activa con el mensaje aprobado. No cambia la ausencia de auto-login.
+- La aprobación del 2026-11-01 sustituye la UI genérica anterior para email activo duplicado: se revela que existe una cuenta activa con el mensaje aprobado. La aprobación de HU-01.8 del 2026-11-02 añade login automático solo tras alta creada; el duplicado no inicia login.
 - No se identificó un test específico de login con `IsDeleted = true`; el repositorio consulta solo usuarios no eliminados y la aplicación usa el mismo rechazo para cuenta no activa y contraseña incorrecta. Es una brecha de cobertura no bloqueante; no requiere cambio de producción backend.
 - El backend actual todavía devuelve 204 para creación y duplicado; HU-01.2-T33/T34 implementa el contrato ya validado por Clarifier. La dependencia T02 → T03 → T04 se mantiene después de T34. No modificar la persistencia ni las capacidades excluidas.

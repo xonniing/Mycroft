@@ -6,7 +6,8 @@
 - Capas afectadas: Application y Mycroft.Server/API. Se crea 1 archivo y se modifican 5 archivos, incluidas las pruebas xUnit existentes.
 - Hecho observado: `RegistrationController` devuelve actualmente `204 No Content` tanto para alta creada como para `RegistrationRejectedException`; ese comportamiento no distingue los resultados que ahora exige CA-5/CA-8.
 - Contrato técnico validado por Clarifier el 2026-11-01: alta creada devuelve `204 No Content` sin body; email activo duplicado devuelve `409 Conflict` con `ProblemDetails` RFC 7807 (`Content-Type: application/problem+json`, `status: 409`) y extensión `code: "email_already_registered"`. No requiere una nueva decisión ni aprobación del PO.
-- La interfaz y las pruebas de cliente se planifican en HU-01.7-T02/T03/T04. Presentación standalone y visibilidad de campos siguen en HU-01.6-T01/T02/T03; no duplicar esas tareas aquí.
+- Decisión aprobada por el PO el 2026-11-02: tras el `204`, el cliente de HU-01.8 inicia el login existente; el endpoint de registro continúa sin emitir JWT. Ante duplicado no se inicia login.
+- La interfaz y pruebas de cliente se planifican en HU-01.7 para validación/duplicados y HU-01.8 para auto-login, sesión y navegación. Las tareas visuales de HU-01.6 no se reabren.
 - El backend existente reutiliza `User`, `Organization`, Fluent API e índice filtrado; no se proponen cambios de esquema ni migraciones.
 - Se conservan las advertencias técnicas del clarifier sobre la discordancia documental del índice de email y la falta de una prueba específica de atomicidad del repositorio, fuera de este cambio funcional.
 
@@ -23,9 +24,9 @@ La tabla conserva las referencias de la descomposición previa, pero T23-T32 son
 | CA-5 | EP001-HU-01.2-T33, EP001-HU-01.2-T34; consumo y mensaje: EP001-HU-01.7-T02/T03/T04. |
 | CA-6 | Línea base de persistencia existente (T26); distinción API: EP001-HU-01.2-T33/T34; cliente: EP001-HU-01.7-T02/T03/T04. La discordancia documental del índice permanece como advertencia. |
 | CA-7 | Línea base existente (T24/T25/T27); validación local: EP001-HU-01.7-T01; toggles: EP001-HU-01.6-T03. |
-| CA-8 | EP001-HU-01.2-T34; ausencia de sesión y navegación diferenciada: EP001-HU-01.7-T03/T04. |
+| CA-8 | EP001-HU-01.2-T34 para `204`/`409`; login automático, sesión y navegación: EP001-HU-01.8-T06/T07. |
 | CA-9 | Persistencia existente (T26/T27); la advertencia de prueba específica de atomicidad se conserva fuera de alcance. |
-| CA-10 | Línea base existente (T27/T28); el endpoint no emite JWT y el cliente no crea sesión ni auto-login en ninguna rama: EP001-HU-01.7-T03/T04. |
+| CA-10 | EP001-HU-01.2-T34 conserva registro sin JWT; EP001-HU-01.8-T06/T07 obtiene la sesión solo mediante el endpoint de login existente. |
 
 ## Tabla de contenidos
 - [Domain](#domain)

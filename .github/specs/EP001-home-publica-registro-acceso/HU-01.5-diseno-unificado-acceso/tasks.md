@@ -124,12 +124,12 @@ Componer `/login` con `PublicHomePage` y colocar en el slot del hero el formular
 - Modificar: `mycroft.client/src/features/auth/components/RegistrationPage.test.tsx`
 
 **Descripción**:
-Componer `/register` con `PublicHomePage` y colocar en el slot del hero el formulario existente de `RegistrationPage`, retirando únicamente su shell visual independiente. Mantener `useRegistrationFlow`, los campos actuales, `maxLength` del nombre, patrón y política de contraseña, estados de carga/error y navegación al login tras éxito sin crear sesión. No modificar API, contrato ni validaciones. En esta ruta header y CTA del hero enlazan a `/login`; los estilos adaptan el formulario a la composición y a los viewports móvil y escritorio sin crear una estética ajena a la Home.
+Componer `/register` con `PublicHomePage` y colocar en el slot del hero el formulario existente de `RegistrationPage`, retirando únicamente su shell visual independiente. Mantener los campos actuales, `maxLength` del nombre, patrón y política de contraseña, y estados de carga/error. El destino posterior al alta se define actualmente en HU-01.8, fuera del alcance visual de esta tarea. No modificar API, contrato ni validaciones. En esta ruta header y CTA del hero enlazan a `/login`; los estilos adaptan el formulario a la composición y a los viewports móvil y escritorio sin crear una estética ajena a la Home.
 
 **Criterios de aceptación**:
 - [x] `/register` presenta la Home completa de HU-01.1 y el formulario de registro en la columna derecha del hero, en lugar del workflow visual.
 - [x] Se conservan exactamente nombre completo con máximo de 88 caracteres, email y contraseña con la validación/política actual, así como labels y ayudas existentes.
-- [x] Se conservan estados de carga y error. Un registro satisfactorio navega a `/login` sin crear sesión; un fallo no navega ni presenta éxito.
+- [x] Línea base al completar esta tarea: se conservaron estados de carga/error y el destino entonces vigente. El resultado actual del registro está definido por HU-01.8 y no forma parte del alcance visual de esta tarea completada.
 - [x] En header y CTA del hero el destino es `/login`; ninguno ofrece `/register` como acción de navegación en esa ruta.
 - [x] La Home y el formulario son accesibles en móvil y escritorio; una comprobación visual en 390 px y 1280 px confirma lectura del formulario y secciones sin desbordamiento horizontal.
 - [x] Vitest en `RegistrationPage.test.tsx` y `PublicHomePage.test.tsx` cubre campos y validaciones, error, carga, navegación tras registro, ausencia de sesión y navegación opuesta.

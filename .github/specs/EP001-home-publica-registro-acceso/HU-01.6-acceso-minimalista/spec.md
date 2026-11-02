@@ -34,7 +34,7 @@ La referencia visual indicada por el PO es Notion, solo como inspiración genera
 3. En `/login`, el visitante introduce email y contraseña y envía el formulario.
 4. Si las credenciales son válidas, el sistema conserva la sesión autenticada solo en memoria y navega a `/dashboard`.
 5. En `/register`, el visitante introduce nombre completo, email y contraseña y envía el formulario.
-6. Si el registro es válido y finaliza correctamente, el sistema navega a `/login` y no inicia una sesión automáticamente.
+6. Si el registro es válido y finaliza correctamente, se sigue HU-01.8: el cliente usa el login existente y, si autentica, establece sesión en memoria y navega a `/dashboard`; si falla, ofrece `/login`.
 7. El visitante puede cambiar entre `/login` y `/register` mediante el enlace del flujo opuesto.
 
 ### Flujos Alternativos
@@ -76,8 +76,8 @@ La referencia visual indicada por el PO es Notion, solo como inspiración genera
 - [ ] CA-6: El login solicita únicamente email y contraseña y conserva el contrato, las validaciones y los estados de carga/error vigentes.
 - [ ] CA-7: El registro solicita nombre completo (máximo 88 caracteres), email y contraseña conforme a la política vigente de HU-01.2; conserva el contrato y los estados de carga/error actuales.
 - [ ] CA-8: Un login exitoso conserva la sesión únicamente en memoria y navega a `/dashboard`; no se altera el comportamiento de sesión vigente de HU-01.3.
-- [ ] CA-9: Un registro exitoso navega a `/login` y no inicia una sesión automáticamente.
-- [ ] CA-10: La presentación visual no modifica el contrato/API ni los resultados, validaciones o mensajes de error funcionales de HU-01.2 y HU-01.3, excepto por el control local de mostrar/ocultar contraseña especificado en CA-12.
+- [ ] CA-9: El resultado de un registro exitoso sigue HU-01.8; el endpoint de registro no emite JWT y la sesión solo se establece tras login válido.
+- [ ] CA-10: La presentación visual no modifica el contrato/API ni los resultados, validaciones o mensajes de error funcionales de HU-01.2, HU-01.3 y HU-01.8, excepto por el control local de mostrar/ocultar contraseña especificado en CA-12.
 - [ ] CA-11: El alcance no añade login social o proveedores (incluidos Google o SSO), recuperación de contraseña, copy legal, términos u otras funciones o requisitos no solicitados.
 - [ ] CA-12: Los tres campos de contraseña (login, contraseña de registro y confirmación de contraseña) comienzan ocultos y cada uno tiene un botón con icono que alterna su visibilidad de manera independiente. El control no envía ni almacena el contenido de forma distinta.
 
@@ -97,7 +97,7 @@ La referencia visual indicada por el PO es Notion, solo como inspiración genera
 >
 > El 2026-10-31, el PO confirmó la dirección visual concreta: fondo blanco, columna compacta centrada, símbolo M y nombre Mycroft, textos y ayudas existentes, CTA azul y enlace al otro flujo. Login y registro compartirán esta composición.
 >
-> Se preserva el comportamiento funcional aprobado: login con email y contraseña, sesión solo en memoria, estados de carga/error y éxito a `/dashboard`; registro con nombre completo de máximo 88 caracteres, email y contraseña según política vigente, estados de carga/error y éxito a `/login` sin sesión automática. Se mantiene la navegación entre ambos flujos. No se añaden copy legal, términos, recuperación de contraseña ni otros requisitos no solicitados.
+> Se preserva el comportamiento funcional aprobado para los formularios y la presentación. La ruta anterior del registro a `/login` sin sesión quedó supersedida por HU-01.8, aprobada el 2026-11-02; el endpoint de registro sigue sin emitir JWT y la autenticación usa el endpoint de login existente. No se añaden copy legal, términos, recuperación de contraseña ni otros requisitos no solicitados.
 >
 > El PO aprobó la especificación completa para implementación el 2026-10-31. Se consultó `.github/docs/Index_Mycroft.md` porque `.github/specs/_index.md` no existe en el repositorio.
 >

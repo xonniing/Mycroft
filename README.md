@@ -5,7 +5,7 @@
 [![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927?logo=microsoft-sql-server&logoColor=white)](https://www.microsoft.com/sql-server)
 [![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 
-**Mycroft** es una plataforma SaaS para gestión de proyectos, seguimiento de trabajo y control horario. El repositorio está en desarrollo y las funciones descritas en los requisitos no deben interpretarse como todas disponibles. Para el MVP, el registro crea inmediatamente una cuenta activa en un workspace personal aislado; el email solo se valida sintácticamente, sin demostrar su titularidad. El usuario inicia sesión después con email y contraseña. No hay auto-login, OTP, MFA por correo, recuperación de contraseña ni dependencia de SMTP en el alcance aprobado. La implementación aún conserva el flujo anterior de OTP/SMTP y debe alinearse con las HU actualizadas.
+**Mycroft** es una plataforma SaaS para gestión de proyectos, seguimiento de trabajo y control horario. El repositorio está en desarrollo y las funciones descritas en los requisitos no deben interpretarse como todas disponibles. Para el MVP, el registro crea inmediatamente una cuenta activa en un workspace personal aislado; el email solo se valida sintácticamente, sin demostrar su titularidad. Tras crearla, el cliente inicia sesión mediante el endpoint existente y, si autentica, abre el dashboard con la sesión solo en memoria. El endpoint de registro no emite JWT. No hay OTP, MFA por correo, recuperación de contraseña ni dependencia de SMTP en el alcance aprobado. La implementación aún conserva partes del flujo anterior y debe alinearse con las HU actualizadas.
 
 ---
 
@@ -30,7 +30,7 @@
 - **Identidad y organizaciones:** entidades y persistencia base implementadas.
 - **Workspace:** entidades, configuraciones EF Core y migración generada; la verificación contra SQL Server/CI es independiente de la revisión estática.
 - **Auditoría:** entidades, mappings y artefactos de migración para logs implementados. El enforcement operativo de permisos append-only se configura fuera de EF Core.
-- **Autenticación:** el alcance aprobado es registro inmediato en un workspace personal aislado y login con email/contraseña, sin verificación de titularidad, auto-login, OTP ni recuperación de contraseña. La API y la SPA todavía implementan OTP por email; el backend también exige actualmente configuración OTP/SMTP al iniciar. Retirar ese flujo y alinearlo con las HU es trabajo pendiente. SMTP no forma parte del alcance objetivo; RF17 queda diferido.
+- **Autenticación:** el alcance aprobado es registro inmediato en un workspace personal aislado y login con email/contraseña, sin verificación de titularidad, OTP ni recuperación de contraseña. Tras un alta creada, la SPA invoca el login existente; solo ese endpoint emite el token y establece sesión en memoria. El duplicado permanece en el registro. La API y la SPA aún tienen partes pendientes de alineación con las HU; SMTP no forma parte del alcance objetivo y RF17 queda diferido.
 - **Core Tracking:** existen modelos y parte de la persistencia, pero la HU no está completa: faltan flujos de API, almacenamiento de adjuntos, partes de concurrencia e interfaz de usuario.
 - **Dashboard, gestión funcional de tareas y sincronización Azure DevOps:** forman parte de los requisitos del producto, pero no están implementados de extremo a extremo.
 

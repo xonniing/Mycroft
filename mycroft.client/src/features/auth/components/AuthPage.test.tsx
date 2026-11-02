@@ -3,7 +3,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { AuthSessionProvider, useAuthSession } from '../../../shared/auth/AuthSessionProvider';
+import { AuthSessionProvider } from '../../../shared/auth/AuthSessionProvider';
+import { useAuthSession } from '../../../shared/auth/AuthSessionContext';
 import type { AuthenticationResponse } from '../types/auth';
 import { IdentityApiError, identityApi } from '../services/identityApi';
 import { AuthPage } from './AuthPage';
@@ -127,10 +128,13 @@ describe('AuthPage', () => {
         await user.type(screen.getByLabelText('Contraseña'), 'password');
         await user.click(screen.getByRole('button', { name: /Continuar/ }));
 
-        expect(screen.getByRole('button', { name: /Comprobando/ })).toBeDisabled();
+        expect(document.querySelector<HTMLButtonElement>('.primary-button')).toBeDisabled();
+        expect(document.querySelector('.blocking-loading-overlay__content')).toHaveTextContent('Iniciando sesión…');
+        expect(document.querySelector('.auth-layout')).toHaveAttribute('inert');
         resolveLogin({ accessToken: 'session-token' });
 
         expect(await screen.findByText('Dashboard de prueba')).toBeInTheDocument();
+        expect(document.querySelector('.blocking-loading-overlay')).not.toBeInTheDocument();
         expect(login).toHaveBeenCalledWith({ email: 'person@example.com', password: 'password' });
         expect(screen.getByLabelText('Ruta actual')).toHaveTextContent('/dashboard');
         expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('sí');

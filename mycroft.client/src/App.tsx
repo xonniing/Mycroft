@@ -3,7 +3,7 @@ import { RegistrationPage } from './features/auth/components/RegistrationPage';
 import { PublicHomePage } from './features/publicHome/components/PublicHomePage';
 import { SessionDashboardPlaceholder } from './features/auth/components/SessionDashboardPlaceholder';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { useAuthSession } from './shared/auth/AuthSessionProvider';
+import { useAuthSession } from './shared/auth/AuthSessionContext';
 import './App.css';
 
 function App() {

@@ -53,11 +53,13 @@ En el MVP, todo registro crea un workspace personal aislado (`IsPersonal = true`
   * **Cuando** se completa el registro o se autentica una cuenta activa
   * **Entonces** no se envían emails, OTP ni enlaces de activación como parte del flujo.
 
-* **CA 1.6: Resultado de registro y ausencia de auto-login.**
+* **CA 1.6: Resultado de registro y acceso posterior.**
 * **Dado** que el visitante envía un registro válido
 * **Cuando** el email no pertenece a una cuenta activa, el sistema crea la cuenta y el workspace personal
-* **Entonces** el cliente navega a `/login` sin intentar autenticar automáticamente, crear una sesión o navegar a `/dashboard`
-* **Pero** cuando el email ya pertenece a una cuenta activa, el cliente muestra `Este correo ya está registrado.`, permanece en `/register` y no crea otra cuenta ni workspace.
+* **Entonces** el endpoint de registro responde `204` sin emitir JWT y el cliente continúa mediante el endpoint de login existente
+* **Y** si el login es correcto, establece la sesión solo en memoria, navega a `/dashboard` y muestra `Registro completado`
+* **Y** si el login automático falla, informa que la cuenta fue creada y ofrece navegar a `/login`
+* **Pero** cuando el email ya pertenece a una cuenta activa, el cliente muestra `Este correo ya está registrado.`, permanece en `/register` y no inicia login ni crea otra cuenta/workspace.
 * **Y** el resultado de duplicado es distinguible del alta creada; el endpoint de registro no emite JWT.
 
 * **CA 1.7: La autenticación no queda pendiente indefinidamente.**
@@ -85,5 +87,5 @@ Esta sección define las directrices arquitectónicas para el código generado e
 * **Validación (Application Layer):** Validar formato sintáctico del email y política de contraseña para registro; validar email y contraseña para login.
 * **Lógica de Dominio:** Consultar si el email existe y si la cuenta está activa (`IsDeleted == false`); verificar la contraseña contra el hash almacenado usando BCrypt.
 * **Alta personal aislada:** Crear la organización personal (`IsPersonal = true`, `DomainName = null`) y el usuario `AccountType = Personal` en una única operación consistente. No consultar ni asignar organización por dominio y no agrupar cuentas.
-* **Generación JWT (Security):** Emitir el token después de un login explícito exitoso, incluyendo los claims requeridos por el contrato de autenticación. El endpoint de registro no emite JWT; tras alta exitosa el cliente navega a `/login`, y ante email activo duplicado permanece en `/register` con el mensaje aprobado, sin auto-login.
+* **Generación JWT (Security):** Emitir el token después de un login exitoso, incluyendo los claims requeridos por el contrato de autenticación. El endpoint de registro no emite JWT; tras alta exitosa el cliente invoca el endpoint de login existente conforme a HU-01.8. Ante email activo duplicado permanece en `/register` con el mensaje aprobado y no intenta login.
 * **Verificación y comunicación:** El MVP no envía emails, OTP ni enlaces de activación/recuperación.

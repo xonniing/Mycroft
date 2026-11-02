@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { IdentityApiError, identityApi } from '../services/identityApi';
 import type { AuthFlowStage } from '../types/auth';
-import { useAuthSession } from '../../../shared/auth/AuthSessionProvider';
+import { useAuthSession } from '../../../shared/auth/AuthSessionContext';
 
 function getErrorMessage(error: unknown, fallbackMessage: string): string {
     return error instanceof IdentityApiError ? error.message : fallbackMessage;
@@ -9,11 +9,17 @@ function getErrorMessage(error: unknown, fallbackMessage: string): string {
 
 export function useAuthFlow() {
     const { accessToken, setAccessToken, logout } = useAuthSession();
+    const isLoginInProgress = useRef(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [isPending, setIsPending] = useState(false);
     const stage: AuthFlowStage = accessToken === null ? 'credentials' : 'authenticated';
 
     async function login(email: string, password: string): Promise<boolean> {
+        if (isLoginInProgress.current) {
+            return false;
+        }
+
+        isLoginInProgress.current = true;
         setErrorMessage(null);
         setIsPending(true);
 
@@ -25,6 +31,7 @@ export function useAuthFlow() {
             setErrorMessage(getErrorMessage(error, 'No se pudo iniciar sesión. Inténtalo de nuevo.'));
             return false;
         } finally {
+            isLoginInProgress.current = false;
             setIsPending(false);
         }
     }

@@ -5,6 +5,7 @@ import { AuthLayout } from './AuthLayout';
 import './RegistrationPage.css';
 
 const PASSWORD_POLICY_PATTERN = '(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}';
+const REGISTRATION_TOAST_MESSAGE = 'Registro completado';
 
 export function RegistrationPage() {
     const registration = useRegistrationFlow();
@@ -16,22 +17,29 @@ export function RegistrationPage() {
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
     const [isConfirmationVisible, setIsConfirmationVisible] = useState(false);
     const passwordsDoNotMatch = confirmPassword.length > 0 && password !== confirmPassword;
+    const isRegistrationLocked = registration.isPending || registration.isAutoLoginFailed;
 
     async function submitRegistration(event: FormEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault();
-        if (passwordsDoNotMatch) {
+        if (passwordsDoNotMatch || registration.isAutoLoginFailed) {
             return;
         }
 
         const succeeded = await registration.submitRegistration({ fullName, email, password });
 
         if (succeeded) {
-            navigate('/login');
+            navigate('/dashboard', {
+                replace: true,
+                state: { toastMessage: REGISTRATION_TOAST_MESSAGE },
+            });
         }
     }
 
     return (
-        <AuthLayout>
+        <AuthLayout
+            isLoading={registration.isPending}
+            loadingMessage={registration.pendingStage === 'autoLogin' ? 'Iniciando sesión…' : 'Creando cuenta…'}
+        >
             <section className="auth-form-wrap registration-form-wrap" aria-labelledby="registration-title">
                 <p className="eyebrow form-kicker">CREA TU CUENTA</p>
                 <h2 id="registration-title">Crear cuenta</h2>
@@ -49,7 +57,7 @@ export function RegistrationPage() {
                         onChange={(event) => setFullName(event.target.value)}
                         placeholder="Tu nombre completo"
                         required
-                        disabled={registration.isPending}
+                        disabled={isRegistrationLocked}
                     />
 
                     <label className="field-label registration-field-label" htmlFor="registration-email">
@@ -67,7 +75,7 @@ export function RegistrationPage() {
                         onChange={(event) => setEmail(event.target.value)}
                         placeholder="nombre@correo.com"
                         required
-                        disabled={registration.isPending}
+                        disabled={isRegistrationLocked}
                     />
 
                     <label className="field-label registration-field-label" htmlFor="registration-password">
@@ -87,7 +95,7 @@ export function RegistrationPage() {
                             onChange={(event) => setPassword(event.target.value)}
                             placeholder="Crea una contraseña"
                             required
-                            disabled={registration.isPending}
+                            disabled={isRegistrationLocked}
                         />
                         <button
                             className="password-visibility-button"
@@ -95,7 +103,7 @@ export function RegistrationPage() {
                             aria-label={`${isPasswordVisible ? 'Ocultar' : 'Mostrar'} contraseña de registro`}
                             aria-pressed={isPasswordVisible}
                             onClick={() => setIsPasswordVisible(!isPasswordVisible)}
-                            disabled={registration.isPending}
+                            disabled={isRegistrationLocked}
                         >
                             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
                                 <path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z" />
@@ -123,7 +131,7 @@ export function RegistrationPage() {
                             required
                             aria-invalid={passwordsDoNotMatch}
                             aria-describedby={passwordsDoNotMatch ? 'registration-confirm-password-error' : undefined}
-                            disabled={registration.isPending}
+                            disabled={isRegistrationLocked}
                         />
                         <button
                             className="password-visibility-button"
@@ -149,11 +157,14 @@ export function RegistrationPage() {
                     {registration.errorMessage && (
                         <p className="form-error" role="alert">{registration.errorMessage}</p>
                     )}
+                    {registration.isAutoLoginFailed && (
+                        <Link className="text-button" to="/login">Ir a iniciar sesión</Link>
+                    )}
 
                     <button
                         className="primary-button"
                         type="submit"
-                        disabled={registration.isPending || passwordsDoNotMatch}
+                        disabled={isRegistrationLocked || passwordsDoNotMatch}
                     >
                         {registration.isPending ? 'Procesando…' : 'Crear cuenta'}
                         <span aria-hidden="true">→</span>

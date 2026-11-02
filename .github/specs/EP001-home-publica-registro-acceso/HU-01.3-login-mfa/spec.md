@@ -79,7 +79,7 @@
 
 ### Notas del PO
 
-> Decisión del PO del 2026-10-24: se retiran el OTP/MFA y la verificación de titularidad del email. El login usa email y contraseña; no hay dependencia SMTP. Tras autenticación válida, el usuario va a `/dashboard`; EP001 incluye una pantalla provisional protegida mientras RF02 no exista. La actualización aprobada el 2026-10-31 revoca el auto-login tras registro: después de cualquier `204`, el cliente navega a `/login` sin invocar este login automáticamente. La recuperación de contraseña no está disponible en el MVP. RF17 se conserva como capacidad futura diferida, fuera de este flujo.
+> Decisión del PO del 2026-10-24: se retiran el OTP/MFA y la verificación de titularidad del email. El login usa email y contraseña; no hay dependencia SMTP. Tras autenticación válida, el usuario va a `/dashboard`; EP001 incluye una pantalla provisional protegida mientras RF02 no exista. La regla del 2026-10-31 que enviaba a `/login` tras registro y prohibía invocar este login quedó supersedida por HU-01.8, aprobada el 2026-11-02: tras el `204` de registro, el cliente puede invocar este endpoint y, si autentica, navegar al dashboard. El contrato de este endpoint, su timeout, los errores de login y la recuperación de contraseña no cambian. RF17 se conserva como capacidad futura diferida, fuera de este flujo.
 >
 > Aprobación explícita del PO para implementación y confirmación del 2026-10-30: el login devuelve al cliente un único access JWT con TTL de una hora. El Controller no firma ni valida tokens ni contiene reglas de autorización. El cliente guarda el token solo en memoria; al recargar, requiere login otra vez y no utiliza `localStorage`, cookies ni refresh token.
 

@@ -6,6 +6,7 @@ import { DashboardHomePage } from './features/dashboard/components/DashboardHome
 import { TimeTrackingPlaceholderPage } from './features/timeTracking/components/TimeTrackingPlaceholderPage';
 import { TaskHistoryPlaceholderPage } from './features/tasks/components/TaskHistoryPlaceholderPage';
 import { TasksPage } from './features/tasks/components/TasksPage';
+import { ProfilePage } from './features/profile/components/ProfilePage';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { PrivateAppLayout } from './layouts/PrivateAppLayout';
 import { useAuthSession } from './shared/auth/AuthSessionContext';
@@ -34,7 +35,7 @@ function App() {
                     <Route path="/tasks/:taskId/history" element={<TaskHistoryPlaceholderPage />} />
                     <Route path="/calendar" element={<CalendarPlaceholderPage />} />
                     <Route path="/time-tracking" element={<TimeTrackingPlaceholderPage />} />
-                    <Route path="/profile" element={<section className="private-placeholder"><p>CUENTA</p><h1>Perfil</h1><p>Próximamente</p></section>} />
+                    <Route path="/profile" element={<ProfilePage />} />
                 </Route>
                 <Route path="*" element={<Navigate to={isAuthenticated ? '/dashboard' : '/'} replace />} />
             </Routes>

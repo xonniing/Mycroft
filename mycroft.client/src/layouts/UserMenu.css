@@ -35,14 +35,23 @@
 }
 
 .user-menu__panel {
-    position: static;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 20;
     display: grid;
     width: max-content;
     min-width: 176px;
-    margin-top: 6px;
-    border: 1px solid #e4eaf2;
+    border: 1px solid #d5ded6;
     background: #fff;
     box-shadow: 0 12px 28px rgba(43, 71, 113, 0.12);
+}
+
+.user-menu__label {
+    max-width: min(28vw, 220px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .user-menu__panel a,
@@ -75,12 +84,6 @@
 
 @media (max-width: 760px) {
     .user-menu__label {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        clip-path: inset(50%);
+        max-width: 96px;
     }
 }

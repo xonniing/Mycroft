@@ -1,0 +1,117 @@
+.assignee-filter {
+    display: grid;
+    min-width: 0;
+    gap: 6px;
+}
+
+.assignee-filter__label {
+    color: #344f44;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.assignee-filter__input {
+    min-width: 0;
+    min-height: 38px;
+    border: 1px solid #cbd6cc;
+    border-radius: 3px;
+    padding: 7px 9px;
+    color: #24352e;
+    background: #fff;
+    font: inherit;
+    font-size: 13px;
+}
+
+.assignee-filter__input:focus-visible,
+.assignee-filter__pagination button:focus-visible,
+.assignee-filter__clear:focus-visible,
+.assignee-filter__text-button:focus-visible {
+    outline: 2px solid #bb674e;
+    outline-offset: 2px;
+}
+
+.assignee-filter__selection {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    color: #344f44;
+    font-size: 12px;
+}
+
+.assignee-filter__selection > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.assignee-filter__clear,
+.assignee-filter__text-button {
+    border: 0;
+    padding: 2px 0;
+    color: #245847;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.assignee-filter__results {
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid #d5ded6;
+    background: #fff;
+}
+
+.assignee-filter__option {
+    min-height: 38px;
+    padding: 10px 9px;
+    color: #344f44;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.assignee-filter__option:hover,
+.assignee-filter__option.is-active,
+.assignee-filter__option[aria-selected='true'] {
+    background: #eef3eb;
+}
+
+.assignee-filter__message {
+    display: flex;
+    min-height: 38px;
+    align-items: center;
+    gap: 10px;
+    color: #627169;
+    font-size: 12px;
+}
+
+.assignee-filter__message--error {
+    color: #963f30;
+}
+
+.assignee-filter__pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    color: #627169;
+    font-size: 11px;
+}
+
+.assignee-filter__pagination button {
+    min-height: 30px;
+    border: 1px solid #cbd6cc;
+    border-radius: 3px;
+    padding: 3px 8px;
+    color: #344f44;
+    background: #fff;
+    cursor: pointer;
+    font: inherit;
+}
+
+.assignee-filter__pagination button:disabled {
+    color: #929e96;
+    cursor: not-allowed;
+}

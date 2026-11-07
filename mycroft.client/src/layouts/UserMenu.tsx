@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useOwnProfile } from '../features/profile/hooks/useOwnProfile';
 import { useAuthSession } from '../shared/auth/AuthSessionContext';
 import './UserMenu.css';
 
 export function UserMenu() {
     const { logout } = useAuthSession();
+    const profileQuery = useOwnProfile();
     const navigate = useNavigate();
     const location = useLocation();
     const menuRef = useRef<HTMLDivElement>(null);
@@ -62,6 +64,8 @@ export function UserMenu() {
         navigate('/login', { replace: true });
     }
 
+    const fullName = profileQuery.data?.fullName || 'Usuario';
+
     return (
         <div className="user-menu" ref={menuRef} onKeyDown={handleKeyDown}>
             <button
@@ -73,8 +77,8 @@ export function UserMenu() {
                 aria-expanded={isOpen}
                 onClick={() => setIsOpen(open => !open)}
             >
-                <span className="user-menu__avatar" aria-hidden="true">U</span>
-                <span className="user-menu__label">Usuario</span>
+                <span className="user-menu__avatar" aria-hidden="true">{fullName.charAt(0).toUpperCase()}</span>
+                <span className="user-menu__label" title={fullName}>{fullName}</span>
                 <span className="user-menu__chevron" aria-hidden="true">⌄</span>
             </button>
             {isOpen && (

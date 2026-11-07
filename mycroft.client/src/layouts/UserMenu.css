@@ -8,11 +8,11 @@
     min-height: 42px;
     align-items: center;
     gap: 8px;
-    border: 1px solid #d5ded6;
-    border-radius: 3px;
+    border: 1px solid #e4eaf2;
+    border-radius: 4px;
     padding: 4px 9px 4px 5px;
-    color: #344f44;
-    background: #fbfcf9;
+    color: #24364d;
+    background: #fff;
     cursor: pointer;
     font-size: 12px;
     font-weight: 600;
@@ -24,14 +24,13 @@
     height: 30px;
     border-radius: 50%;
     color: #fff;
-    background: #285847;
-    font-family: Georgia, 'Times New Roman', serif;
+    background: linear-gradient(145deg, #4b8cf0, #2869cf 78%);
     font-size: 16px;
     place-items: center;
 }
 
 .user-menu__chevron {
-    color: #9a5c43;
+    color: #5476a9;
     font-size: 15px;
 }
 
@@ -41,9 +40,9 @@
     width: max-content;
     min-width: 176px;
     margin-top: 6px;
-    border: 1px solid #d5ded6;
+    border: 1px solid #e4eaf2;
     background: #fff;
-    box-shadow: 0 12px 28px rgba(31, 57, 47, 0.15);
+    box-shadow: 0 12px 28px rgba(43, 71, 113, 0.12);
 }
 
 .user-menu__panel a,
@@ -53,7 +52,7 @@
     align-items: center;
     border: 0;
     padding: 0 14px;
-    color: #344f44;
+    color: #24364d;
     background: transparent;
     cursor: pointer;
     font: inherit;
@@ -64,13 +63,13 @@
 
 .user-menu__panel a:hover,
 .user-menu__panel button:hover {
-    background: #eef3eb;
+    background: #e8f1ff;
 }
 
 .user-menu__trigger:focus-visible,
 .user-menu__panel a:focus-visible,
 .user-menu__panel button:focus-visible {
-    outline: 2px solid #bb674e;
+    outline: 2px solid #3478e5;
     outline-offset: -2px;
 }
 

@@ -1,4 +1,7 @@
 # 🔗 RNF 05 (Non-Functional): Robustez de Integración con Azure DevOps
+## Directriz visual privada EP002
+
+**Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
 ## 📌 1. Visión General y Priorización (MoSCoW)
 

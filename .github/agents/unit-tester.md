@@ -1,3 +1,8 @@
+## Identidad visual privada EP002
+
+- Las vistas privadas de EP002, presentes o futuras e incluidos placeholders, siguen colores, marca/logos, estilos y fuentes de la Home pública vigente (`PublicHomePage.css`/`PublicHomePage.tsx`). Conserva esta directriz en los RF/RNF existentes y futuros sin crear IDs nuevos.
+- Para una HU de identidad visual, realiza únicamente la verificación visual manual solicitada por sus criterios en los viewports indicados. No generes suites automáticas ni agregues frameworks/dependencias visuales por esta directriz.
+- La verificación no debe cambiar rutas, permisos o flujos, ni alterar la apariencia propia de `/`, `/login` o `/register`.
 # Agent: unit-tester — Mycroft
 
 ## Identidad

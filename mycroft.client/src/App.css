@@ -529,6 +529,10 @@ body:has(.public-home) {
     background-image: none;
 }
 
+body:has(.private-app) {
+    min-width: 0;
+}
+
 #root:has(.public-home) {
     display: block;
     width: 100%;
@@ -554,16 +558,10 @@ body:has(.auth-page) {
 
 body:has(.private-app) {
     min-width: 0;
+    background-color: #f7f9fc;
+    background-image: none;
 }
 
-#root:has(.private-app) {
-    display: block;
-    width: 100%;
-    min-height: 100svh;
-    border: 0;
-    padding: 0;
-    text-align: left;
-}
 
 @media (prefers-reduced-motion: reduce) {
     *,

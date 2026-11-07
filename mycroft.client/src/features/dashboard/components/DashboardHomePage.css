@@ -4,21 +4,21 @@
 }
 
 .dashboard-home__header {
-    border-bottom: 1px solid #d5ded6;
+    border-bottom: 1px solid var(--private-line);
     padding-bottom: 20px;
 }
 
 .dashboard-home__header > p,
 .dashboard-activity__heading > div > p {
-    color: #9a5c43;
+    color: #5476a9;
     font-size: 11px;
     font-weight: 700;
 }
 
 .dashboard-home__header h1 {
     margin: 8px 0 0;
-    color: #233a32;
-    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--private-ink);
+    font-family: inherit;
     font-size: 34px;
     font-weight: 400;
     letter-spacing: 0;
@@ -34,19 +34,19 @@
 
 .dashboard-metric {
     min-width: 0;
-    border: 1px solid #d5ded6;
-    border-top: 3px solid #285847;
+    border: 1px solid var(--private-line);
+    border-top: 3px solid var(--private-blue);
     padding: 16px 18px;
-    background: rgba(251, 252, 249, 0.88);
+    background: #fff;
 }
 
 .dashboard-metric--blocked {
-    border-top-color: #bb674e;
+    border-top-color: var(--private-coral);
 }
 
 .dashboard-metric h2 {
     margin: 0;
-    color: #566a60;
+    color: var(--private-muted);
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
@@ -55,14 +55,14 @@
 
 .dashboard-metric__value {
     margin-top: 8px;
-    color: #233a32;
+    color: var(--private-ink);
     font-size: 30px;
     font-weight: 700;
     line-height: 1.1;
 }
 
 .dashboard-activity {
-    border-top: 1px solid #d5ded6;
+    border-top: 1px solid var(--private-line);
 }
 
 .dashboard-activity__heading {
@@ -70,7 +70,7 @@
     min-height: 78px;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid #d5ded6;
+    border-bottom: 1px solid var(--private-line);
 }
 
 .dashboard-activity__heading > div > p {
@@ -79,8 +79,8 @@
 
 .dashboard-activity__heading h2 {
     margin: 0;
-    color: #233a32;
-    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--private-ink);
+    font-family: inherit;
     font-size: 22px;
     font-weight: 400;
     letter-spacing: 0;
@@ -98,7 +98,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 16px;
-    border-bottom: 1px solid #e0e6e0;
+    border-bottom: 1px solid var(--private-line);
     padding: 17px 4px;
 }
 
@@ -107,34 +107,34 @@
 }
 
 .dashboard-activity__copy > p {
-    color: #465b51;
+    color: #44566d;
     font-size: 13px;
     line-height: 1.55;
     overflow-wrap: anywhere;
 }
 
 .dashboard-activity__copy strong {
-    color: #233a32;
+    color: var(--private-ink);
 }
 
 .dashboard-activity__task {
-    color: #255a48;
+    color: #2869cf;
     font-weight: 700;
     text-decoration: underline;
-    text-decoration-color: #a7b9ac;
+    text-decoration-color: #9bb9e8;
     text-underline-offset: 3px;
     overflow-wrap: anywhere;
 }
 
 .dashboard-activity__transition {
     margin-top: 5px;
-    color: #7a665a;
+    color: var(--private-muted);
     font-size: 12px;
 }
 
 .dashboard-activity__date {
     flex: 0 0 auto;
-    color: #748278;
+    color: var(--private-muted);
     font-size: 11px;
     white-space: nowrap;
 }
@@ -145,23 +145,23 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    color: #66766d;
+    color: var(--private-muted);
     font-size: 13px;
 }
 
 .dashboard-error {
     margin-top: 10px;
-    color: #a13e31;
+    color: #9c4a3e;
     font-size: 12px;
 }
 
 .dashboard-error button,
 .dashboard-feedback button {
     min-height: 36px;
-    border: 1px solid #a34f3d;
+    border: 1px solid #3478e5;
     border-radius: 2px;
     padding: 0 11px;
-    color: #833e31;
+    color: #2869cf;
     background: #fff;
     cursor: pointer;
     font: inherit;
@@ -171,7 +171,7 @@
 .dashboard-error button:focus-visible,
 .dashboard-feedback button:focus-visible,
 .dashboard-activity__task:focus-visible {
-    outline: 2px solid #bb674e;
+    outline: 2px solid #3478e5;
     outline-offset: 3px;
 }
 

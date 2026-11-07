@@ -811,3 +811,9 @@ Usa este agente cuando:
 - Servicios de Application + Repositorios
 - API Services + Hooks en React
 - DI manual (sin assembly scanning)
+## Identidad visual privada EP002
+
+- Toda vista privada actual o futura de EP002, incluidos los placeholders, debe seguir la Home pública vigente en colores, marca/logos, estilos y fuentes. Usa como referencia normativa `mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`.
+- Conserva rutas, permisos, datos, contratos e interacciones funcionales existentes; la directriz no permite ampliar el alcance ni crear una arquitectura visual nueva.
+- Mantén una nota equivalente en los RF/RNF existentes o futuros, sin crear requisitos numerados nuevos.
+- No apliques el rediseño privado a `/`, `/login` o `/register`; conserva su apariencia y comportamiento propios.

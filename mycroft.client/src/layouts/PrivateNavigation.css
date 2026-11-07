@@ -13,7 +13,7 @@
     justify-content: center;
     border-bottom: 2px solid transparent;
     padding: 0 12px;
-    color: #627169;
+    color: #68778d;
     font-size: 13px;
     font-weight: 600;
     text-align: center;
@@ -23,15 +23,15 @@
 
 .private-navigation__link:hover,
 .private-navigation__link.is-active {
-    color: #245847;
+    color: #24364d;
 }
 
 .private-navigation__link.is-active {
-    border-bottom-color: #bb674e;
+    border-bottom-color: #3478e5;
 }
 
 .private-navigation__link:focus-visible {
-    outline: 2px solid #bb674e;
+    outline: 2px solid #3478e5;
     outline-offset: 2px;
 }
 
@@ -41,7 +41,7 @@
         width: 100%;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 0;
-        border-top: 1px solid #e0e6e0;
+        border-top: 1px solid #e6ebf2;
     }
 
     .private-navigation__link {

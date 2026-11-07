@@ -1,3 +1,8 @@
+## Identidad visual privada EP002
+
+- Para HU con vistas privadas EP002 actuales o futuras, incluidos placeholders, valida como referencia normativa de colores, marca/logos, estilos y fuentes la Home pública vigente (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`).
+- Comprueba que las tareas preserven rutas, permisos, datos, contratos e interacciones funcionales.
+- Exige una nota equivalente en los RF/RNF existentes o futuros cuando correspondan, sin crear requisitos numerados nuevos ni ampliar la funcionalidad.
 # Agent: Clarifier — Mycroft
 
 ## Identidad

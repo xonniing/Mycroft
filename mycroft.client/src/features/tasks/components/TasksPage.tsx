@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { AssigneeFilter } from './AssigneeFilter';
 import { useProjects } from '../hooks/useProjects';
 import { useTasks } from '../hooks/useTasks';
 import type {
@@ -53,7 +54,6 @@ export function TasksPage() {
         assigneeId: assigneeId ?? '',
         projectId: projectId ?? '',
     }));
-    const [assigneeError, setAssigneeError] = useState<string | null>(null);
 
     useEffect(() => {
         const normalized = new URLSearchParams(searchParams);
@@ -116,24 +116,16 @@ export function TasksPage() {
             assigneeId: assigneeId ?? '',
             projectId: projectId ?? '',
         });
-        setAssigneeError(null);
     }, [status, assigneeId, projectId]);
 
     function applyFilters(event: React.FormEvent<HTMLFormElement>): void {
         event.preventDefault();
-        const trimmedAssigneeId = filterForm.assigneeId.trim();
-        if (trimmedAssigneeId !== '' && !isGuid(trimmedAssigneeId)) {
-            setAssigneeError('Introduce un GUID válido para filtrar por persona asignada.');
-            return;
-        }
-
         const next = new URLSearchParams(searchParams);
         setOptionalParam(next, 'status', filterForm.status);
-        setOptionalParam(next, 'assigneeId', trimmedAssigneeId);
+        setOptionalParam(next, 'assigneeId', filterForm.assigneeId);
         setOptionalParam(next, 'projectId', filterForm.projectId);
         next.set('page', '1');
         setSearchParams(next);
-        setAssigneeError(null);
     }
 
     function clearFilters(): void {
@@ -144,7 +136,6 @@ export function TasksPage() {
         next.set('page', '1');
         setSearchParams(next);
         setFilterForm({ status: '', assigneeId: '', projectId: '' });
-        setAssigneeError(null);
     }
 
     function updateSorting(nextSortBy: TaskSortField, nextDirection: SortDirection): void {
@@ -187,17 +178,15 @@ export function TasksPage() {
                         ))}
                     </select>
                 </label>
-                <label className="tasks-filter-field assignee">
-                    Persona asignada (GUID)
-                    <input
-                        value={filterForm.assigneeId}
-                        onChange={event => setFilterForm(current => ({ ...current, assigneeId: event.target.value }))}
-                        aria-invalid={assigneeError !== null}
-                        aria-describedby={assigneeError === null ? undefined : 'assignee-filter-error'}
-                        placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-                        inputMode="text"
+                <div className="tasks-filter-field assignee">
+                    <AssigneeFilter
+                        selectedId={filterForm.assigneeId || null}
+                        onSelectionChange={userId => setFilterForm(current => ({
+                            ...current,
+                            assigneeId: userId ?? '',
+                        }))}
                     />
-                </label>
+                </div>
                 <label className="tasks-filter-field">
                     Proyecto
                     <select
@@ -215,11 +204,6 @@ export function TasksPage() {
                 <button className="tasks-filter-button secondary" type="button" onClick={clearFilters}>
                     Limpiar
                 </button>
-                {assigneeError !== null && (
-                    <span className="tasks-inline-error" id="assignee-filter-error" role="alert">
-                        {assigneeError}
-                    </span>
-                )}
             </form>
 
             {projectsQuery.isError && (

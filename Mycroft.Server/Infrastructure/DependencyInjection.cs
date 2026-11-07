@@ -43,6 +43,9 @@ public static class DependencyInjection
         services.AddScoped<ICommentQueryRepository, CommentQueryRepository>();
         services.AddScoped<IDashboardReadRepository, DashboardReadRepository>();
         services.AddScoped<IActivityFeedReadRepository, ActivityFeedReadRepository>();
+        services.AddScoped<IUserDirectoryReadRepository, UserDirectoryReadRepository>();
+        services.AddScoped<IOwnProfileRepository, OwnProfileRepository>();
+        services.AddScoped<IOwnProfileReadRepository, OwnProfileReadRepository>();
         services.AddScoped<ITaskRepository, TaskRepository>();
         services.AddScoped<ITaskReadRepository, TaskReadRepository>();
         services.AddScoped<IProjectReadRepository, ProjectReadRepository>();

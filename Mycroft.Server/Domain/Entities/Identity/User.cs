@@ -2,6 +2,8 @@ namespace Mycroft.Server.Domain.Entities.Identity;
 
 public sealed class User
 {
+    private const int MAX_FULL_NAME_LENGTH = 150;
+
     public Guid Id { get; private set; }
     public string Email { get; private set; }
     public string PasswordHash { get; private set; }
@@ -64,5 +66,24 @@ public sealed class User
     public void MarkDeleted()
     {
         IsDeleted = true;
+    }
+
+    /// <summary>
+    /// Changes the user's full name without modifying other identity fields.
+    /// </summary>
+    /// <param name="fullName">The required full name, up to 150 characters.</param>
+    public void ChangeFullName(string fullName)
+    {
+        if (string.IsNullOrWhiteSpace(fullName))
+        {
+            throw new ArgumentException("A user's full name is required.", nameof(fullName));
+        }
+
+        if (fullName.Length > MAX_FULL_NAME_LENGTH)
+        {
+            throw new ArgumentException("A user's full name cannot exceed 150 characters.", nameof(fullName));
+        }
+
+        FullName = fullName;
     }
 }

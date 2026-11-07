@@ -19,6 +19,8 @@ public static class DependencyInjection
     {
         services.AddScoped<IAuthenticationService, AuthenticationService>();
         services.AddScoped<IRegistrationService, RegistrationService>();
+        services.AddScoped<IUserDirectoryService, UserDirectoryService>();
+        services.AddScoped<IOwnProfileService, OwnProfileService>();
         services.AddScoped<ICommentService, CommentService>();
         services.AddScoped<IAttachmentService, AttachmentService>();
         services.AddScoped<IDashboardService, DashboardService>();
@@ -26,6 +28,7 @@ public static class DependencyInjection
 
         services.AddScoped<IValidator<LoginRequest>, LoginRequestValidator>();
         services.AddScoped<IValidator<RegisterRequest>, RegisterRequestValidator>();
+        services.AddScoped<IValidator<UpdateOwnProfileRequest>, UpdateOwnProfileRequestValidator>();
         services.AddScoped<IValidator<CreateCommentRequest>, CreateCommentRequestValidator>();
         services.AddScoped<IValidator<UpdateCommentRequest>, UpdateCommentRequestValidator>();
         services.AddScoped<IValidator<UploadAttachmentRequest>, UploadAttachmentRequestValidator>();

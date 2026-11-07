@@ -326,14 +326,14 @@ Crear el tipo, servicio y hook para cargar datos autenticados usando el token en
 Reemplazar el placeholder de `/dashboard` por un resumen compacto, con indicadores, feed ordenado y estados de carga, error y vacío. Cada fila presenta el snapshot del nombre visible histórico del actor conservado al producirse el evento, acción, tarea, título histórico y fecha, aunque la cuenta ya no esté disponible; no sustituirlo por una consulta posterior del actor. Los cambios de estado presentan también el estado anterior y el nuevo. Los timestamps se persisten y transportan en UTC; al presentar las fechas, se convierten a la zona horaria local detectada por el navegador. El borrado no enlaza a una tarea inexistente y las ediciones/borrados de comentario no aparecen como eventos. No renderizar el grid ni el KPI de sprint/hito.
 
 **Criterios de aceptación**:
-- [ ] Home presenta solo los KPIs de pendientes y bloqueadas y hasta cinco eventos de creación, asignación, cambio de estado, comentario nuevo y borrado lógico.
-- [ ] Cada evento muestra el snapshot del nombre visible histórico del actor, acción, tarea, título histórico y fecha; los cambios de estado muestran además estado anterior y nuevo.
-- [ ] La presentación del actor usa el nombre conservado en el evento y no depende de que su cuenta siga disponible ni de una consulta posterior.
-- [ ] Las fechas de los eventos se presentan convertidas a la zona horaria local detectada por el navegador.
-- [ ] Tareas existentes enlazadas navegan a su destino; un evento de tarea borrada conserva su título y no presenta un enlace inválido.
-- [ ] No se muestran eventos por editar o borrar comentarios.
-- [ ] La Home no simula eventos ni oculta errores como ausencia de datos.
-- [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
+- [x] Home presenta solo los KPIs de pendientes y bloqueadas y hasta cinco eventos de creación, asignación, cambio de estado, comentario nuevo y borrado lógico.
+- [x] Cada evento muestra el snapshot del nombre visible histórico del actor, acción, tarea, título histórico y fecha; los cambios de estado muestran además estado anterior y nuevo.
+- [x] La presentación del actor usa el nombre conservado en el evento y no depende de que su cuenta siga disponible ni de una consulta posterior.
+- [x] Las fechas de los eventos se presentan convertidas a la zona horaria local detectada por el navegador.
+- [x] Tareas existentes enlazadas navegan a su destino; un evento de tarea borrada conserva su título y no presenta un enlace inválido.
+- [x] No se muestran eventos por editar o borrar comentarios.
+- [x] La Home no simula eventos ni oculta errores como ausencia de datos.
+- [x] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
 **Contexto a leer**:
 - `.github/context/coding-standards.md`

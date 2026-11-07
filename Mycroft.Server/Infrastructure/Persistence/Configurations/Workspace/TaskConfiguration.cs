@@ -35,6 +35,9 @@ internal sealed class TaskConfiguration : IEntityTypeConfiguration<WorkspaceTask
             .HasConversion<byte>()
             .IsRequired();
 
+        builder.Property(task => task.EstimatedHours)
+            .IsRequired();
+
         builder.Property(task => task.ExternalId);
 
         builder.Property(task => task.ProjectId)

@@ -3,7 +3,17 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Mycroft.Server.Application.Ports.Identity;
 using Mycroft.Server.Domain.Repositories;
+using Mycroft.Server.Application.Ports;
+using Mycroft.Server.Application.Ports.Dashboard;
+using Mycroft.Server.Application.Ports.Tasks;
+using Mycroft.Server.Infrastructure.Attachments;
+using Mycroft.Server.Infrastructure.Persistence;
+using Mycroft.Server.Infrastructure.Persistence.Repositories.CoreTracking;
+using Mycroft.Server.Infrastructure.Persistence.Repositories.CrossCutting;
+using Mycroft.Server.Infrastructure.Persistence.Repositories.Workspace;
+using Mycroft.Server.Infrastructure.Repositories.Dashboard;
 using Mycroft.Server.Infrastructure.Repositories.Identity;
+using Mycroft.Server.Infrastructure.Repositories.Workspace;
 using Mycroft.Server.Infrastructure.Security;
 
 namespace Mycroft.Server.Infrastructure;
@@ -19,8 +29,27 @@ public static class DependencyInjection
             .Validate(IsJwtOptionsValid, "Valid JWT issuer, audience and RSA key configuration are required.")
             .ValidateOnStart();
 
+        services.AddOptions<AttachmentStorageOptions>()
+            .Bind(configuration.GetSection(AttachmentStorageOptions.SectionName))
+            .Validate(
+                options => !string.IsNullOrWhiteSpace(options.DirectoryPath),
+                "An attachment storage directory must be configured.")
+            .ValidateOnStart();
+
         services.AddScoped<IUserAuthenticationRepository, UserAuthenticationRepository>();
         services.AddScoped<IUserRegistrationRepository, UserRegistrationRepository>();
+        services.AddScoped<ICommentRepository, CommentRepository>();
+        services.AddScoped<IAttachmentRepository, AttachmentRepository>();
+        services.AddScoped<ICommentQueryRepository, CommentQueryRepository>();
+        services.AddScoped<IDashboardReadRepository, DashboardReadRepository>();
+        services.AddScoped<IActivityFeedReadRepository, ActivityFeedReadRepository>();
+        services.AddScoped<ITaskRepository, TaskRepository>();
+        services.AddScoped<ITaskReadRepository, TaskReadRepository>();
+        services.AddScoped<IProjectReadRepository, ProjectReadRepository>();
+        services.AddScoped<IAttachmentStorage, VolumeAttachmentStorage>();
+        services.AddSingleton<IAttachmentContentInspector, MagicNumberFileInspector>();
+        services.AddScoped<IActivityFeedRepository, ActivityFeedRepository>();
+        services.AddSingleton<IDbConnectionFactory, SqlConnectionFactory>();
         services.AddSingleton<IPasswordVerifier, BcryptPasswordVerifier>();
         services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
         services.AddSingleton<IJwtTokenService, JwtTokenService>();

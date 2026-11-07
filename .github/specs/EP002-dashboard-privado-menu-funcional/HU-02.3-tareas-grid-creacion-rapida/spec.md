@@ -65,6 +65,7 @@
 - [ ] CA-10: Una tarea creada inicia en estado `ToDo`.
 - [ ] CA-11: Si la organización no tiene proyectos, no se crea la tarea ni se habilita el envío.
 - [ ] CA-12: Los controles de filtro, orden y paginación mantienen estado accesible al navegar mediante URL.
+- [ ] CA-13: El grid muestra título, estado, horas estimadas y vencimiento; permite ordenar por `title`, `status`, `estimatedHours` y `dueDate`. El filtro `status` representa un único valor enum por URL/API y el filtro `assigneeId` se captura como GUID.
 
 ### Mockups / Referencias Visuales
 
@@ -87,6 +88,8 @@
 > Contrato HTTP aprobado por el PO (2026-11-06): `GET /api/v1/tasks` acepta los filtros `status`, `assigneeId`, `projectId`, `page`, `pageSize`, `sortBy` y `sortDirection`; `pageSize` no puede superar 50. Responde `200` con resultados paginados. Cuando no hay filtros, aplica los valores predeterminados de CA-2: tareas asignadas al usuario de la sesión en estados `ToDo`, `InProgress` e `InReview`. `GET /api/v1/projects` devuelve los proyectos de la organización autenticada o una lista vacía. `POST /api/v1/tasks` recibe `title`, `description`, `estimatedHours` y `projectId`; el actor, la organización y el assignee se derivan de la sesión, y responde `201`. Los errores aprobados son `400` por validación, `401` sin sesión y `404` cuando el proyecto no existe o no pertenece a la organización autenticada.
 
 > Decisión técnica aprobada el 2026-11-07 para HU-02.6: los elementos de `TaskListResponse.items` incluyen `id`, `title` y `status`, campos necesarios para identificar, mostrar y ubicar cada tarea en Kanban. El tablero reutiliza `GET /api/v1/tasks` con una consulta por cada estado y la paginación existente; al enviar `status`, no aplican los defaults de asignación/estados usados cuando no se especifican filtros. No se crea un repositorio de lectura duplicado y se mantiene el filtrado por `OrganizationId` en servidor.
+>
+> Decisión PO del 2026-11-07 para el grid: mostrar título, estado, horas estimadas y vencimiento; permitir orden ascendente/descendente por `title`, `status`, `estimatedHours` y `dueDate`. `status` es un único valor enum por URL/API. El filtro assignee acepta un GUID escrito por el usuario; no se añade un endpoint de directorio de usuarios.
 
 ## Ambigüedades Detectadas
 

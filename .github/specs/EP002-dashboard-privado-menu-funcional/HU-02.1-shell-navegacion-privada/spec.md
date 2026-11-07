@@ -53,7 +53,7 @@
 - [ ] CA-5: Cerrar sesión elimina la sesión en memoria y navega a `/login`.
 - [ ] CA-6: Las rutas privadas no muestran contenido a una persona no autenticada.
 - [ ] CA-7: La acción rápida de creación permanece disponible en Home, Tareas, Calendario y Control horario.
-- [ ] CA-8: La interfaz es utilizable en móvil y escritorio y conserva la dirección visual existente de acceso de Mycroft; no se proporcionó mockup.
+- [ ] CA-8: La interfaz conserva la dirección visual existente y es utilizable en un viewport móvil de 360×640 CSS px y escritorio de 1280×720 CSS px; no presenta desbordamiento horizontal, la navegación y las acciones de perfil/cerrar sesión son accesibles sin ocultar el contenido, y la ruta activa se identifica visualmente.
 
 ### Mockups / Referencias Visuales
 
@@ -67,6 +67,8 @@
 ### Notas del PO
 
 > El menú incluye Tareas, Calendario y Control horario. Las dos últimas son páginas «Próximamente». El icono de usuario debe ser funcional. Rutas confirmadas: `/dashboard`, `/tasks`, `/calendar`, `/time-tracking` y `/profile`. La creación rápida está disponible en todas las rutas del shell, incluidas las provisionales.
+>
+> Decisión PO del 2026-11-07 para CA-8: usar viewports CSS de 360×640 para móvil (referencia Android de 6–7 pulgadas) y 1280×720 para escritorio. En ambos no debe haber desbordamiento horizontal; navegación y acciones de perfil/cerrar sesión deben ser accesibles sin cubrir el contenido, y la ruta activa debe distinguirse visualmente.
 
 ## Ambigüedades Detectadas
 
@@ -84,4 +86,4 @@
 
 | # | Pregunta | Respuesta | Fecha |
 |---|----------|-----------|-------|
-| 1 | ¿Qué criterio visual verificable, breakpoint o referencia debe usarse para aceptar la responsividad de CA-8, dado que no hay mockup ni breakpoints aprobados? | — | — |
+| 1 | ¿Qué criterio visual verificable, breakpoint o referencia debe usarse para aceptar la responsividad de CA-8, dado que no hay mockup ni breakpoints aprobados? | Viewports CSS 360×640 móvil y 1280×720 escritorio; sin desbordamiento horizontal, navegación y acciones de perfil/cerrar sesión accesibles sin solapar contenido, y ruta activa identificable. | 2026-11-07 |

@@ -552,6 +552,19 @@ body:has(.auth-page) {
     text-align: left;
 }
 
+body:has(.private-app) {
+    min-width: 0;
+}
+
+#root:has(.private-app) {
+    display: block;
+    width: 100%;
+    min-height: 100svh;
+    border: 0;
+    padding: 0;
+    text-align: left;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

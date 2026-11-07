@@ -175,7 +175,7 @@ describe('AuthPage', () => {
             </AuthSessionProvider>,
         );
 
-        expect(await screen.findByRole('heading', { name: 'Acceso confirmado' })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument();
         expect(window.location.pathname).toBe('/dashboard');
     });
 });

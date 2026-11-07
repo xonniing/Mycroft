@@ -1,8 +1,13 @@
 ﻿import { AuthPage } from './features/auth/components/AuthPage';
 import { RegistrationPage } from './features/auth/components/RegistrationPage';
 import { PublicHomePage } from './features/publicHome/components/PublicHomePage';
-import { SessionDashboardPlaceholder } from './features/auth/components/SessionDashboardPlaceholder';
+import { CalendarPlaceholderPage } from './features/calendar/components/CalendarPlaceholderPage';
+import { DashboardHomePage } from './features/dashboard/components/DashboardHomePage';
+import { TimeTrackingPlaceholderPage } from './features/timeTracking/components/TimeTrackingPlaceholderPage';
+import { TaskHistoryPlaceholderPage } from './features/tasks/components/TaskHistoryPlaceholderPage';
+import { TasksPage } from './features/tasks/components/TasksPage';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { PrivateAppLayout } from './layouts/PrivateAppLayout';
 import { useAuthSession } from './shared/auth/AuthSessionContext';
 import './App.css';
 
@@ -23,7 +28,14 @@ function App() {
                     path="/register"
                     element={<RegistrationPage />}
                 />
-                <Route path="/dashboard" element={<SessionDashboardPlaceholder />} />
+                <Route element={<PrivateAppLayout />}>
+                    <Route path="/dashboard" element={<DashboardHomePage />} />
+                    <Route path="/tasks" element={<TasksPage />} />
+                    <Route path="/tasks/:taskId/history" element={<TaskHistoryPlaceholderPage />} />
+                    <Route path="/calendar" element={<CalendarPlaceholderPage />} />
+                    <Route path="/time-tracking" element={<TimeTrackingPlaceholderPage />} />
+                    <Route path="/profile" element={<section className="private-placeholder"><p>CUENTA</p><h1>Perfil</h1><p>Próximamente</p></section>} />
+                </Route>
                 <Route path="*" element={<Navigate to={isAuthenticated ? '/dashboard' : '/'} replace />} />
             </Routes>
         </BrowserRouter>

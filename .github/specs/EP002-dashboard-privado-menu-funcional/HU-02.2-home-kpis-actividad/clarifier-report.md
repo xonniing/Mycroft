@@ -1,11 +1,11 @@
 # Informe de Coherencia — HU-02.2 Home, KPIs y actividad
 
 ## Resumen Ejecutivo
-- Revisión de `spec.md`, `tasks.md`, instrucciones y contexto local disponible. Solo se actualiza este informe; no se ejecutan builds ni tests.
+- Revisión de `spec.md`, `tasks.md`, instrucciones y contexto local disponible. T06 se implementó y verificó el 2026-11-07.
 - Estado general: ✅ Sin bloqueantes de decisión. Las rutas y contratos base HTTP ya están incorporados en T04/T05; quedan tareas de implementación y verificación, no acuerdos pendientes.
 - Tareas: **10/10**; criterios de aceptación funcionales: **11/11** trazados. CA-12 se verifica aparte como criterio técnico del contrato HTTP; el CA-8 duplicado en la spec se trata como un mismo criterio.
 - Estimación: **10–20 h**. Archivos previstos: **20 crear, 5 modificar**.
-- Bloqueantes: **0**; advertencias: **4**; preguntas PO abiertas: **0**.
+- Bloqueantes de decisión: **0**; advertencias: **7**; preguntas PO abiertas: **0**.
 
 ## Trazabilidad CA → tareas
 | CA | Tareas / dependencia | Resultado |
@@ -34,12 +34,15 @@
 2. No hay global query filters implementados. Las tareas deben aplicar y probar explícitamente `OrganizationId` desde la sesión en cada puerto/repositorio de lectura, tal como especifican CA-9 y T01/T02/T08/T10.
 3. RNF02 mantiene el objetivo de TTFB <300 ms. T02 y T10 lo incluyen, pero el cumplimiento requiere medición bajo las condiciones de RNF02; una compilación no lo demuestra. La excepción de no usar réplica en el MVP está decidida y no elimina el objetivo de latencia.
 4. RF02 aún describe el grid en Home y el KPI de sprint/hito. La HU validada por PO los excluye y asigna el grid a Tareas; conviene alinear RF02 en una actualización documental independiente, sin bloquear esta HU.
+5. La línea de transición no muestra estados anterior/nuevo si el DTO devuelve alguno nulo; el contrato permite nulabilidad, por lo que conviene acordar una regla específica para `TaskStatusChanged` o presentar un fallback.
+6. El mismo error del resumen se renderiza en ambas tarjetas KPI; sería más claro mostrar un aviso único para el grupo de KPIs.
+7. No hay tests focalizados para los estados de error/vacío de `DashboardHomePage`. Además, `tasks.md` solo tiene marcados los criterios de T06, aunque este informe registra T01-T10 implementadas; sincronizar esas casillas con la evidencia de implementación.
 
 ## Bloqueantes de decisión (0)
 No se identifican. En particular, el contrato HTTP ya no es un gate: las rutas, autenticación, organización de sesión, respuestas exitosas y tratamiento de errores están incorporados en T04; T05 consume las dos rutas separadas.
 
 ## Trabajo de implementación pendiente
-Completar T01–T10, incluidas configuración/verificación de conexión, migración revisable sin aplicarla, persistencia transaccional de eventos, consultas Dapper, registros DI, integración UI y pruebas/mediciones exigidas por cada tarea. Estos elementos son trabajo técnico planificado, no preguntas PO ni bloqueantes de decisión del clarifier.
+Actualización del 2026-11-07: T01–T10 están implementadas. T06 presenta solo los dos KPIs y hasta cinco eventos; mantiene los estados de carga, error/reintento y vacío, muestra snapshot de actor, transición anterior/nueva, fecha local y no enlaza los borrados. La ruta privada `/tasks/{taskId}/history` fue aprobada por el PO y registrada en HU-02.6; su pantalla funcional queda para HU-02.6-T10. Build y lint pasan; la suite frontend completa pasa (57/57). Playwright confirmó ambos viewports con respuestas API interceptadas. La configuración efectiva de `ConnectionStrings:DefaultConnection` y la medición RNF02 requieren entorno; la migración del feed se generó, pero no se aplicó. No se añadieron pruebas backend específicas.
 
 ## Preguntas PO abiertas (0)
 No quedan preguntas abiertas al PO. La zona horaria local del navegador para presentar timestamps UTC y la conservación del nombre histórico del actor quedaron respondidas el 2026-11-06. La separación de rutas y contratos HTTP base también está acordada e incorporada en T04/T05.
@@ -47,4 +50,10 @@ No quedan preguntas abiertas al PO. La zona horaria local del navegador para pre
 ## Decisiones cerradas
 La actividad incluye creación, asignación, cambio de estado, comentario nuevo y borrado lógico; no genera eventos por editar o borrar comentarios. Se conservan el nombre visible histórico del actor, el título histórico y la fecha; solo los cambios de estado incluyen estado anterior/nuevo. El borrado no requiere enlace a una tarea inexistente. Los eventos se agregan en la misma transacción que la mutación de negocio, en una tabla append-only dedicada; `UserActionLogs` y `TaskSnapshot` v1 permanecen limitados a auditoría `SOFT_DELETE`. Las dos lecturas son independientes y autenticadas; la organización procede de la sesión. Nada de ello implica que la implementación esté completada.
 
-**Acción requerida:** ninguna decisión bloqueante. Continuar con las tareas de implementación y verificar tenant y rendimiento según los criterios definidos.
+**Acción requerida:** continuar con la pantalla funcional de historial en HU-02.6-T10. La ruta frontend acordada para enlaces desde Home es `/tasks/{taskId}/history`; la API sigue usando `GET /api/v1/tasks/{id}/history`.
+
+## Revisión de código (2026-11-07)
+
+- ✅ `dotnet build Mycroft.slnx`, `dotnet test tests/Unit/Mycroft.Server.UnitTests.csproj` (43/43), `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` pasan.
+- ⚠️ Se mantienen las advertencias de contrato nullable, mensaje de error duplicado y falta de tests focalizados anotadas arriba.
+- La verificación no aplicó migraciones ni comprobó conexión SQL efectiva.

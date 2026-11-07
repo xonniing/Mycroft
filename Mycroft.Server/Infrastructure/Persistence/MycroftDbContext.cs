@@ -26,6 +26,7 @@ public sealed class MycroftDbContext(DbContextOptions<MycroftDbContext> options)
     public DbSet<Attachment> Attachments => Set<Attachment>();
     public DbSet<UserAbsence> UserAbsences => Set<UserAbsence>();
     public DbSet<UserActionLog> UserActionLogs => Set<UserActionLog>();
+    public DbSet<ActivityFeedEvent> ActivityFeedEvents => Set<ActivityFeedEvent>();
     public DbSet<SystemLog> SystemLogs => Set<SystemLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

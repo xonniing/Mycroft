@@ -19,6 +19,18 @@ public interface ICommentRepository
     Task UpdateAsync(Comment comment, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Gets a comment within its organization for an authorized command.
+    /// </summary>
+    /// <param name="commentId">The comment identifier.</param>
+    /// <param name="organizationId">The organization identifier.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The tracked comment if it belongs to the organization; otherwise null.</returns>
+    Task<Comment?> GetByIdAsync(
+        Guid commentId,
+        Guid organizationId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Deletes a comment after its author has been authorized by the domain entity.
     /// </summary>
     /// <param name="comment">The comment whose deletion was authorized.</param>
@@ -33,5 +45,6 @@ public interface ICommentRepository
     /// <returns>The task's comments in chronological order.</returns>
     Task<IReadOnlyList<Comment>> GetByTaskIdAsync(
         Guid taskId,
+        Guid organizationId,
         CancellationToken cancellationToken = default);
 }

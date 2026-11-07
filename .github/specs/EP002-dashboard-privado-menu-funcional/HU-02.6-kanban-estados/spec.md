@@ -91,6 +91,8 @@
 
 > Decisión técnica aprobada el 2026-11-07 para CA-1/CA-6: el tablero usa `@dnd-kit/core` como única biblioteca de drag and drop, con sensores de puntero y teclado.
 
+> Decisión del PO del 2026-11-07 para los enlaces de actividad a historial: la ruta frontend privada de historial de tarea es `/tasks/{taskId}/history`. La API de historial conserva su ruta independiente `GET /api/v1/tasks/{id}/history`.
+
 ## Ambigüedades Detectadas
 
 | # | HU | Descripción | Estado |

@@ -210,8 +210,8 @@ Definir los contratos HTTP de aplicación para crear y consultar tareas, listar 
 - [ ] `CreateTaskRequest` contiene `title`, `description`, `estimatedHours` entero mayor que cero y `projectId`; no contiene `CreatedById`, `OrganizationId` ni assignee.
 - [ ] `TaskFilterRequest` expone `status`, `assigneeId`, `projectId`, `page`, `pageSize`, `sortBy` y `sortDirection`; `page` usa base 1 con default `1`, y `pageSize` default `50` y validación de rango hasta `50`.
 - [ ] Si no se especifican `status`, `assigneeId` ni `projectId`, el caso de uso aplica los defaults de CA-2: `assigneeId` del usuario autenticado y estados `ToDo`, `InProgress` e `InReview`; los filtros explícitos se combinan con AND.
-- [ ] `sortBy` solo acepta la allowlist declarada por `TaskFilterRequest` y soportada por las columnas ordenables existentes; `sortDirection` solo acepta `asc` o `desc`.
-- [ ] `TaskListResponse` declara `items`, `page`, `pageSize` y `totalCount`; cada elemento de `items` contiene `id`, `title` y `status`, además de los campos requeridos por el grid; `ProjectDto` expone solo `id` y `name`.
+- [ ] `sortBy` solo acepta `title`, `status`, `estimatedHours` o `dueDate`; `sortDirection` solo acepta `asc` o `desc`. `status` es un único valor enum por request.
+- [ ] `TaskListResponse` declara `items`, `page`, `pageSize` y `totalCount`; cada elemento de `items` contiene `id`, `title`, `status`, `estimatedHours` y `dueDate`; `ProjectDto` expone solo `id` y `name`.
 - [ ] La validación de `CreateTaskRequest` exige título, descripción, proyecto y horas estimadas enteras mayores que cero; la inexistencia o pertenencia organizacional del proyecto se resuelve como 404, no como error de validación 400.
 - [ ] Servicio/validadores se registran explícitamente.
 - [ ] `dotnet build Mycroft.slnx` termina sin errores.
@@ -331,6 +331,7 @@ Implementar los tipos y llamadas autenticadas para `GET /api/v1/tasks`, `GET /ap
 - [ ] Tipos son explícitos y no usan `any`.
 - [ ] El cliente usa las rutas aprobadas y nombres exactos de parámetros; todos los filtros, orden y paginación integran la query key.
 - [ ] El tipo de listado declara `items`, `page`, `pageSize` y `totalCount`; cada elemento de `items` declara `id`, `title` y `status`, además de los demás campos requeridos por el grid; `page` es 1-based, default `1`, y `pageSize` default `50` y máximo `50`.
+- [ ] El tipo de fila declara `id`, `title`, `status`, `estimatedHours` y `dueDate`; `status` es un único valor y `sortBy` solo permite `title`, `status`, `estimatedHours` o `dueDate`.
 - [ ] `useProjects` consume `GET /api/v1/projects` y tipa una lista `id`/`name`, incluida la lista vacía.
 - [ ] La creación envía solo `title`, `description`, `estimatedHours` y `projectId`, sin actor, assignee ni tenant controlables por cliente.
 - [ ] Los errores 400, 401 y 404 se conservan como errores tipados/accionables para la UI, con detalle de validación cuando exista; las llamadas usan los contratos HTTP aprobados para esta HU.
@@ -363,7 +364,8 @@ Construir la vista de tabla RF08 con TanStack Table y React Router. Los parámet
 - [ ] La ruta `/tasks` muestra el grid reutilizable y no duplica el grid en Home.
 - [ ] Filtros de estado, assignee y proyecto se reflejan en URL y el cliente envía `status`, `assigneeId` y `projectId` con semántica AND.
 - [ ] La paginación es 1-based, empieza en `page=1`, usa `pageSize=50` como default, nunca solicita más de 50 y presenta los campos `page`, `pageSize` y `totalCount` de la respuesta.
-- [ ] Hay estados de carga, error, vacío y datos; la ordenación envía `sortBy`/`sortDirection` y solo ofrece campos de la allowlist soportada por API.
+- [ ] Hay estados de carga, error, vacío y datos; las columnas son título, estado, horas estimadas y vencimiento; la ordenación envía `sortBy`/`sortDirection` y solo ofrece `title`, `status`, `estimatedHours` y `dueDate`.
+- [ ] El filtro assignee captura un GUID y conserva su valor en la URL; no depende de un endpoint de directorio de usuarios.
 - [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
 **Contexto a leer**:

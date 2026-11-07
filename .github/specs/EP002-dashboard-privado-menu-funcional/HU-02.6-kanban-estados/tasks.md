@@ -416,13 +416,13 @@ Integrar en `TasksPage` el grid RF08 y el tablero Kanban dentro de `/tasks`, usa
 Agregar desde el ticket un botón que navegue a una vista separada del historial del mismo ticket. Consumir `GET /api/v1/tasks/{id}/history`, definido en T13, mediante el servicio frontend; la consulta combina las fuentes y contrato definidos en T11-T12. La vista presenta exactamente los cinco tipos aprobados para el feed de HU-02.2: creación, cambio de estado, asignación, comentario nuevo y borrado lógico. Cada evento muestra actor, acción, tarea, título histórico y fecha; el cambio de estado muestra estado anterior/nuevo y, al entrar en `Blocked`, el motivo histórico de CA-10. No incluir edición ni borrado de comentarios ni otros tipos de evento.
 
 **Criterios de aceptación**:
-- [ ] Cada ticket expone un botón accesible que navega a una vista separada asociada al mismo ticket, usando el enrutamiento privado acordado; esta tarea no fija una URL.
+- [ ] Cada ticket expone un botón accesible que navega a `/tasks/{taskId}/history`, la ruta frontend privada aprobada por el PO, asociada al mismo ticket.
 - [ ] La vista presenta exactamente creación, cambio de estado, asignación, comentario nuevo y borrado lógico; no presenta edición ni borrado de comentarios ni otros tipos.
 - [ ] Cada evento presenta actor, acción, tarea, título histórico y fecha; los cambios de estado presentan el estado anterior y el nuevo.
 - [ ] Cada transición a `Blocked` presenta su motivo histórico de CA-10, incluso si el ticket ya salió de ese estado.
 - [ ] El tipo frontend refleja el contrato de eventos de Application, incluidos estado anterior/nuevo y motivo solo para los cambios de estado que correspondan.
 - [ ] La pantalla consulta `GET /api/v1/tasks/{id}/history` usando el `TaskId` del ticket; el endpoint y la consulta Dapper se implementan en T11-T13.
-- [ ] El botón navega a una vista separada asociada al ticket mediante el enrutamiento privado acordado; no se inventa una ruta API distinta ni se agregan tipos de evento.
+- [ ] El botón navega a una vista separada asociada al ticket en `/tasks/{taskId}/history`; la API sigue siendo `GET /api/v1/tasks/{id}/history` y no se agregan tipos de evento.
 - [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
 **Contexto a leer**:

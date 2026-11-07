@@ -11,8 +11,11 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ConnectionStrings__DefaultConnection=${MYCROFT_CONNECTION_STRING}
+      - AttachmentStorage__DirectoryPath=/app/attachments
     depends_on:
       - sqlserver
+    volumes:
+      - attachment-data:/app/attachments
 
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
@@ -25,4 +28,5 @@ services:
       - sqlserver-data:/var/opt/mssql
 
 volumes:
+  attachment-data:
   sqlserver-data:

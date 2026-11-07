@@ -7,7 +7,7 @@
 - Archivos a modificar: 2
 - Estimación total: 4-8 horas
 - Advertencia de contexto: no existen `.github/context/database.md`, `.github/context/dependency-injection.md`, `.github/context/frontend-architecture.md` ni `.github/context/frontend-standards.md`; existe `.github/context/database/` con diccionarios modulares. Usar `architecture.md`, `coding-standards.md` y el código frontend como autoridad.
-- Pregunta abierta: el PO aún no ha definido un criterio visual/breakpoint verificable para CA-8; no inventar breakpoints ni mockups.
+- Decisión PO del 2026-11-07: CA-8 se verifica en viewports CSS 360×640 móvil y 1280×720 escritorio, sin desbordamiento horizontal, con navegación y acciones de perfil/cerrar sesión accesibles sin solapar contenido y ruta activa identificable.
 
 ## Trazabilidad de criterios
 | Criterio | Tareas |
@@ -41,10 +41,10 @@
 Reemplazar la ruta privada provisional como destino final por un layout autenticado compartido para `/dashboard`, `/tasks`, `/calendar`, `/time-tracking` y `/profile`. Conservar el comportamiento de redirección al login cuando no existe sesión. No mover ni duplicar `AuthSessionProvider`.
 
 **Criterios de aceptación**:
-- [ ] Todas las rutas privadas se renderizan dentro del layout autenticado.
-- [ ] Una sesión ausente redirige a `/login` sin montar el contenido privado.
-- [ ] La navegación pública y las redirecciones de `/` y `/login` siguen respetando el estado de sesión.
-- [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
+- [x] Todas las rutas privadas se renderizan dentro del layout autenticado.
+- [x] Una sesión ausente redirige a `/login` sin montar el contenido privado.
+- [x] La navegación pública y las redirecciones de `/` y `/login` siguen respetando el estado de sesión.
+- [x] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -70,10 +70,10 @@ Reemplazar la ruta privada provisional como destino final por un layout autentic
 Agregar Home, Tareas, Calendario y Control horario en el orden aprobado, con ruta y estado activo accesibles. Reservar en el layout la posición de la acción global Nueva tarea, cuya implementación pertenece a HU-02.3.
 
 **Criterios de aceptación**:
-- [ ] Los destinos son `/dashboard`, `/tasks`, `/calendar` y `/time-tracking`, en ese orden.
-- [ ] La ruta actual queda identificada visualmente y mediante semántica accesible.
-- [ ] El layout deja disponible el punto de integración de Nueva tarea sin duplicar su estado o comportamiento.
-- [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
+- [x] Los destinos son `/dashboard`, `/tasks`, `/calendar` y `/time-tracking`, en ese orden.
+- [x] La ruta actual queda identificada visualmente y mediante semántica accesible.
+- [x] El layout deja disponible el punto de integración de Nueva tarea sin duplicar su estado o comportamiento.
+- [x] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
 **Contexto a leer**:
 - `.github/context/coding-standards.md`
@@ -97,10 +97,10 @@ Agregar Home, Tareas, Calendario y Control horario en el orden aprobado, con rut
 Implementar el control de usuario con acceso a `/profile` y cierre de sesión. Reutilizar `useAuthSession().logout`; no persistir ni duplicar el token.
 
 **Criterios de aceptación**:
-- [ ] El botón de usuario tiene nombre accesible y abre/cierra su menú de forma utilizable con teclado.
-- [ ] El menú ofrece navegación a `/profile` y Cerrar sesión.
-- [ ] Cerrar sesión elimina la sesión en memoria y navega a `/login`.
-- [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
+- [x] El botón de usuario tiene nombre accesible y abre/cierra su menú de forma utilizable con teclado.
+- [x] El menú ofrece navegación a `/profile` y Cerrar sesión.
+- [x] Cerrar sesión elimina la sesión en memoria y navega a `/login`.
+- [x] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
 **Contexto a leer**:
 - `.github/context/coding-standards.md`
@@ -121,13 +121,13 @@ Implementar el control de usuario con acceso a `/profile` y cierre de sesión. R
 - Modificar: `mycroft.client/src/App.tsx`
 
 **Descripción**:
-Implementar los destinos `/calendar` y `/time-tracking` como páginas privadas que muestran «Próximamente» y conservan el layout. Mantener textos de interfaz en español y dirección visual existente; no inventar breakpoints ni criterio visual no aprobado por el PO.
+Implementar los destinos `/calendar` y `/time-tracking` como páginas privadas que muestran «Próximamente» y conservan el layout. Mantener textos de interfaz en español y la dirección visual existente.
 
 **Criterios de aceptación**:
-- [ ] Ambas rutas muestran el estado provisional dentro del shell autenticado.
-- [ ] No presentan datos funcionales simulados.
-- [ ] La verificación de CA-8 usa el criterio visual que apruebe el PO; no se fijan breakpoints o mockups por inferencia.
-- [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
+- [x] Ambas rutas muestran el estado provisional dentro del shell autenticado.
+- [x] No presentan datos funcionales simulados.
+- [x] CA-8 se verifica en viewports CSS 360×640 y 1280×720: sin desbordamiento horizontal, navegación y acciones de perfil/cerrar sesión accesibles sin solapar contenido, y ruta activa identificable.
+- [x] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
 **Contexto a leer**:
 - `.github/context/coding-standards.md`

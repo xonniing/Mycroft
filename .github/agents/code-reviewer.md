@@ -1,3 +1,8 @@
+## Identidad visual privada EP002
+
+- Revisa que las vistas privadas actuales y futuras de EP002, incluidos placeholders, sigan la Home pública vigente en colores, marca/logos, estilos y fuentes (`PublicHomePage.css`/`PublicHomePage.tsx`).
+- Comprueba que se preserven rutas, permisos, datos, contratos e interacciones, y que `/`, `/login` y `/register` mantengan su diseño propio.
+- Verifica que los RF/RNF existentes o futuros conserven la nota normativa sin IDs nuevos ni cambios funcionales ajenos.
 # Agent: code-reviewer — Mycroft
 
 ## Identidad

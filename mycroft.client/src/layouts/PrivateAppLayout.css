@@ -1,20 +1,35 @@
 .private-app {
+    --private-ink: #24364d;
+    --private-blue: #3478e5;
+    --private-blue-soft: #e8f1ff;
+    --private-yellow: #f2d979;
+    --private-coral: #efa58e;
+    --private-paper: #fff;
+    --private-muted: #68778d;
+    --private-line: #e4eaf2;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     min-height: 100svh;
-    color: #233a32;
+    color: var(--private-ink);
+    background: var(--private-paper);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     text-align: left;
 }
 
 .private-header {
     display: grid;
-    width: min(100%, 1440px);
-    min-height: 74px;
+    width: 100%;
+    min-width: 0;
+    min-height: 82px;
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
     gap: clamp(16px, 3vw, 40px);
     margin: 0 auto;
-    border-bottom: 1px solid #d5ded6;
-    padding: 10px clamp(16px, 3vw, 36px);
-    background: rgba(251, 252, 249, 0.94);
+    border-bottom: 1px solid #e6ebf2;
+    padding: 10px clamp(22px, 5vw, 64px);
+    background: var(--private-paper);
 }
 
 .private-brand {
@@ -22,9 +37,9 @@
     min-width: max-content;
     align-items: center;
     gap: 10px;
-    color: #25443a;
-    font-size: 11px;
-    font-weight: 800;
+    color: var(--private-ink);
+    font-size: 12px;
+    font-weight: 700;
     text-decoration: none;
 }
 
@@ -32,21 +47,24 @@
     display: grid;
     width: 34px;
     height: 34px;
-    border: 1px solid #285847;
-    color: #285847;
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: 21px;
-    font-weight: 400;
+    border: 0;
+    border-radius: 9px;
+    color: #fff;
+    background: linear-gradient(145deg, #4b8cf0, #2869cf 78%);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
     place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 3px 8px rgba(52, 120, 229, 0.2);
 }
 
 .private-brand__divider {
     padding: 0 4px;
-    color: #bb674e;
+    color: var(--private-coral);
 }
 
 .private-content {
-    width: min(100%, 1440px);
+    width: 100%;
     min-width: 0;
     margin: 0 auto;
 }
@@ -62,22 +80,32 @@
 }
 
 .private-placeholder > p:first-child {
-    color: #9a5c43;
+    color: #5476a9;
     font-size: 11px;
     font-weight: 700;
 }
 
 .private-placeholder h1 {
     margin: 10px 0;
-    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--private-ink);
     font-size: 32px;
-    font-weight: 400;
+    font-weight: 600;
     letter-spacing: 0;
 }
 
-.private-placeholder > p:last-child {
-    color: #68776e;
+.private-placeholder > p:last-of-type {
+    color: var(--private-muted);
     font-size: 14px;
+}
+
+.private-placeholder > a {
+    display: inline-block;
+    margin-top: 12px;
+    color: var(--private-blue);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .private-toast {
@@ -89,9 +117,9 @@
     max-width: calc(100vw - 32px);
     align-items: center;
     gap: 16px;
-    border-left: 4px solid #bb674e;
+    border-left: 4px solid var(--private-coral);
     padding: 12px 14px;
-    color: #233a32;
+    color: var(--private-ink);
     background: #fff;
     box-shadow: 0 8px 28px rgba(28, 48, 43, 0.18);
     font-size: 13px;
@@ -108,8 +136,9 @@
 }
 
 .private-toast button:focus-visible,
-.private-brand:focus-visible {
-    outline: 3px solid #bb674e;
+.private-brand:focus-visible,
+.private-placeholder > a:focus-visible {
+    outline: 3px solid var(--private-blue);
     outline-offset: 3px;
 }
 

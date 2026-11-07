@@ -411,3 +411,8 @@ Parámetros esperados:
 ---
 
 **Última actualización**: 20 de agosto de 2026
+## Identidad visual privada EP002
+
+- Descompón trabajo de vistas privadas de EP002, incluidas vistas futuras y placeholders, para seguir la referencia vigente de Home pública (`PublicHomePage.css`/`PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes.
+- Exige conservar una nota equivalente en RF/RNF existentes y futuros, sin generar IDs o requisitos nuevos.
+- Preserva rutas, permisos, datos, contratos e interacciones funcionales; no amplíes la spec ni impongas una arquitectura visual nueva.

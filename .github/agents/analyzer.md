@@ -36,7 +36,7 @@ Eres un analista funcional experto. Tu trabajo es analizar documentos de especif
 ### Contexto requerido
 
 - Documento del PO (proporcionado por el usuario)
-- `.github/specs/_index.md` — Para saber la estructura general del backlog
+- El `spec.md` y `tasks.md` locales de la HU; no se presupone un índice global del backlog.
 
 ### Output esperado
 
@@ -48,3 +48,8 @@ Usa este agente cuando:
 - Recibes un nuevo documento de especificación del PO
 - Necesitas estructurar requisitos funcionales
 - Quieres detectar gaps antes de descomponer en tareas
+## Identidad visual privada EP002
+
+- Cuando una HU describa vistas privadas de EP002, incluidos placeholders actuales o futuros, conserva como referencia normativa de colores, marca/logos, estilos y fuentes la Home pública vigente en `mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`.
+- Mantén una nota equivalente en los RF/RNF existentes o futuros que correspondan, sin crear requisitos numerados nuevos.
+- No alteres rutas, permisos ni flujos funcionales, ni apliques esta directriz a la apariencia propia de `/`, `/login` o `/register`.

@@ -120,3 +120,9 @@ Para obtener detalles de formato completos, lee [.github/context/coding-standard
 - **Comentarios internos**: Español para agilizar la lectura dentro del equipo de desarrollo.
 - **Logs y excepciones**: Inglés técnico (facilidad de auditoría y telemetría en producción).
 - **Documentación general**: Español.
+## Identidad visual privada EP002
+
+- Las vistas privadas actuales y futuras de EP002, incluidos sus placeholders, siguen la identidad visual vigente de la Home pública en colores, marca/logos, estilos y fuentes. La referencia normativa es `mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`.
+- Conserva las rutas, permisos, datos, contratos e interacciones funcionales definidos. Esta regla visual no autoriza ampliar el alcance ni crear requisitos funcionales.
+- Al crear o actualizar cualquier `.github/agents/*.md`, conserva esta directriz. Mantén también una nota equivalente en todos los RF/RNF existentes y futuros, sin crear IDs ni RF/RNF nuevos.
+- La directriz aplica solo a las vistas privadas de EP002; `/`, `/login` y `/register` conservan su apariencia y comportamiento propios.

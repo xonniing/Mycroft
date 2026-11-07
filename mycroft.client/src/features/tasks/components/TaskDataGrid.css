@@ -1,6 +1,7 @@
 .tasks-page {
     width: 100%;
     padding: 28px clamp(16px, 3vw, 36px) 40px;
+    color: var(--private-ink);
     text-align: left;
     box-sizing: border-box;
 }
@@ -11,18 +12,19 @@
     justify-content: space-between;
     gap: 20px;
     padding-bottom: 20px;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--private-line);
 }
 
 .tasks-page-header h1 {
     margin: 0;
+    color: var(--private-ink);
     font-size: 30px;
     line-height: 1.15;
 }
 
 .tasks-page-header p {
     margin-top: 6px;
-    color: var(--text);
+    color: var(--private-muted);
     font-size: 14px;
 }
 
@@ -32,14 +34,14 @@
     align-items: end;
     gap: 12px;
     padding: 20px 0;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--private-line);
 }
 
 .tasks-filter-field {
     display: grid;
     gap: 6px;
     min-width: 0;
-    color: var(--text-h);
+    color: var(--private-ink);
     font-size: 13px;
     font-weight: 600;
 }
@@ -50,10 +52,10 @@
     min-width: 0;
     height: 40px;
     padding: 0 11px;
-    border: 1px solid var(--border);
+    border: 1px solid #d5dfec;
     border-radius: 4px;
-    background: var(--bg);
-    color: var(--text-h);
+    background: #fff;
+    color: var(--private-ink);
     font: inherit;
     font-weight: 400;
     box-sizing: border-box;
@@ -64,17 +66,17 @@
 .tasks-filter-button:focus-visible,
 .task-grid th button:focus-visible,
 .tasks-pagination button:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--private-blue);
     outline-offset: 2px;
 }
 
 .tasks-filter-button {
     min-height: 40px;
     padding: 0 14px;
-    border: 1px solid var(--text-h);
+    border: 1px solid var(--private-blue);
     border-radius: 4px;
-    background: var(--text-h);
-    color: var(--bg);
+    background: var(--private-blue);
+    color: #fff;
     font: inherit;
     font-size: 14px;
     font-weight: 600;
@@ -83,7 +85,7 @@
 
 .tasks-filter-button.secondary {
     background: transparent;
-    color: var(--text-h);
+    color: var(--private-blue);
 }
 
 .tasks-filter-button:hover {
@@ -96,13 +98,13 @@
     justify-content: space-between;
     gap: 12px;
     min-height: 52px;
-    color: var(--text);
+    color: var(--private-muted);
     font-size: 14px;
 }
 
 .tasks-feedback.error,
 .tasks-inline-error {
-    color: #a32626;
+    color: #9c4a3e;
 }
 
 .tasks-inline-error {
@@ -114,7 +116,7 @@
 .tasks-feedback button {
     border: 0;
     background: transparent;
-    color: var(--accent);
+    color: #2869cf;
     font: inherit;
     text-decoration: underline;
     cursor: pointer;
@@ -123,8 +125,8 @@
 .task-grid-scroll {
     width: 100%;
     overflow-x: auto;
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
+    border-top: 1px solid var(--private-line);
+    border-bottom: 1px solid var(--private-line);
 }
 
 .task-grid {
@@ -139,13 +141,13 @@
 .task-grid td {
     height: 48px;
     padding: 8px 12px;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--private-line);
     box-sizing: border-box;
 }
 
 .task-grid th {
-    background: color-mix(in srgb, var(--border) 28%, var(--bg));
-    color: var(--text);
+    background: #f4f7fc;
+    color: var(--private-muted);
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
@@ -167,7 +169,7 @@
 }
 
 .task-grid-sort-state {
-    color: var(--text-h);
+    color: var(--private-ink);
     font-size: 10px;
     font-weight: 400;
     text-transform: uppercase;
@@ -178,12 +180,12 @@
 }
 
 .task-grid tbody tr:hover {
-    background: color-mix(in srgb, var(--accent) 5%, var(--bg));
+    background: color-mix(in srgb, var(--private-blue) 5%, var(--private-paper));
 }
 
 .task-grid-empty {
     height: 88px !important;
-    color: var(--text);
+    color: var(--private-muted);
     text-align: center !important;
 }
 
@@ -193,17 +195,17 @@
     justify-content: flex-end;
     gap: 14px;
     padding-top: 16px;
-    color: var(--text);
+    color: var(--private-muted);
     font-size: 13px;
 }
 
 .tasks-pagination button {
     min-width: 36px;
     min-height: 36px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--private-line);
     border-radius: 4px;
-    background: var(--bg);
-    color: var(--text-h);
+    background: #fff;
+    color: var(--private-ink);
     cursor: pointer;
 }
 

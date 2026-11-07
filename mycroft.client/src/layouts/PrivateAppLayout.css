@@ -1,0 +1,159 @@
+.private-app {
+    min-height: 100svh;
+    color: #233a32;
+    text-align: left;
+}
+
+.private-header {
+    display: grid;
+    width: min(100%, 1440px);
+    min-height: 74px;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: clamp(16px, 3vw, 40px);
+    margin: 0 auto;
+    border-bottom: 1px solid #d5ded6;
+    padding: 10px clamp(16px, 3vw, 36px);
+    background: rgba(251, 252, 249, 0.94);
+}
+
+.private-brand {
+    display: inline-flex;
+    min-width: max-content;
+    align-items: center;
+    gap: 10px;
+    color: #25443a;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.private-brand__mark {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #285847;
+    color: #285847;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 21px;
+    font-weight: 400;
+    place-items: center;
+}
+
+.private-brand__divider {
+    padding: 0 4px;
+    color: #bb674e;
+}
+
+.private-content {
+    width: min(100%, 1440px);
+    min-width: 0;
+    margin: 0 auto;
+}
+
+.private-header__actions {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+}
+
+.private-placeholder {
+    padding: 40px clamp(16px, 3vw, 36px);
+}
+
+.private-placeholder > p:first-child {
+    color: #9a5c43;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.private-placeholder h1 {
+    margin: 10px 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+.private-placeholder > p:last-child {
+    color: #68776e;
+    font-size: 14px;
+}
+
+.private-toast {
+    position: fixed;
+    z-index: 20;
+    top: 16px;
+    right: 16px;
+    display: flex;
+    max-width: calc(100vw - 32px);
+    align-items: center;
+    gap: 16px;
+    border-left: 4px solid #bb674e;
+    padding: 12px 14px;
+    color: #233a32;
+    background: #fff;
+    box-shadow: 0 8px 28px rgba(28, 48, 43, 0.18);
+    font-size: 13px;
+}
+
+.private-toast button {
+    min-width: 32px;
+    min-height: 32px;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+    font-size: 20px;
+}
+
+.private-toast button:focus-visible,
+.private-brand:focus-visible {
+    outline: 3px solid #bb674e;
+    outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    .private-header {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 8px 12px;
+        padding: 10px 14px;
+    }
+
+    .private-header > .private-navigation {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .private-header > .user-menu {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .private-header__actions {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .private-brand {
+        min-width: 0;
+        font-size: 10px;
+    }
+
+    .private-brand > span:last-child {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .private-brand__mark {
+        width: 30px;
+        height: 30px;
+        font-size: 18px;
+    }
+
+    .private-content {
+        padding-bottom: 20px;
+    }
+}

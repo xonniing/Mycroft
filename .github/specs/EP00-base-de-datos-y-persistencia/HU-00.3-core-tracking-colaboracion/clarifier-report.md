@@ -83,12 +83,15 @@ Los contextos separados `.github/context/database.md`, `dependency-injection.md`
 | Estado | Tareas | Evidencia o gap principal |
 |---|---|---|
 | Completa por revisión estática | T01-T04 | Entidades Domain para imputación, comentarios, adjuntos y ausencias. |
-| Pendiente | T05-T09 | Orquestación de tracking/ausencias/comentarios/adjuntos y registro de Application; depende en parte de `ICurrentUser` de HU-00.5. |
+| Pendiente | T05-T06 | Orquestación de imputaciones/ausencias y zona horaria; no se encontraron los servicios correspondientes. |
+| Completa por revisión estática | T07-T08 | Servicios de Comments y Attachments, validación de autoría/carga y persistencia de adjuntos están presentes. |
+| Parcial | T09 | Application registra Comments/Attachments, pero faltan los servicios y registros de TimeEntry/UserAbsence. |
 | Completa por revisión estática | T10-T14 | Claves candidatas y configuraciones EF Core para las cuatro tablas de Core Tracking. |
 | Parcial | T15-T16 | Lock/transacción y repositorio existen; faltan prueba SQL Server reproducible y la traducción completa del conflicto a HTTP 409. |
-| Pendiente | T18 | Falta query Dapper del hilo de comentarios y fábrica SQL. |
+| Completa por revisión estática | T18 | Repositorios EF de comandos y query Dapper del hilo, con proyección `FullName` y fábrica SQL compartida. |
 | Completa por revisión estática | T17, T19 | Repositorio de ausencias y repositorio de metadatos de adjuntos. La concurrencia de ausencias sigue pendiente de prueba SQL. |
-| Pendiente | T20-T21 | Falta storage persistente, inspección de firmas Magic Number y registro explícito de Infrastructure. |
+| Completa por revisión estática | T20 | Storage en volumen persistente, opciones e inspector de firmas Magic Number presentes; falta prueba específica de integración. |
+| Parcial | T21 | Hay registros explícitos para Comments, Attachments, Dashboard y Tasks; faltan los bindings de Core Tracking para TimeEntry/UserAbsence. |
 | Completa como artefacto | T22 | Migración, Designer, snapshot y script generados y revisados estáticamente; no aplicados ni verificados en SQL Server/CI. |
 | Pendiente | T23-T24 | APIs y flujos HTTP de tracking, comentarios y adjuntos; dependen de Application y, para el actor autenticado, de HU-00.5. |
 | Pendiente | T25-T26 | Interfaces frontend de imputaciones/ausencias y colaboración/adjuntos. |
@@ -96,7 +99,7 @@ Los contextos separados `.github/context/database.md`, `dependency-injection.md`
 | Completa por revisión documental | T32 | El diccionario ya declara CLR `DateOnly` y SQL `DATE`. |
 | Pendiente | T33-T35 | Configuración Vitest y pruebas de los flujos frontend. |
 
-**Balance:** 13 completas por revisión estática/documental, 2 parciales y 20 pendientes. Este balance no equivale al cierre de HU-00.3: CA-4 y CA-5 requieren evidencia reproducible que todavía no existe.
+**Balance actualizado (2026-11-07):** 17 completas por revisión estática/documental, 4 parciales y 15 pendientes. Este balance no equivale al cierre de HU-00.3: CA-4 y CA-5 requieren evidencia reproducible que todavía no existe.
 
 ### Bloqueos y validación
 
@@ -124,3 +127,15 @@ Los contextos separados `.github/context/database.md`, `dependency-injection.md`
 - ✅ La API y Compose no aplican migraciones automáticamente.
 
 **Bloqueantes de planificación para este cambio:** 0. T36 queda pendiente de implementación. No se ejecutaron builds, tests, comandos EF ni migraciones; la base local no se inició ni modificó.
+
+---
+
+## Actualización de implementación (2026-11-07)
+
+- ✅ Implementados los comandos EF y la query Dapper de Comments de T18, con filtro explícito por `OrganizationId`, proyección `FullName` y reutilización de la fábrica `IDbConnectionFactory` compartida con `EP02-HU02.3-T05`.
+- ✅ Implementados el contrato append y persistencia EF del feed requeridos para producir eventos al crear comentarios; comentario y evento se guardan en el mismo `MycroftDbContext`/`SaveChanges`.
+- ✅ Implementados servicio de Comments, validación de autoría, manejo de adjuntos con storage persistente y limpieza idempotente previa al borrado SQL. Las rutas HTTP y el mapeo de propiedad a `403` siguen pendientes de T23-T24.
+- ✅ Generada la migración `AddActivityFeedEvent` y actualizado el snapshot. No se aplicó a ninguna base de datos.
+- ⚠️ No fue posible verificar una conexión SQL efectiva: `ConnectionStrings:DefaultConnection` y `CONNECTION_STRING` no están configuradas en este entorno. El código usa la clave compartida y no introduce una cadena alternativa.
+- ✅ `dotnet build Mycroft.slnx` pasó; `dotnet test tests/Unit/Mycroft.Server.UnitTests.csproj` pasó (43/43). No existen pruebas específicas de Comments/feed/adjuntos, por lo que su comportamiento de integración y SQL permanece sin verificar.
+- ⚠️ La tabla de estado por tarea de esta auditoría sustituye el estado anterior fechado 2026-10-17 para T07-T09, T18 y T20-T21; las casillas individuales de `tasks.md` aún requieren reconciliación con esta evidencia.

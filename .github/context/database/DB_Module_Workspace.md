@@ -37,6 +37,7 @@ Unidad fundamental de trabajo. Almacena metadata de sincronización y auditoría
 | **`Title`** | `NVARCHAR(255)` | Not Null | Título de la tarea. |
 | **`Description`** | `NVARCHAR(MAX)` | Nullable | Contenido en Markdown (RF 03). |
 | **`Status`** | `TINYINT` | Not Null | Smart Enum: ToDo, InProgress, InReview, Done, Blocked. |
+| **`EstimatedHours`** | `INT` | Not Null, > 0 | Esfuerzo estimado en horas enteras para tareas nuevas; sin máximo aprobado. Las filas históricas reciben `1` mediante backfill. |
 | **`ExternalId`** | `INT` | Nullable | ID del Work Item en Azure DevOps (RF 07). |
 | **`ProjectId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Proyecto al que pertenece. |
 | **`OrganizationId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Tenant (Aislamiento global). |

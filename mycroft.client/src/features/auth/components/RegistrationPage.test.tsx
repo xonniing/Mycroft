@@ -182,7 +182,7 @@ describe('RegistrationPage', () => {
             resolveLogin({ accessToken: 'session-token' });
         });
 
-        expect(await screen.findByRole('heading', { name: 'Acceso confirmado' })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument();
         expect(await screen.findByText('Registro completado')).toBeInTheDocument();
         expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('sí');
         expect(window.location.pathname).toBe('/dashboard');

@@ -1,0 +1,42 @@
+export type TaskStatus = 'ToDo' | 'InProgress' | 'InReview' | 'Done' | 'Blocked';
+
+export type TaskSortField = 'title' | 'status' | 'estimatedHours' | 'dueDate';
+
+export type SortDirection = 'asc' | 'desc';
+
+export interface TaskListItem {
+    id: string;
+    title: string;
+    status: TaskStatus;
+    estimatedHours: number;
+    dueDate: string | null;
+}
+
+export interface TaskListResponse {
+    items: TaskListItem[];
+    page: number;
+    pageSize: number;
+    totalCount: number;
+}
+
+export interface ProjectDto {
+    id: string;
+    name: string;
+}
+
+export interface TaskListFilters {
+    status?: TaskStatus;
+    assigneeId?: string;
+    projectId?: string;
+    page?: number;
+    pageSize?: number;
+    sortBy?: TaskSortField;
+    sortDirection?: SortDirection;
+}
+
+export interface CreateTaskRequest {
+    title: string;
+    description: string;
+    estimatedHours: number;
+    projectId: string;
+}

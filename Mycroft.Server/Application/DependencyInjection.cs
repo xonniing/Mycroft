@@ -1,8 +1,15 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Mycroft.Server.Application.Contracts.Identity;
+using Mycroft.Server.Application.Contracts.CoreTracking;
+using Mycroft.Server.Application.Contracts.Tasks;
+using Mycroft.Server.Application.Services.CoreTracking;
+using Mycroft.Server.Application.Services.Dashboard;
 using Mycroft.Server.Application.Services.Identity;
+using Mycroft.Server.Application.Services.Tasks;
+using Mycroft.Server.Application.Validators.CoreTracking;
 using Mycroft.Server.Application.Validators.Identity;
+using Mycroft.Server.Application.Validators.Tasks;
 
 namespace Mycroft.Server.Application;
 
@@ -12,9 +19,18 @@ public static class DependencyInjection
     {
         services.AddScoped<IAuthenticationService, AuthenticationService>();
         services.AddScoped<IRegistrationService, RegistrationService>();
+        services.AddScoped<ICommentService, CommentService>();
+        services.AddScoped<IAttachmentService, AttachmentService>();
+        services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<ITaskService, TaskService>();
 
         services.AddScoped<IValidator<LoginRequest>, LoginRequestValidator>();
         services.AddScoped<IValidator<RegisterRequest>, RegisterRequestValidator>();
+        services.AddScoped<IValidator<CreateCommentRequest>, CreateCommentRequestValidator>();
+        services.AddScoped<IValidator<UpdateCommentRequest>, UpdateCommentRequestValidator>();
+        services.AddScoped<IValidator<UploadAttachmentRequest>, UploadAttachmentRequestValidator>();
+        services.AddScoped<IValidator<CreateTaskRequest>, CreateTaskRequestValidator>();
+        services.AddScoped<IValidator<TaskFilterRequest>, TaskFilterRequestValidator>();
 
         return services;
     }

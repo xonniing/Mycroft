@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthSessionProvider } from '../../../shared/auth/AuthSessionProvider';
 import { useAuthSession } from '../../../shared/auth/AuthSessionContext';
 import App from '../../../App';
@@ -33,8 +33,45 @@ function renderApp(path: string, authenticated = false, historyState: unknown = 
     );
 }
 
-describe('SessionDashboardPlaceholder', () => {
+describe('PrivateAppLayout', () => {
+    beforeEach(() => {
+        vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+            const path = String(input);
+            const body = path.endsWith('/stats')
+                ? { pendingTasksCount: 3, blockedTasksCount: 1 }
+                : [
+                    {
+                        actorUserId: '00000000-0000-4000-8000-000000000001',
+                        actorName: 'Ana Ruiz',
+                        action: 'TaskStatusChanged',
+                        taskId: '00000000-0000-4000-8000-000000000002',
+                        taskTitle: 'Preparar informe trimestral',
+                        createdAt: '2026-11-07T16:30:00Z',
+                        previousStatus: 'InProgress',
+                        newStatus: 'Done',
+                    },
+                    {
+                        actorUserId: '00000000-0000-4000-8000-000000000003',
+                        actorName: 'Luis Soto',
+                        action: 'TaskSoftDeleted',
+                        taskId: '00000000-0000-4000-8000-000000000004',
+                        taskTitle: 'Tarea archivada',
+                        createdAt: '2026-11-07T15:10:00Z',
+                        previousStatus: null,
+                        newStatus: null,
+                    },
+                ];
+
+            return {
+                ok: true,
+                status: 200,
+                json: async () => body,
+            } as Response;
+        });
+    });
+
     afterEach(() => {
+        vi.restoreAllMocks();
         window.history.replaceState({}, '', '/');
     });
 
@@ -42,24 +79,81 @@ describe('SessionDashboardPlaceholder', () => {
         renderApp('/dashboard');
 
         expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
-        expect(screen.queryByRole('heading', { name: 'Acceso confirmado' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: 'Home' })).not.toBeInTheDocument();
         expect(window.location.pathname).toBe('/login');
         expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('no');
     });
 
-    it('shows only the provisional session state and logs out accessibly', async () => {
+    it('renders Home in the private shell and logs out through the accessible user menu', async () => {
         const user = userEvent.setup();
         renderApp('/dashboard', true);
 
-        expect(await screen.findByRole('heading', { name: 'Acceso confirmado' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+        expect(await screen.findByLabelText('3 tareas pendientes')).toBeInTheDocument();
+        expect(screen.getByLabelText('1 tareas bloqueadas')).toBeInTheDocument();
+        expect(await screen.findByText('Ana Ruiz')).toBeInTheDocument();
+        expect(screen.getByText((_, element) => element?.classList.contains('dashboard-activity__transition') ?? false))
+            .toHaveTextContent('En curso → Completada');
+        expect(screen.getByRole('link', { name: 'Preparar informe trimestral' })).toHaveAttribute(
+            'href',
+            '/tasks/00000000-0000-4000-8000-000000000002/history',
+        );
+        const deletedTask = screen.getByText('Tarea archivada');
+        expect(deletedTask.closest('li')?.querySelector('a')).toBeNull();
         expect(screen.queryByText('session-token')).not.toBeInTheDocument();
 
-        await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+        await user.click(screen.getByRole('button', { name: 'Menú de usuario' }));
+        expect(screen.getByRole('menuitem', { name: 'Perfil' })).toHaveAttribute('href', '/profile');
+        await user.click(screen.getByRole('menuitem', { name: 'Cerrar sesión' }));
 
         expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
         expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('no');
         expect(window.location.pathname).toBe('/login');
+    });
+
+    it('supports keyboard navigation and Escape in the user menu', async () => {
+        const user = userEvent.setup();
+        renderApp('/dashboard', true);
+
+        const trigger = screen.getByRole('button', { name: 'Menú de usuario' });
+        await user.click(trigger);
+        const profileItem = screen.getByRole('menuitem', { name: 'Perfil' });
+        expect(profileItem).toHaveFocus();
+
+        await user.keyboard('{ArrowDown}');
+        expect(screen.getByRole('menuitem', { name: 'Cerrar sesión' })).toHaveFocus();
+        await user.keyboard('{Escape}');
+
+        expect(trigger).toHaveFocus();
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    });
+
+    it.each([
+        ['/calendar', 'Calendario'],
+        ['/time-tracking', 'Control horario'],
+    ])('keeps the authenticated shell on the %s placeholder', async (path, label) => {
+        const user = userEvent.setup();
+        renderApp('/dashboard', true);
+
+        await user.click(screen.getByRole('link', { name: label }));
+
+        expect(await screen.findByRole('heading', { name: label })).toBeInTheDocument();
+        expect(screen.getByText('Próximamente')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: label })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByRole('navigation', { name: 'Navegación principal' })).toBeInTheDocument();
+        expect(window.location.pathname).toBe(path);
+    });
+
+    it('opens the profile route from the user menu', async () => {
+        const user = userEvent.setup();
+        renderApp('/dashboard', true);
+
+        await user.click(screen.getByRole('button', { name: 'Menú de usuario' }));
+        await user.click(screen.getByRole('menuitem', { name: 'Perfil' }));
+
+        expect(await screen.findByRole('heading', { name: 'Perfil' })).toBeInTheDocument();
+        expect(window.location.pathname).toBe('/profile');
     });
 
     it('announces the registration toast once, consumes navigation state and allows dismissal', async () => {
@@ -78,13 +172,13 @@ describe('SessionDashboardPlaceholder', () => {
         await user.click(screen.getByRole('button', { name: 'Cerrar notificación' }));
 
         expect(screen.queryByText('Registro completado')).not.toBeInTheDocument();
-        expect(screen.getByRole('heading', { name: 'Acceso confirmado' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Home' })).toBeInTheDocument();
     });
 
     it.each(['/login', '/'])('redirects an active session from %s to dashboard', async (path) => {
         renderApp(path, true);
 
-        expect(await screen.findByRole('heading', { name: 'Acceso confirmado' })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument();
         expect(window.location.pathname).toBe('/dashboard');
     });
 });

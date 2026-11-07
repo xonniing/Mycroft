@@ -427,21 +427,20 @@ Las tareas de pruebas no convierten un criterio en satisfecho por estar planific
 ### [EP00-HU003-T18] [Creación] Implementar comandos EF y query Dapper de Comments
 **Capa**: Infrastructure
 **Tipo Azure DevOps**: Task
-**Dependencias**: `EP00-HU003-T02`, `EP00-HU003-T07`, `EP00-HU003-T12`
+**Dependencias**: `EP00-HU003-T02`, `EP00-HU003-T07`, `EP00-HU003-T12`, `EP02-HU02.2-T09` (append EF Core del feed antes de producir eventos de comentario), `EP02-HU02.3-T05` (fábrica de conexión SQL compartida)
 **Criterios de aceptación cubiertos**: CA-6, CA-9
 **Estimación**: 1-2 horas
 
 **Archivos**:
 - Crear: `Mycroft.Server/Infrastructure/Persistence/Repositories/CoreTracking/CommentRepository.cs`
 - Crear: `Mycroft.Server/Infrastructure/Persistence/Repositories/CoreTracking/CommentQueryRepository.cs`
-- Crear: `Mycroft.Server/Infrastructure/Persistence/Connections/ISqlConnectionFactory.cs`
-- Crear: `Mycroft.Server/Infrastructure/Persistence/Connections/SqlConnectionFactory.cs`
-- Modificar: `Mycroft.Server/Mycroft.Server.csproj`
 
-**Descripción**: Usar EF Core para comandos de Comment y Dapper para implementar `ICommentQueryRepository`: consulta de solo lectura del hilo con JOIN a Users que proyecta `FullName` y excluye `AvatarUrl`. El repositorio de query usa el puerto/fábrica de conexiones dentro de Infrastructure; Controllers no acceden a DbContext, conexiones ni SQL. No hay paquete Dapper ni connection factory en el proyecto actual, por lo que esta tarea añade el paquete y la fábrica; T21 los registra manualmente.
+**Descripción**: Usar EF Core para comandos de Comment y Dapper para implementar `ICommentQueryRepository`: consulta de solo lectura del hilo con JOIN a Users que proyecta `FullName` y excluye `AvatarUrl`. Reutilizar `IDbConnectionFactory` implementada por `EP02-HU02.3-T05`; EF Core y Dapper usan la misma base SQL y `ConnectionStrings:DefaultConnection`, pero abren y administran conexiones independientes. No usar réplica ni definir una segunda cadena de lectura. El repositorio de query consume el puerto/fábrica dentro de Infrastructure; Controllers no acceden a DbContext, conexiones ni SQL. Esta tarea no crea otra fábrica ni añade de nuevo el paquete Dapper; T21 registra manualmente el repositorio de query. La configuración efectiva de la cadena se verifica sin asumir que ya existe.
 
 **Criterios de aceptación**:
 - [ ] Lectura Dapper ascendente por `CreatedAt`, filtrada por tenant y con proyección `FullName`, sin `AvatarUrl`.
+- [ ] Dapper y EF Core usan la misma base SQL y `ConnectionStrings:DefaultConnection`; comprobar el uso efectivo de esa configuración sin asumir que ya existe.
+- [ ] Dapper y EF Core administran conexiones independientes; no comparten una instancia física `SqlConnection`, no usan réplica ni una segunda cadena de lectura.
 - [ ] Los comandos siguen con EF Core; el controller no ejecuta SQL ni crea conexiones.
 - [ ] No permite cambiar autoría; `dotnet build Mycroft.slnx` termina sin errores.
 

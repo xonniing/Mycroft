@@ -178,6 +178,53 @@ namespace Mycroft.Server.Infrastructure.Persistence.Migrations
                     b.ToTable("UserAbsence", (string)null);
                 });
 
+            modelBuilder.Entity("Mycroft.Server.Domain.Entities.CrossCutting.ActivityFeedEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ActorNameSnapshot")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("ActorName");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NewStatus")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PreviousStatus")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<Guid>("TaskId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TaskTitleSnapshot")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId", "CreatedAt")
+                        .HasDatabaseName("IDX_ActivityFeedEvents_Organization_CreatedAt");
+
+                    b.ToTable("ActivityFeedEvents", (string)null);
+                });
+
             modelBuilder.Entity("Mycroft.Server.Domain.Entities.CrossCutting.SystemLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -499,6 +546,9 @@ namespace Mycroft.Server.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime?>("DueDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("EstimatedHours")
+                        .HasColumnType("int");
 
                     b.Property<int?>("ExternalId")
                         .HasColumnType("int");

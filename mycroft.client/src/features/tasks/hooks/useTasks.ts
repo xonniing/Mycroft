@@ -4,7 +4,7 @@ import { tasksApi } from '../services/tasksApi';
 import type { TaskListFilters } from '../types/taskDto';
 
 /** Loads tasks for the current session and exact filter/page/sort state. */
-export function useTasks(filters: TaskListFilters) {
+export function useTasks(filters: TaskListFilters, enabled = true) {
     const { accessToken } = useAuthSession();
 
     return useQuery({
@@ -26,6 +26,6 @@ export function useTasks(filters: TaskListFilters) {
 
             return tasksApi.getTasks(accessToken, filters, signal);
         },
-        enabled: accessToken !== null,
+        enabled: accessToken !== null && enabled,
     });
 }

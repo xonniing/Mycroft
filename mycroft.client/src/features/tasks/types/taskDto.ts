@@ -1,5 +1,7 @@
 export type TaskStatus = 'ToDo' | 'InProgress' | 'InReview' | 'Done' | 'Blocked';
 
+export const TASK_STATUSES: TaskStatus[] = ['ToDo', 'InProgress', 'InReview', 'Done', 'Blocked'];
+
 export type TaskSortField = 'title' | 'status' | 'estimatedHours' | 'dueDate';
 
 export type SortDirection = 'asc' | 'desc';
@@ -39,4 +41,9 @@ export interface CreateTaskRequest {
     description: string;
     estimatedHours: number;
     projectId: string;
+}
+
+export interface ChangeTaskStatusRequest {
+    newStatus: TaskStatus;
+    comment: string | null;
 }

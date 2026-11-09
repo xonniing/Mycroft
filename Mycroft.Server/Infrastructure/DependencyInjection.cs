@@ -14,6 +14,7 @@ using Mycroft.Server.Infrastructure.Persistence.Repositories.Workspace;
 using Mycroft.Server.Infrastructure.Repositories.Dashboard;
 using Mycroft.Server.Infrastructure.Repositories.Identity;
 using Mycroft.Server.Infrastructure.Repositories.Workspace;
+using Mycroft.Server.Infrastructure.Repositories.Tasks;
 using Mycroft.Server.Infrastructure.Security;
 using Mycroft.Server.Infrastructure.Services;
 
@@ -53,6 +54,7 @@ public static class DependencyInjection
         services.AddHostedService<TaskPurgeService>();
         services.AddScoped<ITaskTrashReadRepository, TaskTrashReadRepository>();
         services.AddScoped<ITaskReadRepository, TaskReadRepository>();
+        services.AddScoped<ITaskHistoryReadRepository, TaskHistoryReadRepository>();
         services.AddScoped<IProjectReadRepository, ProjectReadRepository>();
         services.AddScoped<IAttachmentStorage, VolumeAttachmentStorage>();
         services.AddSingleton<IAttachmentContentInspector, MagicNumberFileInspector>();

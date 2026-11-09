@@ -1,4 +1,5 @@
 import type {
+    ChangeTaskStatusRequest,
     CreateTaskRequest,
     ProjectDto,
     TaskListFilters,
@@ -165,6 +166,25 @@ export const tasksApi = {
             200,
             {},
             signal,
+        );
+    },
+
+    /** Changes a task status using the approved request and 204 response contract. */
+    changeTaskStatus(
+        accessToken: string,
+        taskId: string,
+        requestBody: ChangeTaskStatusRequest,
+    ): Promise<void> {
+        return request<void>(
+            `${TASKS_PATH}/${encodeURIComponent(taskId)}/status`,
+            accessToken,
+            'No se pudo cambiar el estado de la tarea.',
+            204,
+            {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestBody),
+            },
         );
     },
 

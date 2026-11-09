@@ -172,14 +172,14 @@ Crear el caso de uso que valida que la tarea y su proyecto pertenecen a la organ
 - Modificar: `Mycroft.Server/Application/DependencyInjection.cs`
 
 **Descripción**:
-Definir la respuesta plana de evento y el puerto/servicio Application para consultar el historial de una tarea. El contrato contiene tipo, actor, acción, tarea, título histórico y fecha UTC; solo los eventos de cambio de estado contienen estado anterior/nuevo y los que entran a `Blocked` contienen el motivo. Representar exclusivamente creación, cambio de estado, asignación, comentario nuevo y borrado lógico, sin introducir otros tipos de evento. El servicio obtiene `OrganizationId` de la sesión autenticada y lo pasa explícitamente junto con `TaskId` al puerto. Registrar el servicio manualmente en Application DI.
+Definir la respuesta plana de evento y el puerto/servicio Application para consultar el historial de una tarea. `ActivityFeedAction` es el único discriminador del tipo de evento; la interfaz deriva de él la etiqueta visible, sin un campo textual separado de acción. El contrato contiene actor, tarea, título histórico y fecha UTC; solo los eventos de cambio de estado contienen estado anterior/nuevo y los que entran a `Blocked` contienen el motivo. Representar exclusivamente creación, cambio de estado, asignación, comentario nuevo y borrado lógico, sin introducir otros tipos de evento. El servicio obtiene `OrganizationId` de la sesión autenticada y lo pasa explícitamente junto con `TaskId` al puerto. Registrar el servicio manualmente en Application DI.
 
 **Criterios de aceptación**:
-- [ ] El DTO es plano y expresa los campos requeridos; estado anterior/nuevo y motivo aplican únicamente a los eventos de cambio de estado según corresponda.
-- [ ] Los únicos tipos representados son creación, cambio de estado, asignación, comentario nuevo y borrado lógico.
-- [ ] El servicio deriva `OrganizationId` de `ICurrentUser` y el puerto requiere explícitamente `TaskId` y `OrganizationId`.
-- [ ] Application depende del puerto y no de Infrastructure; Application DI registra el servicio manualmente, sin assembly scanning.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] El DTO es plano y expresa los campos requeridos; estado anterior/nuevo y motivo aplican únicamente a los eventos de cambio de estado según corresponda.
+- [x] Los únicos tipos representados son creación, cambio de estado, asignación, comentario nuevo y borrado lógico.
+- [x] El servicio deriva `OrganizationId` de `ICurrentUser` y el puerto requiere explícitamente `TaskId` y `OrganizationId`.
+- [x] Application depende del puerto y no de Infrastructure; Application DI registra el servicio manualmente, sin assembly scanning.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -205,12 +205,6 @@ Definir la respuesta plana de evento y el puerto/servicio Application para consu
 Persistir con EF Core la transición y el estado actual de `Task` después de validar que la tarea y su proyecto pertenecen a la organización autenticada. Insertar una fila inmutable en `TaskStatusTransitions` por cada cambio confirmado, incluyendo `TaskTitleSnapshot`, motivo nullable y el motivo obligatorio al entrar en `Blocked`; no modificar ni borrar filas previas. T09 agrega el evento independiente del feed al mismo DbContext/transacción, de modo que la fila de transición, el estado de `Task` y el evento se confirman atómicamente.
 
 **Criterios de aceptación**:
-- [ ] La escritura vuelve a cargar la tarea y valida su pertenencia a la organización autenticada antes de cambiar estado, sin comprobar membresía de proyecto.
-- [ ] Una transición rechazada no produce mutación.
-- [ ] Cada transición confirmada inserta una fila inmutable en `TaskStatusTransitions` con el título histórico de la tarea en `TaskTitleSnapshot`; una transición a `Blocked` incluye su motivo obligatorio, y ninguna operación modifica ni borra filas anteriores.
-- [ ] La fila de transición y el cambio de estado de `Task` se confirman en la misma transacción que el evento independiente del feed incorporado por T09; un fallo no deja ninguno de los cambios parciales.
-- [ ] Infrastructure DI registra explícitamente `ITaskStatusRepository` → `TaskStatusRepository`.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
 - [x] La escritura vuelve a cargar la tarea y valida su pertenencia a la organización autenticada antes de cambiar estado, sin comprobar membresía de proyecto.
 - [x] Una transición rechazada no produce mutación.
 - [x] Cada transición confirmada inserta una fila inmutable en `TaskStatusTransitions` con el título histórico de la tarea en `TaskTitleSnapshot`; una transición a `Blocked` incluye su motivo obligatorio, y ninguna operación modifica ni borra filas anteriores.
@@ -267,12 +261,12 @@ Registrar el evento funcional del feed al confirmar un cambio de estado: actor, 
 Implementar el puerto de lectura con Dapper combinando `TaskStatusTransitions` como fuente exclusiva de cambios de estado y el feed append-only de HU-02.2 para creación, asignación, comentario nuevo y borrado lógico. Excluir del feed los eventos de cambio de estado para no duplicarlos. Aplicar `TaskId` y `OrganizationId` explícitos a cada fuente, proyectar el título de las transiciones desde `TaskTitleSnapshot` y ordenar el resultado por fecha UTC descendente. Los eventos de transición a `Blocked` incluyen su motivo persistido. Reutilizar la fábrica Dapper de HU-02.3 y registrar manualmente el repositorio en Infrastructure DI.
 
 **Criterios de aceptación**:
-- [ ] La consulta combina las dos fuentes aprobadas; los cambios de estado proceden exclusivamente de `TaskStatusTransitions` y no se duplican desde el feed.
-- [ ] Cada fuente aplica parámetros explícitos `TaskId` y `OrganizationId`; no se depende de global query filters ni se comprueba membresía de proyecto.
-- [ ] La proyección incluye tipo, actor, acción, tarea, título histórico y fecha UTC; los cambios de estado incluyen estados anterior/nuevo y, al entrar en `Blocked`, el motivo.
-- [ ] El título de los cambios de estado procede de `TaskTitleSnapshot`; los eventos se ordenan por fecha UTC descendente.
-- [ ] La consulta usa Dapper, parámetros, `CancellationToken` y la fábrica configurada con `ConnectionStrings:DefaultConnection`; Infrastructure DI registra manualmente el puerto y repositorio, sin assembly scanning.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] La consulta combina las dos fuentes aprobadas; los cambios de estado proceden exclusivamente de `TaskStatusTransitions` y no se duplican desde el feed.
+- [x] Cada fuente aplica parámetros explícitos `TaskId` y `OrganizationId`; no se depende de global query filters ni se comprueba membresía de proyecto.
+- [x] La proyección incluye `ActivityFeedAction` como tipo de evento, actor, tarea, título histórico y fecha UTC; los cambios de estado incluyen estados anterior/nuevo y, al entrar en `Blocked`, el motivo.
+- [x] El título de los cambios de estado procede de `TaskTitleSnapshot`; los eventos se ordenan por fecha UTC descendente.
+- [x] La consulta usa Dapper, parámetros, `CancellationToken` y la fábrica configurada con `ConnectionStrings:DefaultConnection`; Infrastructure DI registra manualmente el puerto y repositorio, sin assembly scanning.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -325,10 +319,10 @@ En el `TasksController` con `[Route("api/v1/[controller]")]`, exponer únicament
 En `TasksController`, exponer `GET /api/v1/tasks/{id}/history` y delegar la consulta a `ITaskHistoryService`. Requerir autenticación; no aceptar `OrganizationId` del cliente ni acceder directamente a repositorios, `DbContext`, conexiones o SQL. El contrato es el DTO de Application definido en T11.
 
 **Criterios de aceptación**:
-- [ ] La ruta exacta es `GET /api/v1/tasks/{id}/history` en `TasksController` y requiere autenticación.
-- [ ] La acción delega a Application y no accede a Infrastructure ni acepta tenant desde el cliente.
-- [ ] Devuelve los eventos de historial con el contrato de Application y no convierte errores de lectura en una colección vacía.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] La ruta exacta es `GET /api/v1/tasks/{id}/history` en `TasksController` y requiere autenticación.
+- [x] La acción delega a Application y no accede a Infrastructure ni acepta tenant desde el cliente.
+- [x] Devuelve los eventos de historial con el contrato de Application y no convierte errores de lectura en una colección vacía.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -353,10 +347,10 @@ En `TasksController`, exponer `GET /api/v1/tasks/{id}/history` y delegar la cons
 Declarar `@dnd-kit/core` como única biblioteca DnD, conforme a la decisión técnica aprobada el 2026-11-07. La integración del tablero en T07 debe configurar `PointerSensor` y `KeyboardSensor` para permitir operar las interacciones con puntero y teclado de forma accesible. No repetir el setup de TanStack Table/Query/Zustand de HU-02.3 ni añadir dependencias de estado/cache.
 
 **Criterios de aceptación**:
-- [ ] `@dnd-kit/core` está declarada como única dependencia DnD; no se agrega `@hello-pangea/dnd`.
-- [ ] La integración accesible definida para T07 usa `PointerSensor` y `KeyboardSensor`, permitiendo operar el tablero con puntero y teclado.
-- [ ] La elección no agrega dependencias de estado/cache ya disponibles por HU-02.3.
-- [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
+- [x] `@dnd-kit/core` está declarada como única dependencia DnD; no se agrega `@hello-pangea/dnd`.
+- [x] La integración accesible definida para T07 usa `PointerSensor` y `KeyboardSensor`, permitiendo operar el tablero con puntero y teclado.
+- [x] La elección no agrega dependencias de estado/cache ya disponibles por HU-02.3.
+- [x] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
 **Contexto a leer**:
 - `.github/context/coding-standards.md`
@@ -381,20 +375,20 @@ Declarar `@dnd-kit/core` como única biblioteca DnD, conforme a la decisión té
 Integrar en `TasksPage` el grid RF08 y el tablero Kanban dentro de `/tasks`, usando `@dnd-kit/core` con `PointerSensor` y `KeyboardSensor` para interacción accesible con puntero y teclado. Mantener Grid como vista inicial y un control segmentado para alternar entre las dos vistas, mostrando solo la seleccionada. Renderizar en Kanban las columnas ToDo, InProgress, InReview, Done y Blocked; para listar cada estado reutilizar `GET /api/v1/tasks` con una consulta por estado (`ToDo`, `InProgress`, `InReview`, `Done`, `Blocked`), enviando `status` junto con `page` y `pageSize`, sin `assigneeId` ni `projectId`. Cada llamada devuelve como máximo 50 tareas; recorrer páginas sucesivas para listar todas las tareas del estado. Al especificar `status` no aplican los defaults de CA-2. El backend filtra explícitamente por `OrganizationId` derivado de la sesión autenticada; no crear un nuevo read repository. Permitir solo transiciones aprobadas, pedir motivo antes de Blocked e impedir confirmar si está vacío, compuesto solo por espacios o supera 255 caracteres. Actualizar visualmente de forma optimista con rollback ante fallo. No añadir una ruta Kanban, query param ni persistencia de preferencia.
 
 **Criterios de aceptación**:
-- [ ] El arrastre funciona con `PointerSensor` y `KeyboardSensor`; las acciones de arrastre y selección de destino se pueden realizar con teclado y puntero.
-- [ ] Al abrir `/tasks`, se muestra Grid RF08 por defecto.
-- [ ] Un control segmentado permite alternar entre Grid y Kanban.
-- [ ] En `/tasks` solo se muestra una de las vistas (Grid o Kanban) a la vez.
-- [ ] La navegación permanece en `/tasks`: Kanban no tiene ruta independiente y no se añade query param ni persistencia de preferencia para la selección.
-- [ ] Se muestran cinco columnas y las tarjetas pertenecen al tenant/proyectos que devuelve API.
-- [ ] Una transición no permitida no se envía desde UI.
-- [ ] Un motivo vacío, compuesto solo por espacios o de más de 255 caracteres impide confirmar la transición a Blocked.
-- [ ] La consulta del historial se implementa en T11-T13; esta tarea integra el botón y la vista contra `GET /api/v1/tasks/{id}/history`, sin gate pendiente.
-- [ ] Ante error, tarjeta vuelve a la columna previa y se anuncia el fallo.
-- [ ] El selector y la convivencia con Grid siguen la decisión PO de CA-1; no se consulta al PO de nuevo sobre esta decisión.
-- [ ] Para cada estado (`ToDo`, `InProgress`, `InReview`, `Done`, `Blocked`), Kanban consulta `GET /api/v1/tasks` enviando `status`, `page` y `pageSize`, sin `assigneeId` ni `projectId`; cada llamada devuelve como máximo 50 tareas y se usan páginas sucesivas para listar el estado completo. Se reutiliza el endpoint/listado Dapper de HU-02.3, sin crear un nuevo read repository, sobre la misma base `ConnectionStrings:DefaultConnection` que EF Core; se conserva el objetivo TTFB <300 ms bajo las condiciones generales de RNF02.
-- [ ] Al especificar `status` no aplican los defaults de CA-2; el backend filtra explícitamente por `OrganizationId` derivado de la sesión autenticada.
-- [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
+- [x] El arrastre funciona con `PointerSensor` y `KeyboardSensor`; las acciones de arrastre y selección de destino se pueden realizar con teclado y puntero.
+- [x] Al abrir `/tasks`, se muestra Grid RF08 por defecto.
+- [x] Un control segmentado permite alternar entre Grid y Kanban.
+- [x] En `/tasks` solo se muestra una de las vistas (Grid o Kanban) a la vez.
+- [x] La navegación permanece en `/tasks`: Kanban no tiene ruta independiente y no se añade query param ni persistencia de preferencia para la selección.
+- [x] Se muestran cinco columnas y las tarjetas pertenecen al tenant/proyectos que devuelve API.
+- [x] Una transición no permitida no se envía desde UI.
+- [x] Un motivo vacío, compuesto solo por espacios o de más de 255 caracteres impide confirmar la transición a Blocked.
+- [x] La consulta del historial se implementa en T11-T13; T07 no integra el botón ni la vista, que corresponden a T10.
+- [x] Ante error, tarjeta vuelve a la columna previa y se anuncia el fallo.
+- [x] El selector y la convivencia con Grid siguen la decisión PO de CA-1; no se consulta al PO de nuevo sobre esta decisión.
+- [x] Para cada estado (`ToDo`, `InProgress`, `InReview`, `Done`, `Blocked`), Kanban consulta `GET /api/v1/tasks` enviando `status`, `page` y `pageSize`, sin `assigneeId` ni `projectId`; cada llamada devuelve como máximo 50 tareas y se usan páginas sucesivas para listar el estado completo. Se reutiliza el endpoint/listado Dapper de HU-02.3, sin crear un nuevo read repository, sobre la misma base `ConnectionStrings:DefaultConnection` que EF Core; se conserva el objetivo TTFB <300 ms bajo las condiciones generales de RNF02.
+- [x] Al especificar `status` no aplican los defaults de CA-2; el backend filtra explícitamente por `OrganizationId` derivado de la sesión autenticada.
+- [x] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
 **Contexto a leer**:
 - `.github/context/coding-standards.md`
@@ -422,14 +416,14 @@ Integrar en `TasksPage` el grid RF08 y el tablero Kanban dentro de `/tasks`, usa
 Agregar desde el ticket un botón que navegue a una vista separada del historial del mismo ticket. Consumir `GET /api/v1/tasks/{id}/history`, definido en T13, mediante el servicio frontend; la consulta combina las fuentes y contrato definidos en T11-T12. La vista presenta exactamente los cinco tipos aprobados para el feed de HU-02.2: creación, cambio de estado, asignación, comentario nuevo y borrado lógico. Cada evento muestra actor, acción, tarea, título histórico y fecha; el cambio de estado muestra estado anterior/nuevo y, al entrar en `Blocked`, el motivo histórico de CA-10. No incluir edición ni borrado de comentarios ni otros tipos de evento.
 
 **Criterios de aceptación**:
-- [ ] Cada ticket expone un botón accesible que navega a `/tasks/{taskId}/history`, la ruta frontend privada aprobada por el PO, asociada al mismo ticket.
-- [ ] La vista presenta exactamente creación, cambio de estado, asignación, comentario nuevo y borrado lógico; no presenta edición ni borrado de comentarios ni otros tipos.
-- [ ] Cada evento presenta actor, acción, tarea, título histórico y fecha; los cambios de estado presentan el estado anterior y el nuevo.
-- [ ] Cada transición a `Blocked` presenta su motivo histórico de CA-10, incluso si el ticket ya salió de ese estado.
-- [ ] El tipo frontend refleja el contrato de eventos de Application, incluidos estado anterior/nuevo y motivo solo para los cambios de estado que correspondan.
-- [ ] La pantalla consulta `GET /api/v1/tasks/{id}/history` usando el `TaskId` del ticket; el endpoint y la consulta Dapper se implementan en T11-T13.
-- [ ] El botón navega a una vista separada asociada al ticket en `/tasks/{taskId}/history`; la API sigue siendo `GET /api/v1/tasks/{id}/history` y no se agregan tipos de evento.
-- [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
+- [x] Cada ticket expone un botón accesible que navega a `/tasks/{taskId}/history`, la ruta frontend privada aprobada por el PO, asociada al mismo ticket.
+- [x] La vista presenta exactamente creación, cambio de estado, asignación, comentario nuevo y borrado lógico; no presenta edición ni borrado de comentarios ni otros tipos.
+- [x] Cada evento presenta actor, acción, tarea, título histórico y fecha; los cambios de estado presentan el estado anterior y el nuevo.
+- [x] Cada transición a `Blocked` presenta su motivo histórico de CA-10, incluso si el ticket ya salió de ese estado.
+- [x] El tipo frontend refleja el contrato de eventos de Application, incluidos estado anterior/nuevo y motivo solo para los cambios de estado que correspondan.
+- [x] La pantalla consulta `GET /api/v1/tasks/{id}/history` usando el `TaskId` del ticket; el endpoint y la consulta Dapper se implementan en T11-T13.
+- [x] El botón navega a una vista separada asociada al ticket en `/tasks/{taskId}/history`; la API sigue siendo `GET /api/v1/tasks/{id}/history` y no se agregan tipos de evento.
+- [x] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`

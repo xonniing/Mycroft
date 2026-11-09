@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Mycroft.Server.Application.Contracts.Identity;
 using Mycroft.Server.Application.Contracts.CoreTracking;
 using Mycroft.Server.Application.Contracts.Tasks;
+using Mycroft.Server.Application.Ports.Tasks;
 using Mycroft.Server.Application.Services.CoreTracking;
 using Mycroft.Server.Application.Services.Dashboard;
 using Mycroft.Server.Application.Services.Identity;
@@ -27,6 +28,7 @@ public static class DependencyInjection
         services.AddScoped<ITaskService, TaskService>();
         services.AddScoped<ITaskStatusService, TaskStatusService>();
         services.AddScoped<ITaskTrashService, TaskTrashService>();
+        services.AddScoped<ITaskHistoryService, TaskHistoryService>();
 
         services.AddScoped<IValidator<LoginRequest>, LoginRequestValidator>();
         services.AddScoped<IValidator<RegisterRequest>, RegisterRequestValidator>();

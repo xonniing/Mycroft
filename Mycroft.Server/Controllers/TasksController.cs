@@ -11,7 +11,8 @@ namespace Mycroft.Server.Controllers;
 [Route("api/v1/[controller]")]
 public sealed class TasksController(
     ITaskService taskService,
-    ITaskStatusService taskStatusService) : ControllerBase
+    ITaskStatusService taskStatusService,
+    ITaskHistoryService taskHistoryService) : ControllerBase
 {
     /// <summary>
     /// Gets a filtered and paginated task list for the authenticated organization.
@@ -36,6 +37,26 @@ public sealed class TasksController(
         {
             return BadRequest(new ValidationProblemDetails(ToValidationErrors(exception)));
         }
+    }
+
+    /// <summary>
+    /// Gets the history events for a task in the authenticated organization.
+    /// </summary>
+    /// <param name="id">The task identifier.</param>
+    /// <param name="cancellationToken">The request cancellation token.</param>
+    /// <returns>The task history events.</returns>
+    [HttpGet("{id:guid}/history")]
+    [ProducesResponseType(typeof(IReadOnlyList<TaskHistoryEventResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<IReadOnlyList<TaskHistoryEventResponse>>> GetTaskHistoryAsync(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        IReadOnlyList<TaskHistoryEventResponse> response = await taskHistoryService.GetTaskHistoryAsync(
+            id,
+            cancellationToken);
+
+        return Ok(response);
     }
 
     /// <summary>

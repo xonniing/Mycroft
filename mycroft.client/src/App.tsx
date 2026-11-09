@@ -4,7 +4,7 @@ import { PublicHomePage } from './features/publicHome/components/PublicHomePage'
 import { CalendarPlaceholderPage } from './features/calendar/components/CalendarPlaceholderPage';
 import { DashboardHomePage } from './features/dashboard/components/DashboardHomePage';
 import { TimeTrackingPlaceholderPage } from './features/timeTracking/components/TimeTrackingPlaceholderPage';
-import { TaskHistoryPlaceholderPage } from './features/tasks/components/TaskHistoryPlaceholderPage';
+import { TaskHistoryPage } from './features/tasks/components/TaskHistoryPage';
 import { TaskTrashPage } from './features/tasks/components/TaskTrashPage';
 import { TasksPage } from './features/tasks/components/TasksPage';
 import { ProfilePage } from './features/profile/components/ProfilePage';
@@ -34,7 +34,7 @@ function App() {
                     <Route path="/dashboard" element={<DashboardHomePage />} />
                     <Route path="/tasks" element={<TasksPage />} />
                     <Route path="/tasks/trash" element={<TaskTrashPage />} />
-                    <Route path="/tasks/:taskId/history" element={<TaskHistoryPlaceholderPage />} />
+                    <Route path="/tasks/:taskId/history" element={<TaskHistoryPage />} />
                     <Route path="/calendar" element={<CalendarPlaceholderPage />} />
                     <Route path="/time-tracking" element={<TimeTrackingPlaceholderPage />} />
                     <Route path="/profile" element={<ProfilePage />} />

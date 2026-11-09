@@ -4,6 +4,7 @@ using Mycroft.Server.Domain.Entities.CoreTracking;
 using Mycroft.Server.Domain.Entities.CrossCutting;
 using Mycroft.Server.Domain.Entities.Identity;
 using Mycroft.Server.Domain.Entities.Workspace;
+using Mycroft.Server.Infrastructure.Persistence.Entities.Workspace;
 using WorkspaceTask = Mycroft.Server.Domain.Entities.Workspace.Task;
 
 namespace Mycroft.Server.Infrastructure.Persistence;
@@ -20,6 +21,7 @@ public sealed class MycroftDbContext(DbContextOptions<MycroftDbContext> options)
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<ProjectUser> ProjectUsers => Set<ProjectUser>();
     public DbSet<WorkspaceTask> Tasks => Set<WorkspaceTask>();
+    internal DbSet<TaskStatusTransition> TaskStatusTransitions => Set<TaskStatusTransition>();
     public DbSet<Release> Releases => Set<Release>();
     public DbSet<TimeEntry> TimeEntries => Set<TimeEntry>();
     public DbSet<Comment> Comments => Set<Comment>();

@@ -5,7 +5,6 @@ using Mycroft.Server.Application.Services.Identity;
 using Mycroft.Server.Domain.Entities.Workspace;
 using Mycroft.Server.Domain.Repositories;
 using WorkspaceTask = Mycroft.Server.Domain.Entities.Workspace.Task;
-using WorkspaceTaskStatus = Mycroft.Server.Domain.Entities.Workspace.TaskStatus;
 
 namespace Mycroft.Server.Application.Services.Tasks;
 
@@ -49,7 +48,6 @@ public sealed class TaskService(
             Id = Guid.NewGuid(),
             Title = request.Title.Trim(),
             Description = request.Description.Trim(),
-            Status = WorkspaceTaskStatus.ToDo,
             ProjectId = request.ProjectId,
             OrganizationId = currentUser.OrganizationId,
             CreatedById = currentUser.UserId,

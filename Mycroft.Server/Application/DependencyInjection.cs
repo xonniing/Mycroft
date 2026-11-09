@@ -25,6 +25,8 @@ public static class DependencyInjection
         services.AddScoped<IAttachmentService, AttachmentService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<ITaskService, TaskService>();
+        services.AddScoped<ITaskStatusService, TaskStatusService>();
+        services.AddScoped<ITaskTrashService, TaskTrashService>();
 
         services.AddScoped<IValidator<LoginRequest>, LoginRequestValidator>();
         services.AddScoped<IValidator<RegisterRequest>, RegisterRequestValidator>();
@@ -34,6 +36,8 @@ public static class DependencyInjection
         services.AddScoped<IValidator<UploadAttachmentRequest>, UploadAttachmentRequestValidator>();
         services.AddScoped<IValidator<CreateTaskRequest>, CreateTaskRequestValidator>();
         services.AddScoped<IValidator<TaskFilterRequest>, TaskFilterRequestValidator>();
+        services.AddScoped<IValidator<ChangeTaskStatusRequest>, ChangeTaskStatusRequestValidator>();
+        services.AddScoped<IValidator<TrashTaskRequest>, TaskTrashRequestValidator>();
 
         return services;
     }

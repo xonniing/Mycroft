@@ -4,6 +4,7 @@
 - Estado general: ⚠️ **Sin gates de diseño; queda trabajo de implementación/verificación de configuración**.
 - Gates técnicos de diseño: **0**. Preguntas abiertas al PO: **0**.
 - Gap de implementación/verificación: **1**: confirmar que Dapper y EF Core usan efectivamente `ConnectionStrings:DefaultConnection` mediante HU-02.3-T05. No es un gate de diseño.
+- Aclaración aprobada por el PO para EP02-HU02.6-T05: el PATCH responde `204 No Content` sin body cuando la transición tiene éxito; queda cerrado el bloqueo contractual asociado a la respuesta exitosa.
 - Cobertura: **13 tareas**, **11 criterios de aceptación**, **26 archivos a crear y 17 a modificar**; **4 advertencias**. Estimación: **13–26 h**.
 - Las decisiones aprobadas para DnD y el historial están reflejadas en spec y tasks. No se afirma que `@dnd-kit/core` esté instalado ni que build/lint hayan pasado.
 - El aislamiento multi-tenant se mantiene explícito mediante `OrganizationId`; la autorización por membresía de proyecto queda fuera del MVP.
@@ -14,6 +15,7 @@
 - El historial deja de ser un gate: T11-T13 definen contrato, lectura Dapper y endpoint, y T10 integra la vista. El motivo histórico se persiste y consulta conforme al modelo aprobado.
 - La conexión común sigue pendiente de implementación/verificación a través de HU-02.3-T05. Se contabiliza como gap operativo, no como decisión pendiente.
 - Conteos de `tasks.md`: 13 tareas, 11 CA, 26 archivos nuevos y 17 modificados; **4 advertencias**. No se presume instalación ni validación de dependencias.
+- La respuesta exitosa del PATCH de T05 queda acordada como `204 No Content` sin body; no quedan bloqueantes del contrato de respuesta.
 
 ## Trazabilidad CA → tareas
 | CA | Tareas actuales | Cobertura |

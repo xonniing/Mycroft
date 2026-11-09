@@ -15,6 +15,7 @@ using Mycroft.Server.Infrastructure.Repositories.Dashboard;
 using Mycroft.Server.Infrastructure.Repositories.Identity;
 using Mycroft.Server.Infrastructure.Repositories.Workspace;
 using Mycroft.Server.Infrastructure.Security;
+using Mycroft.Server.Infrastructure.Services;
 
 namespace Mycroft.Server.Infrastructure;
 
@@ -47,6 +48,10 @@ public static class DependencyInjection
         services.AddScoped<IOwnProfileRepository, OwnProfileRepository>();
         services.AddScoped<IOwnProfileReadRepository, OwnProfileReadRepository>();
         services.AddScoped<ITaskRepository, TaskRepository>();
+        services.AddScoped<ITaskStatusRepository, TaskStatusRepository>();
+        services.AddScoped<ITaskTrashRepository, TaskTrashRepository>();
+        services.AddHostedService<TaskPurgeService>();
+        services.AddScoped<ITaskTrashReadRepository, TaskTrashReadRepository>();
         services.AddScoped<ITaskReadRepository, TaskReadRepository>();
         services.AddScoped<IProjectReadRepository, ProjectReadRepository>();
         services.AddScoped<IAttachmentStorage, VolumeAttachmentStorage>();

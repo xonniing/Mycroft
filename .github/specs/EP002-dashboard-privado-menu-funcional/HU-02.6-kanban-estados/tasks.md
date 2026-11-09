@@ -48,12 +48,12 @@
 Encapsular la matriz aprobada y actualizar ClosedAt al alcanzar Done conforme a RF03. Exigir `comment` al intentar entrar en Blocked y rechazarlo cuando esté vacío o compuesto solo por espacios o supere 255 caracteres. La decisión PO de conservar cada motivo como historial está tomada; esta tarea valida la transición sin definir el modelo técnico de almacenamiento. No añadir reglas de formato o sanitización. Evitar setters que permitan saltar validaciones.
 
 **Criterios de aceptación**:
-- [ ] Matriz permitida: ToDo→InProgress; InProgress→ToDo/InReview; InReview→InProgress/Done; Blocked→ToDo/InProgress.
-- [ ] Desde cualquier estado no final se puede entrar a Blocked solo si se proporciona `comment` no vacío, no compuesto solo por espacios y de hasta 255 caracteres.
-- [ ] No se añaden reglas de formato o sanitización; esta tarea valida la transición sin definir su persistencia.
-- [ ] Done es terminal y actualiza ClosedAt según regla existente.
-- [ ] Una transición no permitida lanza una regla de dominio identificable por Application.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] Matriz permitida: ToDo→InProgress; InProgress→ToDo/InReview; InReview→InProgress/Done; Blocked→ToDo/InProgress.
+- [x] Desde cualquier estado no final se puede entrar a Blocked solo si se proporciona `comment` no vacío, no compuesto solo por espacios y de hasta 255 caracteres.
+- [x] No se añaden reglas de formato o sanitización; esta tarea valida la transición sin definir su persistencia.
+- [x] Done es terminal y actualiza ClosedAt según regla existente.
+- [x] Una transición no permitida lanza una regla de dominio identificable por Application.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -77,9 +77,9 @@ Encapsular la matriz aprobada y actualizar ClosedAt al alcanzar Done conforme a 
 Definir el contrato de persistencia del cambio de estado por tarea y organización, con CancellationToken. No incluir persistencia del feed ni schema de auditoría.
 
 **Criterios de aceptación**:
-- [ ] El contrato vive en Domain y no depende de Application/Infrastructure.
-- [ ] Permite al repositorio comprobar que la tarea y su proyecto pertenecen a la organización autenticada antes de mutar, sin comprobar membresía de proyecto.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] El contrato vive en Domain y no depende de Application/Infrastructure.
+- [x] Permite al repositorio comprobar que la tarea y su proyecto pertenecen a la organización autenticada antes de mutar, sin comprobar membresía de proyecto.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -110,13 +110,13 @@ Definir el contrato de persistencia del cambio de estado por tarea y organizaci�
 Definir y mapear la tabla inmutable `TaskStatusTransitions` aprobada el 2026-11-07, independiente del feed, con una fila por cambio confirmado. Cada fila contiene `TaskId`, `OrganizationId` explícito, estados anterior/nuevo, fecha UTC, snapshot del actor, `TaskTitleSnapshot` y motivo nullable; para `NewStatus = Blocked`, el motivo es obligatorio y se persiste como `NVARCHAR(255)`. Añadir `TaskTitleSnapshot` a la entidad de persistencia, configuración Fluent API, migración y diccionario de datos. La migración se genera después de EP02-HU02.3-T02, que crea `Tasks`. Generar y revisar los artefactos EF Core sin aplicarlos a ninguna base de datos ni agregar auto-migración.
 
 **Criterios de aceptación**:
-- [ ] La tabla `TaskStatusTransitions` conserva una fila inmutable por cada cambio confirmado, independiente del feed, y cada fila incluye `TaskId`, `OrganizationId` explícito, estados anterior/nuevo, fecha UTC, snapshot del actor, `TaskTitleSnapshot` y motivo nullable.
-- [ ] El motivo se asocia a la transición y se conserva después de que la tarea sale de `Blocked`; cuando `NewStatus = Blocked`, es obligatorio y la columna usa `NVARCHAR(255)`.
-- [ ] La migración se genera después de EP02-HU02.3-T02, que crea `Tasks`; la migración y el snapshot EF Core reflejan el nuevo modelo.
-- [ ] El diccionario Workspace documenta la tabla y sus campos, incluido `TaskTitleSnapshot`.
-- [ ] Los artefactos se generan/revisan, pero no se aplican a ninguna base de datos.
-- [ ] No se añade auto-migración en startup.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] La tabla `TaskStatusTransitions` conserva una fila inmutable por cada cambio confirmado, independiente del feed, y cada fila incluye `TaskId`, `OrganizationId` explícito, estados anterior/nuevo, fecha UTC, snapshot del actor, `TaskTitleSnapshot` y motivo nullable.
+- [x] El motivo se asocia a la transición y se conserva después de que la tarea sale de `Blocked`; cuando `NewStatus = Blocked`, es obligatorio y la columna usa `NVARCHAR(255)`.
+- [x] La migración se genera después de EP02-HU02.3-T02, que crea `Tasks`; la migración y el snapshot EF Core reflejan el nuevo modelo.
+- [x] El diccionario Workspace documenta la tabla y sus campos, incluido `TaskTitleSnapshot`.
+- [x] Los artefactos se generan/revisan, pero no se aplican a ninguna base de datos.
+- [x] No se añade auto-migración en startup.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -144,12 +144,12 @@ Definir y mapear la tabla inmutable `TaskStatusTransitions` aprobada el 2026-11-
 Crear el caso de uso que valida que la tarea y su proyecto pertenecen a la organización autenticada, invoca la matriz de dominio y obtiene actor desde `ICurrentUser`. El request conserva los nombres `newStatus` y `comment` de RF10; el motivo validado continúa por el flujo de escritura para persistirse en la fila de transición correspondiente conforme al modelo aprobado en T02, sin agregar campos al contrato. El contrato de repositorio vive en Domain/T08. Registrar servicio/validator manualmente en Application DI.
 
 **Criterios de aceptación**:
-- [ ] Request contiene `newStatus` y `comment` con los nombres de RF10; no agrega campos no documentados.
-- [ ] El flujo de Application no descarta `comment` antes del write path requerido por CA-10 ni altera los campos del request aprobados.
-- [ ] Se valida que la tarea y su proyecto pertenecen a la organización autenticada; no se comprueba membresía de proyecto.
-- [ ] Reglas de dominio se traducen a errores de aplicación/API estables.
-- [ ] Application DI registra explícitamente `ITaskStatusService` y el validator, sin assembly scanning.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] Request contiene `newStatus` y `comment` con los nombres de RF10; no agrega campos no documentados.
+- [x] El flujo de Application no descarta `comment` antes del write path requerido por CA-10 ni altera los campos del request aprobados.
+- [x] Se valida que la tarea y su proyecto pertenecen a la organización autenticada; no se comprueba membresía de proyecto.
+- [x] Reglas de dominio se traducen a errores de aplicación/API estables.
+- [x] Application DI registra explícitamente `ITaskStatusService` y el validator, sin assembly scanning.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -211,6 +211,12 @@ Persistir con EF Core la transición y el estado actual de `Task` después de va
 - [ ] La fila de transición y el cambio de estado de `Task` se confirman en la misma transacción que el evento independiente del feed incorporado por T09; un fallo no deja ninguno de los cambios parciales.
 - [ ] Infrastructure DI registra explícitamente `ITaskStatusRepository` → `TaskStatusRepository`.
 - [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] La escritura vuelve a cargar la tarea y valida su pertenencia a la organización autenticada antes de cambiar estado, sin comprobar membresía de proyecto.
+- [x] Una transición rechazada no produce mutación.
+- [x] Cada transición confirmada inserta una fila inmutable en `TaskStatusTransitions` con el título histórico de la tarea en `TaskTitleSnapshot`; una transición a `Blocked` incluye su motivo obligatorio, y ninguna operación modifica ni borra filas anteriores.
+- [x] La fila de transición y el cambio de estado de `Task` se confirman en la misma transacción que el evento independiente del feed incorporado por T09; un fallo no deja ninguno de los cambios parciales.
+- [x] Infrastructure DI registra explícitamente `ITaskStatusRepository` → `TaskStatusRepository`.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -232,11 +238,11 @@ Persistir con EF Core la transición y el estado actual de `Task` después de va
 Registrar el evento funcional del feed al confirmar un cambio de estado: actor, snapshot del nombre visible actual del actor capturado al producirse, acción, tarea, título histórico, fecha y estados anterior/nuevo, según HU-02.2 CA-8. No depender de una consulta posterior de usuario para recuperar el nombre. Es un evento independiente de la fila `TaskStatusTransitions` y del motivo histórico; usa el almacenamiento append-only dedicado y se agrega en la misma transacción/commit EF Core que la fila de transición y la actualización de estado de `Task`, mediante HU-02.2-T09. No añadir el motivo como campo inferido del evento. El Controller no escribe eventos.
 
 **Criterios de aceptación**:
-- [ ] Todo cambio confirmado debe producir semánticamente el evento requerido por HU-02.6 CA-7 y HU-02.2 CA-6/CA-8, incluidos el snapshot del nombre visible histórico del actor capturado al producirse, título histórico y ambos estados; no depende de una consulta posterior de usuario.
-- [ ] El evento independiente del feed, la fila de `TaskStatusTransitions` y el cambio de estado se confirman en el mismo commit/transacción EF Core, incluidos los estados anterior/nuevo; una transición fallida no deja un evento ni una fila parcial.
-- [ ] La tarea depende explícitamente del append común EP02-HU02.2-T09; no se actualizan ni borran eventos.
-- [ ] T09 cubre exclusivamente el evento independiente del feed; no reemplaza ni redefine el almacenamiento de motivos requerido por CA-10.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] Todo cambio confirmado debe producir semánticamente el evento requerido por HU-02.6 CA-7 y HU-02.2 CA-6/CA-8, incluidos el snapshot del nombre visible histórico del actor capturado al producirse, título histórico y ambos estados; no depende de una consulta posterior de usuario.
+- [x] El evento independiente del feed, la fila de `TaskStatusTransitions` y el cambio de estado se confirman en el mismo commit/transacción EF Core, incluidos los estados anterior/nuevo; una transición fallida no deja un evento ni una fila parcial.
+- [x] La tarea depende explícitamente del append común EP02-HU02.2-T09; no se actualizan ni borran eventos.
+- [x] T09 cubre exclusivamente el evento independiente del feed; no reemplaza ni redefine el almacenamiento de motivos requerido por CA-10.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -292,11 +298,11 @@ Implementar el puerto de lectura con Dapper combinando `TaskStatusTransitions` c
 En el `TasksController` con `[Route("api/v1/[controller]")]`, exponer únicamente `PATCH /api/v1/tasks/{id}/status` conforme a RF10 y delegar a Application. El body contiene exactamente `newStatus` y `comment`; no inventar otros contratos o acciones.
 
 **Criterios de aceptación**:
-- [ ] La ruta requiere autenticación y no acepta tenant del cliente.
-- [ ] `409 Conflict` representa transición inválida conforme al contrato de RF10.
-- [ ] La ruta base sigue `[Route("api/v1/[controller]")]` y la acción conserva la ruta/método documentados por RF10.
-- [ ] Controller no accede a infraestructura.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] La ruta requiere autenticación y no acepta tenant del cliente.
+- [x] `409 Conflict` representa transición inválida conforme al contrato de RF10.
+- [x] La ruta base sigue `[Route("api/v1/[controller]")]` y la acción conserva la ruta/método documentados por RF10.
+- [x] Controller no accede a infraestructura.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`

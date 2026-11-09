@@ -1,16 +1,14 @@
 # Informe de Coherencia — HU-02.3 Grid de tareas y creación rápida
 
 ## Resumen ejecutivo
-- RF13 se mantiene sin cambios; la gestión de acceso por membresía de proyecto queda fuera del MVP. Se conserva la validación explícita de `OrganizationId` y de pertenencia del proyecto a la organización.
-- Auditoría documental: decisión PO del 2026-11-06 y tareas sincronizadas cotejadas con spec e instrucciones/contextos disponibles. Solo se actualiza este informe; no se ejecutan builds/tests.
-- Estado general: ⚠️ Sin bloqueantes de diseño; quedan trabajos de implementación/verificación.
-- El contrato HTTP está aprobado y cubierto por tareas de backend y cliente. `TasksController` y `ProjectsController` son acciones/controladores separados según T07.
-- Decisión técnica aprobada el 2026-11-07 para HU-02.6: `TaskListResponse.items` incluye `id`, `title` y `status`; queda trazada en T03, T06, T07 y T09. Es contrato acordado, no gate.
-- Tareas: **12/12**; criterios de aceptación: **12/12**; estimación: **12–24 h**; archivos únicos según las declaraciones de tasks: **32 crear, 12 modificar**.
-- Pendientes técnicos: implementar y verificar el uso efectivo de `ConnectionStrings:DefaultConnection` por EF Core y Dapper (T05); T12 depende del append del feed de HU-02.2-T09. No son decisiones abiertas ni gates.
-- Bloqueantes: **0**; advertencias: **4**; preguntas PO abiertas: **0**.
-- Decisión PO resuelta: el backfill histórico asigna `EstimatedHours = 1`, la columna queda obligatoria/no nullable, sin default permanente; la migración no se aplica.
-- Decisión PO del 2026-11-07 para CA-13: columnas título/estado/horas estimadas/vencimiento; orden allowlist `title`, `status`, `estimatedHours`, `dueDate`; un estado por filtro; assignee se ingresa como GUID sin endpoint de directorio.
+- Revisión documental de `spec.md`, `tasks.md`, instrucciones del clarifier, instrucciones del repositorio y contextos/referencias disponibles. Se actualiza exclusivamente este informe.
+- Estado general: ⚠️ Sin bloqueantes de diseño; quedan advertencias técnicas/documentales y ejecución pendiente de las tareas.
+- Tareas descompuestas: **12**. Criterios de aceptación HU-02.3: **13/13 cubiertos**; también se traza HU-02.2 CA-6/CA-8 para los eventos de actividad.
+- T11 integra la acción persistente y el modal en las cuatro rutas privadas aprobadas. Su nota visual referencia la Home pública y preserva rutas, permisos, contratos e interacciones; no amplía el alcance ni cambia la apariencia/comportamiento de `/`, `/login` o `/register`.
+- T12 depende de T04 y del append común HU-02.2-T09. Las tareas especifican registros manuales de DI, repositorios por interfaz y el mismo `MycroftDbContext`/commit EF Core para mutación y eventos.
+- Se conserva fuera del MVP la autorización por membresía de proyecto. El aislamiento explícito por `OrganizationId` y la configuración efectiva `ConnectionStrings:DefaultConnection` siguen siendo criterios de implementación/verificación en T04-T06.
+- Bloqueantes: **0**; advertencias: **6**; preguntas para el PO: **0**.
+- Revisión documental únicamente: **no se ejecutaron builds ni tests**.
 
 ## Trazabilidad HTTP: controllers y clientes
 | Contrato aprobado | Backend / tareas | Cliente / tareas | Resultado |
@@ -22,44 +20,41 @@
 ## Trazabilidad CA → tareas
 | CA | Tareas actuales | Resultado |
 |---|---|---|
-| CA-9, CA-10 | T03, T04, T07, T12 | Cubiertos: actor/assignee/tenant desde sesión, pertenencia organizacional, estado inicial `ToDo` y eventos del feed. T12 depende del append común de HU-02.2-T09. |
-| CA-1, CA-2, CA-3, CA-4, CA-5, CA-12 | T05, T06, T07, T09, T10 | Cubiertos en lectura, endpoint, cliente y URL; T03/T06/T07/T09 también trazan la decisión aprobada del 2026-11-07 sobre `items.id/title/status`. CA-5 conserva topología MVP decidida, con verificación efectiva de configuración pendiente en T05. |
-| CA-6, CA-11 | T08, T10, T11 | Cubiertos: acción global, cuatro secciones y bloqueo de envío cuando no hay proyectos. |
-| CA-7, CA-8 | T01, T02, T03, T11 | Cubiertos: campos obligatorios, horas enteras positivas sin máximo inventado y persistencia/migración; backfill `1` resuelto, sin aplicar la migración. |
+| CA-1, CA-2, CA-3, CA-4, CA-5, CA-12 | T03, T05, T06, T07, T09, T10 | Cubiertos en contratos, consultas, API, cliente y URL. La decisión aprobada para `items.id/title/status` está incluida en T03/T06/T07/T09. T05 debe implementar y verificar la configuración efectiva de conexión. |
+| CA-6, CA-11 | T08, T10, T11 | Cubiertos: acción global en Home, Tareas, Calendario y Control horario; selector vacío deshabilita el envío. |
+| CA-7, CA-8 | T01, T02, T03, T11 | Cubiertos: campos obligatorios, horas enteras positivas sin máximo, validación cliente/servidor y persistencia. T02 incluye backfill histórico `1`, columna no nullable y ausencia de default permanente; no aplica la migración. |
+| CA-9, CA-10 | T03, T04, T07, T12 | Cubiertos: actor/assignee/tenant desde sesión, validación de pertenencia organizacional, estado inicial `ToDo` y eventos de creación/asignación. T12 declara atomicidad con la mutación. |
+| CA-13 | T03, T06, T07, T09, T10 | Cubiertos: columnas, allowlist de orden, estado único y filtro assignee GUID, incluyendo contrato servidor y cliente. |
 | HU-02.2 CA-6, CA-8 | T12 | Trazabilidad adicional para creación/asignación, snapshot del nombre visible del actor y append transaccional. |
 
 
 ## Validación A–K
-- **A:** cobertura 12/12. RF08 se integra en `/tasks`; no se duplica grid en Home. La decisión aprobada el 2026-11-07 sobre `TaskListResponse.items` (`id`, `title`, `status`) está incorporada en T03/T06/T07/T09 para que HU-02.6 reutilice la lectura; es trabajo acordado, no un gate. T12 cubre creación/asignación inicial, captura el nombre visible del actor al ocurrir cada evento y no depende de una consulta posterior de usuario; usa HU-02.2-T09 para el append común. La semántica y atomicidad ya están decididas.
-- **B:** Domain→Application→Infrastructure→API respetado; Controller delega.
-- **C–D:** `features/tasks/{types,services,hooks,components}`; UI usa TanStack Table/Query/Zustand instalados una vez en T08; nombres conformes.
-- **E:** Dapper parametrizado para grid/proyectos; EF Core para alta; filtros AND, máximo 50, sort permitido y OrganizationId explícito. La misma base/configuración `ConnectionStrings:DefaultConnection`, con conexiones separadas y sin réplica MVP, está decidida; T05 implementa y verifica su uso efectivo. T06 limita tareas y proyectos a la organización autenticada, sin autorización por membresía de proyecto.
-- **F:** T01 modifica Task; T02 incluye Configuration, migración y snapshot en el único DbContext. El backfill histórico de `1` está aprobado y no hay default permanente; se genera/revisa el artefacto, sin aplicar migraciones ni auto-migrar.
-- **G:** T03 Application DI para servicio/validadores; T04 `ITaskRepository → TaskRepository`; T05 fábrica; T06 `ITaskReadRepository`/`IProjectReadRepository`. Registros manuales, sin scanning.
-- **H–I:** T03 incluye validators; no inventa máximo de horas. Lecturas Dapper proyectan DTO; conversión de request en Application.
-- **J:** T07 especifica rutas, acciones y contratos de `TasksController` y `ProjectsController`; no queda gap HTTP. Las tareas no mencionan XML/Swagger metadata ni JSDoc.
-- **K:** dependencias ordenadas y sin ciclo detectado. T12 implementa los eventos de creación/asignación sobre el feed ya decidido y depende de HU-02.2-T09 para ejecutarse; no queda bloqueada por una decisión de diseño. T05 implementa y verifica la fábrica acordada.
+- **A:** CA-1…CA-13 tienen tareas asociadas. RF08 se integra en `/tasks`, sin duplicar el grid en Home. T11 cubre CA-6/7/8/11 y T12 CA-9/10, además de HU-02.2 CA-6/8.
+- **B, E:** separación de capas y acceso de datos coherentes: Controllers delegan a Application; lecturas Dapper parametrizadas por repositorios de lectura; creación EF Core por `ITaskRepository`. T04/T06 exigen `OrganizationId` explícito, sin membresía de proyecto en el MVP.
+- **C–D:** componentes, hooks, servicios y tipos quedan bajo `features/tasks/`; nombres PascalCase/camelCase conformes. T08 configura una vez TanStack Table, TanStack Query y Zustand.
+- **F:** T01 modifica Task y T02 incluye Entity Configuration, migración y snapshot del único `MycroftDbContext`. Backfill histórico `1`, sin default permanente ni aplicación de migración.
+- **G–H:** T03 incluye validadores y registro explícito de servicio/validadores en Application DI. T04 registra `ITaskRepository`; T05 registra la fábrica; T06 registra `ITaskReadRepository` e `IProjectReadRepository`; T09 de HU-02.2 registra el append `IActivityFeedRepository`. No se propone assembly scanning ni inyección de implementaciones concretas.
+- **T11 / identidad y alcance:** referencia explícitamente `PublicHomePage.css` y `PublicHomePage.tsx`; la tarea exige aplicar colores, marca/logos, estilos y fuentes de la Home pública a la UI privada EP002. La salvaguarda conserva rutas, permisos, contratos e interacciones aprobados, y excluye cambios visuales/funcionales en `/`, `/login` y `/register`. RF02/RF03 contienen una nota visual equivalente que remite a esos mismos archivos y declara que no altera sus flujos.
+- **T11 / integración funcional:** depende de HU-02.1-T02 (punto de integración en layout), T08 (store) y T09/T07 (selector y API). La acción aparece en las cuatro rutas aprobadas; no envía actor, assignee ni tenant y cubre los estados de creación aprobados.
+- **T12 / atomicidad:** T12 modifica el repositorio de escritura ya registrado en T04 y depende del append de HU-02.2-T09. T09 especifica `MycroftDbContext` y la misma transacción/commit EF Core que la mutación; el append es inmutable y tiene registro manual de DI. La cadena de dependencias es coherente y no exige registrar una segunda implementación de escritura.
+- **I–J:** no se propone mapeo Entity↔DTO que requiera mapper dedicado. Las tareas no especifican XML comments/metadata Swagger ni JSDoc; se registran como advertencia documental, no como bloqueo.
+- **K:** no se detecta ciclo de dependencias ni violación de capas. T05 deja como criterio de implementación verificar el uso de `ConnectionStrings:DefaultConnection` por EF Core/Dapper.
 
 ## Bloqueantes ❌
-Ninguno. La spec y las tareas T03/T06/T07/T09/T11 cubren el contrato HTTP aprobado en backend y cliente.
+Ninguno. Tareas nuevas de repositorio/servicio y fábrica tienen registro de DI asignado a su capa; el acceso a datos se mantiene mediante interfaces/repositorios. T12 referencia un append que comparte DbContext y transacción con la mutación. La cobertura de CA-1…CA-13 está trazada.
 
 ## Advertencias ⚠️
-1. No están disponibles los contextos separados `.github/context/database.md`, `.github/context/dependency-injection.md`, `.github/context/frontend-architecture.md` ni `.github/context/frontend-standards.md`. Se contrastó con `architecture.md`, `coding-standards.md` y los diccionarios disponibles en `.github/context/database/`.
-2. La spec conserva en Gaps/Decisiones técnicas pendientes una nota de DI de repositorios de lectura; las tasks actuales ya especifican registros manuales en T05 y T06. Es una desalineación documental, no una tarea de DI faltante ni un gate.
-3. Las tareas deben verificar durante implementación que lecturas y escrituras apliquen explícitamente el `OrganizationId` de sesión, pues los global query filters aún no están implementados. T04/T06 ya lo expresan como requisito; no falta una decisión de arquitectura.
-4. Las tareas no mencionan expresamente XML comments/Swagger metadata para endpoints ni JSDoc para funciones exportadas; mejora documental, no bloqueante.
+1. No existen los contextos separados `.github/context/database.md`, `.github/context/dependency-injection.md`, `.github/context/frontend-architecture.md` ni `.github/context/frontend-standards.md`. La revisión usó `architecture.md`, `coding-standards.md` y los diccionarios disponibles de Identity, Workspace y Cross-Cutting.
+2. `spec.md` conserva como pendiente técnico la verificación de `ConnectionStrings:DefaultConnection` y también dice que faltan bindings DI de lectura. T05 explicita la configuración/verificación y T06 registra manualmente ambos repositorios, por lo que la segunda nota está desactualizada; no falta una tarea de DI. La comprobación de conexión queda para implementar T05.
+3. T12 requiere el snapshot del nombre visible del actor, pero no identifica el mecanismo de lectura. `ICurrentUser` expone IDs/rol/tipo de cuenta, no `FullName`; el diccionario Identity sí identifica `Users.FullName`. Conviene hacer explícito que el productor lo captura al crear los eventos y que el valor persistido no depende de una consulta posterior.
+4. T11 contempla errores 400/401/404 de creación y los describe como recuperables, pero no detalla el estado/reintento ante fallo de lectura de proyectos (`GET /api/v1/projects`). La spec FE-2 pide informar fallos de lectura y permitir reintentar; el hook/API de T09 tipa errores, pero la conducta concreta del modal no queda verificable en T11.
+5. T11 califica el modal como accesible, pero no define comprobaciones concretas de teclado/foco ni cómo la acción y el modal se ajustan a los viewports de CA-8 de HU-02.1 (360×640 y 1280×720). Debe verificarse al implementar la integración del layout.
+6. No se mencionan expresamente XML comments/metadata Swagger para los endpoints ni JSDoc en funciones exportadas. Es una mejora documental conforme a coding standards, no bloqueante.
 
 ## Preguntas para el PO
 No quedan preguntas abiertas. El contrato HTTP y las reglas de MVP indicadas en la spec están aprobados.
 
 ## Secuencia EP002
-HU-02.1 provee shell/acción global; T08 instala una vez las dependencias compartidas y T05 implementa/verifica la fábrica Dapper. HU-02.6 T07 reutiliza `GET /api/v1/tasks`; la cobertura de `id`, `title` y `status` está confirmada por la decisión del 2026-11-07 y las tareas T03/T06/T07/T09, sin gate pendiente. T12 depende de HU-02.2-T09 para producir creación/asignación en la transacción correspondiente; esto es secuenciación de implementación, no decisión abierta.
+HU-02.1-T02 reserva el punto de integración de la acción global en el shell; T11 lo consume sin cambiar las rutas privadas ni el control de sesión. T08 instala una vez el estado/proveedor compartido y T09/T07 aportan hooks y endpoints. HU-02.6 puede reutilizar `GET /api/v1/tasks` con los campos y filtros ya aprobados. T12 consume HU-02.2-T09 para persistir creación/asignación en el commit EF Core de la tarea.
 
-**Actualización de implementación (2026-11-07):** T05 ya implementa Dapper, `IDbConnectionFactory`/`SqlConnectionFactory` y el registro manual en Infrastructure DI; la misma fábrica la reutiliza HU-00.3-T18. No se pudo comprobar una conexión efectiva porque `DefaultConnection` no está configurada en este entorno. T12 sigue pendiente de implementar la creación/asignación con el append transaccional de HU-02.2-T09, que ya está disponible. No hay confirmación pendiente del Clarifier para RF08/RF02 en las tareas actuales.
-
-## Estado de implementación actualizado (2026-11-07)
-
-- ✅ T01-T10 están implementadas en el backend y cliente: dominio/persistencia/lecturas/API, dependencias frontend, servicio y grid de tareas. Build frontend y lint pasan; build backend y 43/43 pruebas backend también pasan.
-- ❌ T11 sigue pendiente: no están los componentes de acción global/modal ni su integración en `PrivateAppLayout`; por ello, «Nueva tarea» aún no aparece en las cuatro secciones y HU-02.1 CA-7 no puede cerrarse.
-- ⏳ T12 sigue pendiente: la creación/asignación debe emitir el evento del feed en la misma transacción; depende del append compartido de HU-02.2-T09.
-- ⚠️ Las casillas de aceptación de T01-T10 en `tasks.md` no están sincronizadas con este estado de implementación y requieren actualización documental.
+Este informe evalúa coherencia documental de la spec y tasks. No determina el estado de implementación ni registra resultados de build o tests; no se ejecutaron esas comprobaciones en esta revisión.

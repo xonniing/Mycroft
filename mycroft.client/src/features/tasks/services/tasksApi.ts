@@ -7,6 +7,7 @@ import type {
 
 const TASKS_PATH = '/api/v1/tasks';
 const PROJECTS_PATH = '/api/v1/projects';
+const TASK_TRASH_PATH = '/api/v1/TaskTrash';
 const REQUEST_TIMEOUT_MS = 15_000;
 
 export type ValidationErrors = Record<string, string[]>;
@@ -69,6 +70,7 @@ async function request<TResponse>(
     path: string,
     accessToken: string,
     fallbackMessage: string,
+    expectedStatus: number,
     init: RequestInit = {},
     signal?: AbortSignal,
 ): Promise<TResponse> {
@@ -98,6 +100,14 @@ async function request<TResponse>(
 
             const details = getErrorDetails(payload, fallbackMessage);
             throw new TasksApiError(response.status, details.message, details.validationErrors);
+        }
+
+        if (response.status !== expectedStatus) {
+            throw new TasksApiError(response.status, 'La respuesta de eliminación de tareas no es válida.');
+        }
+
+        if (response.status === 204) {
+            return undefined as TResponse;
         }
 
         try {
@@ -140,6 +150,7 @@ export const tasksApi = {
             `${TASKS_PATH}?${query.toString()}`,
             accessToken,
             'No se pudieron cargar las tareas.',
+            200,
             {},
             signal,
         );
@@ -151,8 +162,21 @@ export const tasksApi = {
             PROJECTS_PATH,
             accessToken,
             'No se pudieron cargar los proyectos.',
+            200,
             {},
             signal,
+        );
+    },
+
+    /** Moves a task to the trash using the approved 204 response contract. */
+    deleteTask(accessToken: string, taskId: string): Promise<void> {
+        return request<void>(
+            `${TASK_TRASH_PATH}/${encodeURIComponent(taskId)}`,
+            accessToken,
+            'No se pudo eliminar la tarea.',
+            204,
+            { method: 'DELETE' },
+            undefined,
         );
     },
 
@@ -162,6 +186,7 @@ export const tasksApi = {
             TASKS_PATH,
             accessToken,
             'No se pudo crear la tarea.',
+            201,
             {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

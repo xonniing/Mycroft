@@ -1,11 +1,15 @@
+using Mycroft.Server.Domain.Repositories;
+
 namespace Mycroft.Server.Domain.Entities.Workspace;
 
 public sealed class Task
 {
+    private const int MAX_BLOCKED_COMMENT_LENGTH = 255;
+
     public Guid Id { get; set; }
     public string Title { get; set; } = string.Empty;
     public string? Description { get; set; }
-    public TaskStatus Status { get; set; }
+    public TaskStatus Status { get; private set; } = TaskStatus.ToDo;
     public int EstimatedHours { get; private set; }
     public int? ExternalId { get; set; }
     public Guid ProjectId { get; set; }
@@ -16,8 +20,76 @@ public sealed class Task
     public DateTime StartDate { get; set; }
     public DateTime? DueDate { get; set; }
     public DateTime? ClosedAt { get; set; }
-    public DateTime? DeletedAt { get; set; }
-    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAt { get; private set; }
+    public bool IsDeleted { get; private set; }
+
+    /// <summary>
+    /// Marks the task as deleted without removing it.
+    /// </summary>
+    public void MarkAsDeleted()
+    {
+        if (IsDeleted && DeletedAt.HasValue)
+        {
+            return;
+        }
+
+        DeletedAt = DateTime.UtcNow;
+        IsDeleted = true;
+    }
+
+    /// <summary>
+    /// Restores this task when requested by its creator within the 30-day recovery window.
+    /// </summary>
+    /// <param name="actorId">The identifier of the user requesting restoration.</param>
+    /// <param name="currentUtcTime">The current UTC time used to evaluate the recovery window.</param>
+    /// <exception cref="DomainRuleException">The task is not deleted, the actor is not its creator, or the recovery window has expired.</exception>
+    public void Restore(Guid actorId, DateTime currentUtcTime)
+    {
+        if (actorId != CreatedById)
+        {
+            throw new DomainRuleException("Only the task creator can restore it.");
+        }
+
+        if (!IsDeleted || DeletedAt is not DateTime deletedAt)
+        {
+            throw new DomainRuleException("Task is not available for restoration.");
+        }
+
+        if (currentUtcTime > deletedAt.AddDays(30))
+        {
+            throw new DomainRuleException("Task restoration period has expired.");
+        }
+
+        IsDeleted = false;
+        DeletedAt = null;
+    }
+
+    /// <summary>
+    /// Changes the task status when the requested transition is allowed.
+    /// </summary>
+    /// <param name="newStatus">The status to transition to.</param>
+    /// <param name="comment">The required reason when transitioning to Blocked.</param>
+    /// <exception cref="DomainRuleException">The transition or blocking comment is invalid.</exception>
+    public void TransitionTo(TaskStatus newStatus, string? comment = null)
+    {
+        if (!IsTransitionAllowed(Status, newStatus))
+        {
+            throw new DomainRuleException($"Task cannot transition from {Status} to {newStatus}.");
+        }
+
+        if (newStatus == TaskStatus.Blocked
+            && (string.IsNullOrWhiteSpace(comment) || comment.Length > MAX_BLOCKED_COMMENT_LENGTH))
+        {
+            throw new DomainRuleException(
+                $"A comment is required when blocking a task and cannot exceed {MAX_BLOCKED_COMMENT_LENGTH} characters.");
+        }
+
+        Status = newStatus;
+        if (newStatus == TaskStatus.Done)
+        {
+            ClosedAt = DateTime.UtcNow;
+        }
+    }
 
     /// <summary>
     /// Sets the positive estimated effort for this task.
@@ -34,5 +106,22 @@ public sealed class Task
         }
 
         EstimatedHours = estimatedHours;
+    }
+
+    private static bool IsTransitionAllowed(TaskStatus currentStatus, TaskStatus newStatus)
+    {
+        if (newStatus == TaskStatus.Blocked)
+        {
+            return currentStatus is TaskStatus.ToDo or TaskStatus.InProgress or TaskStatus.InReview;
+        }
+
+        return currentStatus switch
+        {
+            TaskStatus.ToDo => newStatus == TaskStatus.InProgress,
+            TaskStatus.InProgress => newStatus is TaskStatus.ToDo or TaskStatus.InReview,
+            TaskStatus.InReview => newStatus is TaskStatus.InProgress or TaskStatus.Done,
+            TaskStatus.Blocked => newStatus is TaskStatus.ToDo or TaskStatus.InProgress,
+            _ => false
+        };
     }
 }

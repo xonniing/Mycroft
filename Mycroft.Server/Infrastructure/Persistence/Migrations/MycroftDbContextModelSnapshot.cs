@@ -596,6 +596,51 @@ namespace Mycroft.Server.Infrastructure.Persistence.Migrations
                     b.ToTable("Tasks", (string)null);
                 });
 
+            modelBuilder.Entity("Mycroft.Server.Infrastructure.Persistence.Entities.Workspace.TaskStatusTransition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ActorNameSnapshot")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("ActorName");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte>("NewStatus")
+                        .HasColumnType("tinyint");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("PreviousStatus")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<Guid>("TaskId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TaskTitleSnapshot")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.ToTable("TaskStatusTransitions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TaskStatusTransitions_BlockedReason", "([NewStatus] <> 5 OR ([Reason] IS NOT NULL AND LEN(LTRIM(RTRIM([Reason]))) > 0))");
+                        });
+                });
+
             modelBuilder.Entity("Mycroft.Server.Domain.Entities.CoreTracking.Attachment", b =>
                 {
                     b.HasOne("Mycroft.Server.Domain.Entities.Identity.Organization", null)
@@ -786,6 +831,15 @@ namespace Mycroft.Server.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("ReleaseId")
                         .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Mycroft.Server.Infrastructure.Persistence.Entities.Workspace.TaskStatusTransition", b =>
+                {
+                    b.HasOne("Mycroft.Server.Domain.Entities.Identity.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

@@ -60,6 +60,24 @@ Catálogo de versiones por proyecto con autocreación (RF 14).
 | **`ProjectId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | El catálogo es local por proyecto. |
 | **`OrganizationId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Tenant (Aislamiento global). |
 
+### 2.5. Tabla: `TaskStatusTransitions`
+Historial inmutable de cambios confirmados de estado. Se conserva aunque la tarea se purgue físicamente y es independiente de `ActivityFeedEvents`.
+
+| Columna | Tipo de Dato (SQL Server) | Restricciones | Descripción |
+| :--- | :--- | :--- | :--- |
+| **`Id`** | `UNIQUEIDENTIFIER` | **PK**, Not Null | Identificador único de la transición. |
+| **`TaskId`** | `UNIQUEIDENTIFIER` | Not Null, sin FK estricta | Identificador histórico de la tarea; no restringe el purgado físico. |
+| **`OrganizationId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Organización propietaria de la transición. |
+| **`PreviousStatus`** | `TINYINT` | Not Null | Estado anterior (`TaskStatus`). |
+| **`NewStatus`** | `TINYINT` | Not Null | Estado nuevo (`TaskStatus`). |
+| **`CreatedAt`** | `DATETIME2` | Not Null, UTC | Fecha y hora UTC de la transición. |
+| **`ActorUserId`** | `UNIQUEIDENTIFIER` | Not Null, sin FK estricta | Identificador del actor al producirse la transición. |
+| **`ActorName`** | `NVARCHAR(150)` | Not Null | Snapshot del nombre visible del actor. |
+| **`TaskTitleSnapshot`** | `NVARCHAR(255)` | Not Null | Título de la tarea al producirse la transición. |
+| **`Reason`** | `NVARCHAR(255)` | Nullable; requerido y no vacío si `NewStatus = Blocked` | Motivo asociado a esta transición; permanece en el historial al cambiar posteriormente el estado. |
+
+`TaskId` no tiene FK a `Tasks` porque el historial append-only debe sobrevivir a la purga física de la tarea. `OrganizationId` conserva FK con `DeleteBehavior.NoAction`; actor y título son snapshots y no dependen de filas actuales de usuario o tarea. Cada fila representa una transición; no se actualiza ni se elimina por los flujos de negocio.
+
 ---
 
 ## ⚙️ 3. Índices y Rendimiento

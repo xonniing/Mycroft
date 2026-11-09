@@ -5,6 +5,7 @@ import { CalendarPlaceholderPage } from './features/calendar/components/Calendar
 import { DashboardHomePage } from './features/dashboard/components/DashboardHomePage';
 import { TimeTrackingPlaceholderPage } from './features/timeTracking/components/TimeTrackingPlaceholderPage';
 import { TaskHistoryPlaceholderPage } from './features/tasks/components/TaskHistoryPlaceholderPage';
+import { TaskTrashPage } from './features/tasks/components/TaskTrashPage';
 import { TasksPage } from './features/tasks/components/TasksPage';
 import { ProfilePage } from './features/profile/components/ProfilePage';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
@@ -32,6 +33,7 @@ function App() {
                 <Route element={<PrivateAppLayout />}>
                     <Route path="/dashboard" element={<DashboardHomePage />} />
                     <Route path="/tasks" element={<TasksPage />} />
+                    <Route path="/tasks/trash" element={<TaskTrashPage />} />
                     <Route path="/tasks/:taskId/history" element={<TaskHistoryPlaceholderPage />} />
                     <Route path="/calendar" element={<CalendarPlaceholderPage />} />
                     <Route path="/time-tracking" element={<TimeTrackingPlaceholderPage />} />

@@ -1,50 +1,69 @@
-# Informe de Coherencia — HU-02.5 Papelera, restauración y purgado
+# Informe de Coherencia — HU-02.5 Papelera, restauración y purgado de tareas
 
 ## Resumen ejecutivo
-- Revisión documental: 2026-11-06. Se leyeron completos el spec, las tareas actuales y los contextos disponibles; solo se actualiza este informe, sin ejecutar builds ni tests.
-- Estado: ✅ Sin bloqueantes de diseño. Rutas/API, permisos, feed transaccional, lock del worker, política de archivos, topología y excepción de SLA están decididos; queda implementación/verificación.
-- Tareas actuales: **8/8** (T01–T04, T07–T10); criterios: **10/10**; estimación: **8–16 h**; archivos declarados en el resumen de tasks: **16 crear, 6 modificar**.
-- Se conserva el acceso de toda la organización autenticada, sin autorización por membresía de proyecto, y los permisos de borrado/restauración de esta HU.
-- Bloqueantes/gates: **0**; advertencias: **3**; preguntas PO abiertas: **0**.
-- `HARD_PURGE` no es requisito por decisión PO. `SOFT_DELETE` y `TaskSnapshot` v1 permanecen. `attachmentNames` se conserva como campo contractual del snapshot; no implica funcionalidad de archivos. CA-7 cubre la purga de registros/metadatos de tarea, sin operación de almacenamiento de archivos.
+- Revisión estática actualizada el 2026-11-09 contra `spec.md`, `tasks.md`, código disponible y contexto del repositorio.
+- Estado general: ⚠️ **0 bloqueantes** para los criterios activos. T04, T07, T08, T09 y T10 están implementadas y revisadas estáticamente; sus criterios aparecen marcados `[x]` en `tasks.md`.
+- T05/T06 de HU-02.5 no tienen definición en el backlog activo ni evidencia atribuible de implementación; se mantienen **pendientes/bloqueadas por falta de definición/evidencia**, sin asignarles criterios activos ni convertir su ausencia en un bloqueo funcional global.
+- Advertencias: **8**. Incluyen falta de pruebas focalizadas para UI/API/worker, resultados build/lint solo declarados en las casillas de tareas, ausencia de conexión SQL runtime, fallback genérico para estados no definidos, respuesta 400 de validación, T05/T06 ausentes, discrepancia heredada RF05 y contexto indicado por el agente que no existe en el repositorio.
+- No se ejecutaron builds, lint, tests, SQL ni migraciones. Las casillas `[x]` se registran como evidencia declarativa del backlog, no como resultados reproducidos ni logs de CI.
+- La revisión es del árbol de trabajo actual; no se encontró evidencia de una revisión externa/PR para los archivos nuevos o modificados.
 
 ## Trazabilidad CA → tareas
-| CA | Tareas activas | Resultado |
+| CA | Tareas | Resultado |
 |---|---|---|
-| CA-1 | T01, T03, T08, T09 | Cubierto |
-| CA-2 | T02, T03, T08, T09 | Cubierto |
-| CA-3 | T02, T04, T08, T09, T10 | Cubierto; lectura Dapper sobre la base/configuración acordada; HU-02.3-T05 implementa la fábrica y HU-02.5-T04 verifica su uso |
-| CA-4 | T01, T02, T03, T08, T09, T10 | Cubierto |
-| CA-5, CA-6 | T03 | `SOFT_DELETE`/snapshot v1 y evento del feed separados; T03 captura en el evento el nombre visible histórico del actor al producirse, sin consulta posterior; restauración no altera auditoría |
-| CA-7 | T07 | Purgado diario con `sp_getapplock`, omisión sin lock y transacción corta por tarea |
-| CA-8 | T01, T02, T07, T08, T10 | Cubierto |
-| CA-9 | T02, T03, T04, T08, T10 | Cubierto; ámbito explícito por `OrganizationId` |
-| CA-10 | T04 | Cubierto en los criterios de T04; misma base/configuración acordada, sin SLA TTFB <300 ms ni timeout de aplicación para forzarlo |
+| CA-1 | T01, T03, T08, T09, T10 | Borrado lógico, endpoint y acción en el grid cubiertos. |
+| CA-2 | T02, T03, T08, T09 | Permisos de borrado definidos en Application y consumidos por la UI mediante el endpoint. |
+| CA-3 | T02, T04, T08, T09, T10 | Listado por organización/plazo, contrato HTTP y pantalla conectados. |
+| CA-4 | T01, T02, T03, T08, T10 | El servicio limita restauración al creador; la UI consume la ruta aprobada y bloquea elementos vencidos. |
+| CA-5/CA-6 | T03 | Auditoría `SOFT_DELETE` y preservación append-only según la decisión aprobada. |
+| CA-7/CA-8 | T07, T10 | Worker de purga y rechazo/bloqueo de restauración no recuperable. |
+| CA-9/CA-10 | T02, T03, T04, T08, T10 | Aislamiento explícito por organización; Dapper y EF Core usan la clave `DefaultConnection` en código. |
 
-Las ocho tareas activas cubren los diez CA. Los campos `IsDeleted`/`DeletedAt` y la auditoría usada ya existen; no se desprende una migración de esquema.
+## Validaciones A–K
+- **A. Spec ↔ Tasks:** los diez CA están trazados a tareas activas. T04/T07/T08/T09/T10 tienen sus criterios marcados `[x]`. T05/T06 no aparecen como tareas activas: `tasks.md` declara ocho tareas con IDs T01–T04 y T07–T10.
+- **B. Arquitectura backend:** Domain → Application → Infrastructure → API se respeta en el flujo revisado. `TaskTrashController` depende de `ITaskTrashService` y no accede a DbContext, repositorios ni SQL.
+- **C–D. Frontend y convenciones:** página, hook, API y DTO están en `features/tasks`; la ruta de papelera se aloja en el layout privado y el enlace queda bajo Tareas. La referencia visual se cumple estáticamente: el shell usa la misma marca, tipografía y valores de color que la Home pública; no se hizo validación renderizada/captura.
+- **E. Acceso a datos:** T04 usa Dapper para lectura; comandos y purga se delegan al repositorio de Infrastructure. El filtro de organización es explícito y no se aplica autorización por membresía de proyecto en el MVP.
+- **F. EF Core:** no se agrega entidad ni esquema; no se requiere migración ni otro `DbContext`. No se encontró aplicación automática de migraciones en este flujo.
+- **G–I. DI, validación y mapeo:** Application registra `ITaskTrashService` y el validator; Infrastructure registra manualmente repositorios, fábrica Dapper y worker. El servicio valida `TrashTaskRequest`; la respuesta plana no requiere mapper adicional.
+- **J. Documentación/API:** el controller documenta rutas y respuestas con XML comments y `ProducesResponseType`. No hay prueba focalizada del controller.
+- **K. Dependencias/gaps:** no se observan ciclos ni brecha de aceptación que bloquee los criterios activos. La base SQL real, restricciones y comportamiento runtime no se verificaron.
 
-## Validación A–K
-- **A. Spec ↔ Tasks:** cobertura CA-1…CA-10 completa. T03 registra `SOFT_DELETE` con `TaskSnapshot` v1; T07 cumple CA-7 sin hacer `HARD_PURGE` requisito.
-- **B. Arquitectura backend:** separación Domain/Application/Infrastructure/API respetada; el controller delega a Application.
-- **C–D. Frontend y convenciones:** página, hook, API y tipos están en `features/tasks`; los nombres y ubicaciones siguen las convenciones disponibles.
-- **E. Acceso a datos:** borrado/restauración con EF Core (T03); lectura de papelera con Dapper (T04). Los paths reciben y aplican `OrganizationId` explícito. La misma base SQL y `ConnectionStrings:DefaultConnection` están decididas; HU-02.3-T05 implementa la fábrica y HU-02.5-T04 la consume y verifica su uso efectivo. La excepción PO de SLA y timeout de aplicación permanece aplicable y no crea un gate de topología.
-- **F. EF Core:** `IsDeleted`, `DeletedAt`, `UserActionLog` y sus configuraciones ya existen. No se propone otro `DbContext` ni auto-migración.
-- **G. DI:** T02 registra servicio/validator en Application; T03 el repositorio de comandos; T04 el repositorio de lectura; T07 el worker, todos con registros manuales en la capa correspondiente.
-- **H–I. Validación y mapeo:** T02 incluye FluentValidation; no se requiere mapper privado para el contrato plano descrito.
-- **J. Contratos/documentación:** T08 fija las rutas, verbos y respuestas HTTP de listar, borrar y restaurar, incluidos 403/404/409; no hay gate HTTP pendiente.
-- **K. Dependencias/gaps:** la secuencia de cambios de `Task.cs` pasa por HU-02.3-T01 y HU-02.6-T01; no se observa ciclo. T03 captura el nombre visible histórico del actor cuando ocurre el borrado y lo entrega al append común; el feed no resuelve el nombre después desde la cuenta. El evento sigue separado de `SOFT_DELETE`/`TaskSnapshot` v1.
+## T04: lectura Dapper
+- `TaskTrashReadRepository` proyecta únicamente `Id`, `Title` y `DeletedAt`; parametriza `OrganizationId` y el límite UTC de 30 días, filtra `IsDeleted`, no filtra por proyecto y propaga `CancellationToken`.
+- El repositorio usa `IDbConnectionFactory`; `SqlConnectionFactory` lee `ConnectionStrings:DefaultConnection`, igual que la configuración EF Core en `Program.cs`. El wiring y el registro manual se confirman estáticamente, no que la cadena apunte a una base operativa.
+- Existe test unitario de construcción del comando, parámetros, aislamiento, ventana temporal y normalización UTC. No ejecuta SQL Server y no fue ejecutado en esta revisión.
+
+## T07: purgado
+- El repositorio mantiene una conexión SQL abierta durante `sp_getapplock`, omite el lote si no adquiere el lock, vuelve a comprobar elegibilidad/organización por tarea, elimina dependencias en el orden declarado y usa una transacción corta por tarea.
+- `TaskPurgeService` está registrado como hosted service y programa ejecuciones cada 24 horas. El código no elimina archivos físicos ni filas append-only, no genera `HARD_PURGE` y no ejecuta migraciones al iniciar.
+- La revisión estática concuerda con la decisión PO del 2026-11-08 sobre filas de `Attachments`, `Comments`, `TimeEntries` y `Tasks`; no valida FK, transacciones ni `sp_getapplock` contra SQL Server.
+
+## T08: API HTTP y servicio
+- El controller implementa `GET /api/v1/TaskTrash` → 200 con `items`, `DELETE /api/v1/TaskTrash/{taskId}` → 204 y `POST /api/v1/TaskTrash/{taskId}/restore` → 204; no expone endpoint de purgado.
+- El servicio obtiene actor/organización de `ICurrentUser`, permite borrar al creador o Manager/Admin y restringe restauración al creador. El controller traduce permisos a 403, tarea no encontrada en organización a 404 y conflicto de restauración a 409.
+- El validator rechaza `Guid.Empty` y el controller devuelve 400; queda como advertencia de contrato, no como bloqueante.
+
+## T09/T10: frontend
+- T09 llama `DELETE /api/v1/TaskTrash/{taskId}` y solo invalida el grid tras éxito; la navegación muestra Papelera dentro de Tareas y `/tasks/trash` queda bajo `PrivateAppLayout`.
+- T10 consume el listado y la restauración con las rutas aprobadas. `useTaskTrash` mantiene consultas separadas por sesión e invalida papelera y tareas al recibir éxito; la página expone estados de carga, error y vacío, muestra título/fecha UTC y no ofrece restauración tras vencer 30 días.
+- Se revisaron `TaskDataGrid`, `PrivateNavigation`, `App`, `TaskTrashPage`, `useTaskTrash`, `taskTrashApi`, `tasksApi` y los estilos. Los tokens del shell privado (`ink`, azul, amarillo, coral, papel, muted y línea), la fuente y el símbolo de marca coinciden con la Home pública; no se ejecutó prueba visual en navegador.
 
 ## Advertencias ⚠️
-1. No existen los contextos referenciados `.github/context/database.md`, `.github/context/dependency-injection.md`, `.github/context/frontend-architecture.md` ni `.github/context/frontend-standards.md`. Se consultaron `architecture.md`, `coding-standards.md` y los diccionarios modulares Workspace, Identity y Cross-Cutting disponibles.
-2. No hay global query filters implementados; se debe verificar el filtrado explícito por `OrganizationId` en cada lectura y comando, además de mantener distintas las reglas de borrado y restauración.
-3. Las tareas no detallan pruebas específicas de permisos, ventana de 30 días, inmutabilidad append-only ni recuperación del worker ante fallos.
+1. **Pruebas focalizadas:** hay tests unitarios fuente para Domain, Application y el comando Dapper, pero no se encontraron pruebas focalizadas para `TaskTrashController`, el worker de purga, la página/hook/APIs ni las acciones/navegación T09/T10. No se ejecutó ningún test.
+2. **Build/lint reportados:** los criterios de build de backend y build/lint frontend de T04/T07/T08/T09/T10 están marcados `[x]` en `tasks.md`; no hay salida de comando o CI asociada en el artefacto. Se registran como reportados, no verificados independientemente.
+3. **SQL runtime:** el código comparte la clave `DefaultConnection`, pero no se abrió conexión ni se comprobó que EF Core y Dapper lleguen a la misma base, ni se validaron transacciones, FK o locks en SQL Server.
+4. **Fallback de mensajes:** para errores HTTP no especificados, las APIs y vistas usan un mensaje genérico y una recuperación general; no asignan semántica nueva a esos estados. El fallback queda fuera del contrato funcional aprobado y no se trata como incumplimiento.
+5. **400 para `Guid.Empty`:** DELETE/restore traducen el fallo de validación a 400, status que no aparece entre 403/404/409 definidos para errores de negocio. Confirmar si se acepta el comportamiento estándar de validación.
+6. **T05/T06 ausentes:** el backlog activo enumera ocho tareas y no tiene secciones ni criterios para EP02-HU02.5-T05/T06. La única mención a T05 es la dependencia externa HU-02.3-T05 de T04; no demuestra que exista HU-02.5-T05. No se atribuye implementación ni revisión a esos IDs. Si siguen siendo necesarias, hace falta definición y trazabilidad; si se retiraron, documentar esa decisión.
+7. **RF05 heredado:** RF05 todavía menciona borrar adjuntos del servidor, mientras la decisión específica de HU-02.5 excluye archivos físicos y T07 elimina metadatos. Para esta HU prevalece la decisión PO específica; queda la divergencia documental.
+8. **Contexto no disponible:** no existen `.github/context/database.md`, `dependency-injection.md`, `frontend-architecture.md` ni `frontend-standards.md` citados por la guía. Se consultaron `architecture.md`, `coding-standards.md` y los diccionarios de Workspace, Core Tracking y Cross-Cutting disponibles.
 
-## Bloqueantes ❌ y gates técnicos
-No quedan bloqueantes ni gates de diseño. T08 contiene el contrato HTTP aprobado; T03 especifica el append dedicado y en la misma transacción; T07 define `sp_getapplock`, la omisión si no se obtiene, revalidación por lote y purga reintentable/idempotente. Quedan tareas de implementación y verificación, no decisiones abiertas.
+## Bloqueantes ❌
+**Ninguno (0) para los criterios activos de la HU.** No se detectaron violaciones de capas, falta de DI para los servicios/repositorios implementados, acceso a DbContext desde el controller ni migración omitida por cambio de esquema. T05/T06 permanecen pendientes/bloqueadas por falta de definición/evidencia, pero no tienen criterios asignados en el backlog activo y no se consideran bloqueo global sin confirmar que sigan en alcance.
 
-## Decisiones PO
-No quedan preguntas PO abiertas. La decisión del 2026-11-06 excluye `HARD_PURGE` como requisito de esta HU. Se mantienen `SOFT_DELETE`, el snapshot v1 y la auditoría histórica; el diseño aprobado del feed no cambia esa decisión.
+## Preguntas ❓
+- ¿T05/T06 fueron retiradas intencionalmente del backlog activo o aún deben definirse y trazarse?
+- ¿Se acepta 400 para `Guid.Empty` en DELETE/restore?
 
-Para la consulta de papelera, la decisión PO del 2026-11-06 excluye el SLA TTFB <300 ms de RNF02 y no exige un timeout a nivel de aplicación para forzar ese umbral; se usa el timeout ya configurado de DB/conexión. Dapper se mantiene. La selección de la base/configuración común está resuelta; HU-02.3-T05 aún debe implementar la fábrica y HU-02.5-T04 consumirla/verificar `ConnectionStrings:DefaultConnection`, sin que ello reabra la decisión de topología.
-
-**Acción requerida:** ejecutar las tareas pendientes, incluida la implementación/verificación de `ConnectionStrings:DefaultConnection` mediante HU-02.3-T05 y HU-02.5-T04. Esto es trabajo planificado, no un gate de topología. No se identifica tarea, advertencia ni blocker de almacenamiento de archivos dentro del MVP; RNF02 global no se modifica y la excepción específica de SLA de esta HU se mantiene.
+**Acción requerida:** mantener las excepciones PO del 2026-11-08; no borrar archivos físicos ni registros append-only. Antes de declarar la HU validada en ejecución, aportar evidencia de tests focalizados, build/lint y conexión SQL runtime. Este informe no ejecutó esas verificaciones ni modificó `spec.md`, `tasks.md` o código.

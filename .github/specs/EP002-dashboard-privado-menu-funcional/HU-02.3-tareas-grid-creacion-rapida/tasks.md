@@ -396,9 +396,13 @@ Montar una acción persistente en las cuatro rutas privadas y modal accesible qu
 - [ ] El selector consume la lista de `GET /api/v1/projects`; con respuesta `[]` muestra estado sin proyectos y no habilita el envío.
 - [ ] En `201` el modal confirma la creación y cierra; ante `400` muestra errores de validación, ante `401` informa el error de autenticación y ante `404` informa que el proyecto no está disponible, conservando el formulario cuando sea posible.
 - [ ] El modal cierra solo al confirmar o cancelar explícitamente; informa errores recuperables.
+- [ ] La UI privada de EP002 sigue la identidad visual normativa de Home pública, sin alterar rutas, permisos, contratos ni interacciones funcionales aprobados; `/`, `/login` y `/register` conservan su apariencia y comportamiento propios.
 - [ ] `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` terminan sin errores.
 
 **Contexto a leer**:
+- `.github/copilot-instructions.md`
 - `.github/context/coding-standards.md`
 - `.github/docs/functional-requirement/RF03_Task_Engine.md`
+- `mycroft.client/src/features/publicHome/components/PublicHomePage.css`
+- `mycroft.client/src/features/publicHome/components/PublicHomePage.tsx`
 - `.github/specs/EP002-dashboard-privado-menu-funcional/HU-02.3-tareas-grid-creacion-rapida/spec.md`

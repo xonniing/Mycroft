@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthSession } from '../shared/auth/AuthSessionContext';
+import { QuickCreateTaskButton } from '../features/tasks/components/QuickCreateTaskButton';
 import { PrivateNavigation } from './PrivateNavigation';
 import { UserMenu } from './UserMenu';
 import './PrivateAppLayout.css';
@@ -45,7 +46,9 @@ export function PrivateAppLayout() {
                     <span>MYCROFT <span className="private-brand__divider">/</span> WORKSPACE</span>
                 </Link>
                 <PrivateNavigation />
-                <div className="private-header__actions" aria-hidden="true" />
+                <div className="private-header__actions">
+                    <QuickCreateTaskButton />
+                </div>
                 <UserMenu />
             </header>
             <main className="private-content">

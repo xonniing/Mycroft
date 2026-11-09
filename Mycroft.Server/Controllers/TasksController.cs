@@ -9,7 +9,9 @@ namespace Mycroft.Server.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/v1/[controller]")]
-public sealed class TasksController(ITaskService taskService) : ControllerBase
+public sealed class TasksController(
+    ITaskService taskService,
+    ITaskStatusService taskStatusService) : ControllerBase
 {
     /// <summary>
     /// Gets a filtered and paginated task list for the authenticated organization.
@@ -33,6 +35,43 @@ public sealed class TasksController(ITaskService taskService) : ControllerBase
         catch (ValidationException exception)
         {
             return BadRequest(new ValidationProblemDetails(ToValidationErrors(exception)));
+        }
+    }
+
+    /// <summary>
+    /// Changes the status of a task in the authenticated organization.
+    /// </summary>
+    /// <param name="id">The task identifier.</param>
+    /// <param name="request">The requested status and optional comment.</param>
+    /// <param name="cancellationToken">The request cancellation token.</param>
+    /// <returns>No content when the status change succeeds.</returns>
+    [HttpPatch("{id:guid}/status")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ChangeTaskStatusAsync(
+        Guid id,
+        ChangeTaskStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await taskStatusService.ChangeStatusAsync(id, request, cancellationToken);
+            return NoContent();
+        }
+        catch (ValidationException exception)
+        {
+            return BadRequest(new ValidationProblemDetails(ToValidationErrors(exception)));
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (TaskStatusConflictException)
+        {
+            return Conflict();
         }
     }
 

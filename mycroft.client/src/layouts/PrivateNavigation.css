@@ -31,26 +31,79 @@
 }
 
 .private-navigation__task-section {
+    position: relative;
     display: flex;
-    flex-direction: column;
     align-items: center;
 }
 
-.private-navigation__sublink {
+.private-navigation__task-trigger {
     display: inline-flex;
-    min-height: 22px;
+    min-height: 42px;
     align-items: center;
-    padding: 0 10px;
-    color: #5476a9;
-    font-size: 11px;
+    justify-content: center;
+    gap: 5px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    padding: 0 12px;
+    color: #68778d;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
     font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    text-align: center;
+    transition: color 140ms ease, border-color 140ms ease;
 }
 
-.private-navigation__sublink:hover,
-.private-navigation__sublink.is-active {
+.private-navigation__task-trigger:hover,
+.private-navigation__task-trigger.is-active {
     color: #24364d;
+}
+
+.private-navigation__task-trigger.is-active {
+    border-bottom-color: #3478e5;
+}
+
+.private-navigation__task-chevron {
+    color: #5476a9;
+    font-size: 15px;
+}
+
+.private-navigation__task-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 20;
+    display: grid;
+    width: max-content;
+    min-width: 176px;
+    max-width: min(220px, calc(100vw - 24px));
+    border: 1px solid #d5ded6;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(43, 71, 113, 0.12);
+}
+
+.private-navigation__task-menu-item {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 14px;
+    color: #24364d;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+}
+
+.private-navigation__task-menu-item:hover,
+.private-navigation__task-menu-item.is-active {
+    background: #e8f1ff;
+}
+
+.private-navigation__task-menu-item.is-active {
+    font-weight: 700;
 }
 
 .private-navigation__link:focus-visible {
@@ -58,9 +111,10 @@
     outline-offset: 2px;
 }
 
-.private-navigation__sublink:focus-visible {
+.private-navigation__task-trigger:focus-visible,
+.private-navigation__task-menu-item:focus-visible {
     outline: 2px solid #3478e5;
-    outline-offset: 1px;
+    outline-offset: -2px;
 }
 
 @media (max-width: 760px) {
@@ -84,9 +138,9 @@
         min-width: 0;
     }
 
-    .private-navigation__sublink {
-        min-height: 22px;
+    .private-navigation__task-trigger {
+        min-height: 40px;
         padding: 0 2px;
-        font-size: 10px;
+        font-size: 11px;
     }
 }

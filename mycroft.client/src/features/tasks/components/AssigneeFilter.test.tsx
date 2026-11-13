@@ -27,6 +27,7 @@ function renderFilter(selectedId: string | null = null, onSelectionChange = vi.f
                 <AuthSessionContext.Provider value={{
                     accessToken: 'session-token',
                     isAuthenticated: true,
+                    role: null,
                     setAccessToken: vi.fn(),
                     logout: vi.fn(),
                 }}>

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
+import { AuthSessionContext } from '../shared/auth/AuthSessionContext';
 import { PrivateNavigation } from './PrivateNavigation';
 
 function LocationProbe() {
@@ -9,28 +10,36 @@ function LocationProbe() {
     return <output data-testid="location">{location.pathname}</output>;
 }
 
-function renderNavigation(initialPath = '/dashboard') {
+function renderNavigation(initialPath = '/dashboard', role: 1 | 2 | 3 | null = 1) {
     return render(
-        <MemoryRouter initialEntries={[initialPath]}>
-            <Routes>
-                <Route
-                    path="*"
-                    element={(
-                        <>
-                            <PrivateNavigation />
-                            <button type="button">Outside</button>
-                            <Link to="/calendar">Navigate elsewhere</Link>
-                            <LocationProbe />
-                        </>
-                    )}
-                />
-            </Routes>
-        </MemoryRouter>,
+        <AuthSessionContext.Provider value={{
+            accessToken: 'session-token',
+            isAuthenticated: true,
+            role,
+            setAccessToken: () => undefined,
+            logout: () => undefined,
+        }}>
+            <MemoryRouter initialEntries={[initialPath]}>
+                <Routes>
+                    <Route
+                        path="*"
+                        element={(
+                            <>
+                                <PrivateNavigation />
+                                <button type="button">Outside</button>
+                                <Link to="/calendar">Navigate elsewhere</Link>
+                                <LocationProbe />
+                            </>
+                        )}
+                    />
+                </Routes>
+            </MemoryRouter>
+        </AuthSessionContext.Provider>,
     );
 }
 
 describe('PrivateNavigation', () => {
-    it('opens a menu with exactly the task and trash routes', async () => {
+    it('opens a menu with task and trash routes for regular users', async () => {
         const user = userEvent.setup();
         renderNavigation();
 
@@ -48,6 +57,26 @@ describe('PrivateNavigation', () => {
         expect(screen.getByRole('menuitem', { name: 'Tareas' })).toHaveAttribute('href', '/tasks');
         expect(screen.getByRole('menuitem', { name: 'Papelera' })).toHaveAttribute('href', '/tasks/trash');
         expect(screen.getByRole('menuitem', { name: 'Tareas' })).toHaveFocus();
+    });
+
+    it('shows project management between tasks and trash only for managers and admins', async () => {
+        const user = userEvent.setup();
+        renderNavigation('/projects', 2);
+
+        await user.click(screen.getByRole('button', { name: 'Tareas' }));
+
+        expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual([
+            'Tareas',
+            'Gestión de proyectos',
+            'Papelera',
+        ]);
+        expect(screen.getByRole('menuitem', { name: 'Gestión de proyectos' })).toHaveAttribute('href', '/projects');
+        expect(screen.getByRole('menuitem', { name: 'Gestión de proyectos' })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByRole('button', { name: 'Tareas' })).toHaveClass('is-active');
+
+        renderNavigation('/dashboard', 3);
+        await user.click(screen.getAllByRole('button', { name: 'Tareas' })[1]);
+        expect(screen.getAllByRole('menuitem')).toHaveLength(3);
     });
 
     it('supports keyboard activation, menu navigation, and returning focus on Escape', async () => {

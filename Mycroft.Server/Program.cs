@@ -39,6 +39,7 @@ builder.Services
         options.MapInboundClaims = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
+            RoleClaimType = "Role",
             ValidateIssuerSigningKey = true,
             IssuerSigningKeys = validationKeys,
             ValidateIssuer = true,

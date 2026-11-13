@@ -16,8 +16,7 @@
     transition: background-color 150ms ease, transform 150ms ease;
 }
 
-.quick-create-button:hover,
-.quick-create-form__submit:hover:not(:disabled) {
+.quick-create-button:hover {
     background: #2466cf;
 }
 
@@ -108,6 +107,10 @@
     font-weight: 700;
 }
 
+.quick-create-form__required::after {
+    content: ' *';
+}
+
 .quick-create-form > input,
 .quick-create-form > select,
 .quick-create-form > textarea {
@@ -188,9 +191,19 @@
 }
 
 .quick-create-form__submit {
-    border-color: #3478e5;
-    color: #fff;
-    background: #3478e5;
+    border-color: #b8d9c0;
+    color: #24553a;
+    background: #dff1e4;
+}
+
+.quick-create-form__cancel {
+    border-color: #eac6bf;
+    color: #713b32;
+    background: #fbe5e1;
+}
+
+.quick-create-form__cancel:hover {
+    background: #f7d8d1;
 }
 
 .quick-create-form__submit:disabled {

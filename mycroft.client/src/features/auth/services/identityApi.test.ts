@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { IdentityApiError, identityApi } from './identityApi';
+import { identityApi } from './identityApi';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -34,40 +34,57 @@ describe('identityApi', () => {
             body: JSON.stringify({ email: 'person@example.com', password: 'password' }),
             signal: expect.any(AbortSignal),
         });
+        expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
-    it('maps unauthorized login responses to the generic authorization message', async () => {
-        fetchMock.mockResolvedValue(createResponse(401, { title: 'account details must not leak' }));
+    it.each([
+        { status: 400, message: 'No se pudo iniciar sesión. Inténtalo de nuevo más tarde.' },
+        { status: 401, message: 'Usuario no autorizado' },
+    ])('does not retry HTTP $status responses', async ({ status, message }) => {
+        fetchMock.mockResolvedValue(createResponse(status, { title: 'account details must not leak' }));
 
         await expect(identityApi.login({ email: 'person@example.com', password: 'wrong' }))
             .rejects.toMatchObject({
                 name: 'IdentityApiError',
-                statusCode: 401,
-                message: 'Usuario no autorizado',
+                statusCode: status,
+                message,
             });
+
+        expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
-    it('uses the operation fallback for other HTTP errors', async () => {
+    it('retries 5xx responses with bounded backoff and fails after three attempts', async () => {
+        vi.useFakeTimers();
         fetchMock.mockResolvedValue(createResponse(503, {}));
 
-        await expect(identityApi.login({ email: 'person@example.com', password: 'password' }))
-            .rejects.toMatchObject({
-                statusCode: 503,
-                message: 'No se pudo iniciar sesión. Inténtalo de nuevo más tarde.',
-            });
+        const login = identityApi.login({ email: 'person@example.com', password: 'password' });
+        const rejection = expect(login).rejects.toMatchObject({
+            statusCode: 503,
+            message: 'No se pudo iniciar sesión. Inténtalo de nuevo más tarde.',
+        });
+
+        await vi.advanceTimersByTimeAsync(1_000);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        await vi.advanceTimersByTimeAsync(2_000);
+        await rejection;
+
+        expect(fetchMock).toHaveBeenCalledTimes(3);
     });
 
-    it('maps network failures to an unavailable API error', async () => {
-        fetchMock.mockRejectedValue(new TypeError('network unavailable'));
+    it('retries a network failure and stops after a valid response', async () => {
+        vi.useFakeTimers();
+        fetchMock
+            .mockRejectedValueOnce(new TypeError('network unavailable'))
+            .mockResolvedValueOnce(createResponse(200, { accessToken: 'session-token' }));
 
-        await expect(identityApi.login({ email: 'person@example.com', password: 'password' }))
-            .rejects.toEqual(expect.objectContaining<Partial<IdentityApiError>>({
-                statusCode: 0,
-                message: 'No se pudo iniciar sesión. Inténtalo de nuevo más tarde.',
-            }));
+        const login = identityApi.login({ email: 'person@example.com', password: 'password' });
+        await vi.advanceTimersByTimeAsync(1_000);
+
+        await expect(login).resolves.toEqual({ accessToken: 'session-token' });
+        expect(fetchMock).toHaveBeenCalledTimes(2);
     });
 
-    it('aborts a login request that does not respond within the timeout', async () => {
+    it('retries three requests that each exceed the timeout', async () => {
         vi.useFakeTimers();
         fetchMock.mockImplementation((_input, init) => new Promise((_resolve, reject) => {
             init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
@@ -80,12 +97,19 @@ describe('identityApi', () => {
         });
 
         await vi.advanceTimersByTimeAsync(15_000);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        await vi.advanceTimersByTimeAsync(1_000);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        await vi.advanceTimersByTimeAsync(15_000);
+        await vi.advanceTimersByTimeAsync(2_000);
+        expect(fetchMock).toHaveBeenCalledTimes(3);
+        await vi.advanceTimersByTimeAsync(15_000);
         await rejection;
 
-        expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+        expect(fetchMock.mock.calls.map(([, init]) => init?.signal?.aborted)).toEqual([true, true, true]);
     });
 
-    it('maps invalid JSON responses to an operation error', async () => {
+    it('does not retry an invalid JSON response', async () => {
         fetchMock.mockResolvedValue({
             ok: true,
             status: 200,
@@ -97,5 +121,7 @@ describe('identityApi', () => {
                 statusCode: 200,
                 message: 'No se pudo iniciar sesión. Inténtalo de nuevo más tarde.',
             });
+
+            expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 });

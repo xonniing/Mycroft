@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
@@ -139,6 +139,33 @@ describe('AuthPage', () => {
         expect(screen.getByLabelText('Ruta actual')).toHaveTextContent('/dashboard');
         expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('sí');
         expect(screen.queryByText('session-token')).not.toBeInTheDocument();
+    });
+
+    it('keeps the form pending without a session while login retries are unresolved', async () => {
+        const user = userEvent.setup();
+        let resolveLogin: (response: AuthenticationResponse) => void = () => undefined;
+        const login = vi.spyOn(identityApi, 'login').mockReturnValue(new Promise((resolve) => {
+            resolveLogin = resolve;
+        }));
+        renderAuthPage();
+
+        await user.type(screen.getByRole('textbox', { name: 'Correo electrónico' }), 'person@example.com');
+        await user.type(screen.getByLabelText('Contraseña'), 'password');
+        await user.click(screen.getByRole('button', { name: /Continuar/ }));
+
+        expect(login).toHaveBeenCalledTimes(1);
+        expect(document.querySelector<HTMLButtonElement>('.primary-button')).toBeDisabled();
+        expect(document.querySelector('.blocking-loading-overlay__content')).toHaveTextContent('Iniciando sesión…');
+        expect(screen.getByLabelText('Ruta actual')).toHaveTextContent('/login');
+        expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('no');
+
+        await act(async () => {
+            resolveLogin({ accessToken: 'session-token' });
+        });
+
+        expect(await screen.findByText('Dashboard de prueba')).toBeInTheDocument();
+        expect(screen.getByLabelText('Ruta actual')).toHaveTextContent('/dashboard');
+        expect(screen.getByLabelText('Sesión activa')).toHaveTextContent('sí');
     });
 
     it('allows retry after an unavailable login request', async () => {

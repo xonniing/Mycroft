@@ -26,6 +26,12 @@ export function CreateTaskModal({ onCancel, onCreated }: CreateTaskModalProps) {
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
     const [formMessage, setFormMessage] = useState<string | null>(null);
     const projects = projectsQuery.data ?? [];
+    const estimatedHoursValue = Number(estimatedHours);
+    const isFormValid = title.trim().length > 0
+        && description.trim().length > 0
+        && Number.isInteger(estimatedHoursValue)
+        && estimatedHoursValue > 0
+        && projectId.length > 0;
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -171,11 +177,15 @@ export function CreateTaskModal({ onCancel, onCreated }: CreateTaskModalProps) {
                     />
                     {fieldErrors.estimatedHours && <p id="quick-create-hours-error" className="quick-create-field-error">{fieldErrors.estimatedHours}</p>}
 
-                    <label htmlFor="quick-create-project">Proyecto</label>
+                    <label className="quick-create-form__required" htmlFor="quick-create-project">
+                        Proyecto
+                    </label>
                     <select
                         id="quick-create-project"
                         value={projectId}
+                        required
                         disabled={projects.length === 0 || projectsQuery.isPending || projectsQuery.isError}
+                        aria-required="true"
                         aria-invalid={fieldErrors.projectId !== undefined}
                         aria-describedby={fieldErrors.projectId ? 'quick-create-project-error' : undefined}
                         onChange={event => setProjectId(event.target.value)}
@@ -206,7 +216,11 @@ export function CreateTaskModal({ onCancel, onCreated }: CreateTaskModalProps) {
                         <button
                             className="quick-create-form__submit"
                             type="submit"
-                            disabled={createTask.isPending || projects.length === 0 || projectsQuery.isPending || projectsQuery.isError}
+                            disabled={!isFormValid
+                                || createTask.isPending
+                                || projects.length === 0
+                                || projectsQuery.isPending
+                                || projectsQuery.isError}
                         >
                             {createTask.isPending ? 'Guardando…' : 'Crear tarea'}
                         </button>

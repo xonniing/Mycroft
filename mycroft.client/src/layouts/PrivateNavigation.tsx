@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, NavLink, useLocation, useMatch } from 'react-router-dom';
+import { useAuthSession } from '../shared/auth/AuthSessionContext';
 import './PrivateNavigation.css';
 
 const NAVIGATION_ITEMS = [
@@ -10,7 +11,11 @@ const NAVIGATION_ITEMS = [
 ] as const;
 
 export function PrivateNavigation() {
-    const isTasksSectionActive = useMatch({ path: '/tasks', end: false }) !== null;
+    const { role } = useAuthSession();
+    const canManageProjects = role === 2 || role === 3;
+    const isProjectManagementRouteActive = useMatch({ path: '/projects', end: true }) !== null;
+    const isTasksSectionActive = useMatch({ path: '/tasks', end: false }) !== null
+        || isProjectManagementRouteActive;
     const isTasksRouteActive = useMatch({ path: '/tasks', end: true }) !== null;
     const isTaskHistoryRouteActive = useMatch({ path: '/tasks/:taskId/history', end: true }) !== null;
     const isTasksPageActive = isTasksRouteActive || isTaskHistoryRouteActive;
@@ -98,6 +103,17 @@ export function PrivateNavigation() {
                             >
                                 Tareas
                             </Link>
+                            {canManageProjects && (
+                                <Link
+                                    role="menuitem"
+                                    to="/projects"
+                                    aria-current={isProjectManagementRouteActive ? 'page' : undefined}
+                                    className={`private-navigation__task-menu-item${isProjectManagementRouteActive ? ' is-active' : ''}`}
+                                    onClick={() => setIsTasksMenuOpen(false)}
+                                >
+                                    Gestión de proyectos
+                                </Link>
+                            )}
                             <Link
                                 role="menuitem"
                                 to="/tasks/trash"

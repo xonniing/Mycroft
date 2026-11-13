@@ -8,6 +8,7 @@ import { TaskHistoryPage } from './features/tasks/components/TaskHistoryPage';
 import { TaskTrashPage } from './features/tasks/components/TaskTrashPage';
 import { TasksPage } from './features/tasks/components/TasksPage';
 import { ProfilePage } from './features/profile/components/ProfilePage';
+import { ProjectManagementRoute } from './features/projects/components/ProjectManagementRoute';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { PrivateAppLayout } from './layouts/PrivateAppLayout';
 import { useAuthSession } from './shared/auth/AuthSessionContext';
@@ -35,6 +36,7 @@ function App() {
                     <Route path="/tasks" element={<TasksPage />} />
                     <Route path="/tasks/trash" element={<TaskTrashPage />} />
                     <Route path="/tasks/:taskId/history" element={<TaskHistoryPage />} />
+                    <Route path="/projects" element={<ProjectManagementRoute />} />
                     <Route path="/calendar" element={<CalendarPlaceholderPage />} />
                     <Route path="/time-tracking" element={<TimeTrackingPlaceholderPage />} />
                     <Route path="/profile" element={<ProfilePage />} />

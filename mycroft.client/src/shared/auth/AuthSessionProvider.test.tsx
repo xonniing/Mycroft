@@ -27,12 +27,13 @@ function DashboardRoute() {
 }
 
 function SessionControls() {
-    const { accessToken, isAuthenticated, setAccessToken, logout } = useAuthSession();
+    const { accessToken, isAuthenticated, role, setAccessToken, logout } = useAuthSession();
 
     return (
         <>
             <output data-testid="access-token">{accessToken}</output>
             <output data-testid="authenticated">{String(isAuthenticated)}</output>
+            <output data-testid="role">{role}</output>
             <button onClick={() => setAccessToken('session-token')}>Authenticate</button>
             <button onClick={logout}>Logout</button>
         </>
@@ -78,6 +79,7 @@ describe('AuthSessionProvider', () => {
 
         expect(screen.getByTestId('access-token')).toBeEmptyDOMElement();
         expect(screen.getByTestId('authenticated')).toHaveTextContent('false');
+        expect(screen.getByTestId('role')).toBeEmptyDOMElement();
     });
 
     it('clears the token and authentication state on logout', () => {
@@ -92,5 +94,58 @@ describe('AuthSessionProvider', () => {
 
         expect(screen.getByTestId('access-token')).toBeEmptyDOMElement();
         expect(screen.getByTestId('authenticated')).toHaveTextContent('false');
+        expect(screen.getByTestId('role')).toBeEmptyDOMElement();
+    });
+
+    it.each([
+        ['1', '1'],
+        ['2', '2'],
+        ['3', '3'],
+    ])('derives role %s from the access token', (role, expectedRole) => {
+        function RoleControls() {
+            const { role: sessionRole, setAccessToken } = useAuthSession();
+
+            return (
+                <>
+                    <output data-testid="role">{sessionRole}</output>
+                    <button onClick={() => setAccessToken(`header.${btoa(JSON.stringify({ Role: role }))}.signature`)}>
+                        Authenticate with role
+                    </button>
+                </>
+            );
+        }
+
+        render(
+            <AuthSessionProvider>
+                <RoleControls />
+            </AuthSessionProvider>,
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Authenticate with role' }));
+
+        expect(screen.getByTestId('role')).toHaveTextContent(expectedRole);
+    });
+
+    it('does not grant a role for a malformed or unknown token', () => {
+        function RoleControls() {
+            const { role, setAccessToken } = useAuthSession();
+
+            return (
+                <>
+                    <output data-testid="role">{role}</output>
+                    <button onClick={() => setAccessToken('malformed-token')}>Authenticate</button>
+                </>
+            );
+        }
+
+        render(
+            <AuthSessionProvider>
+                <RoleControls />
+            </AuthSessionProvider>,
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Authenticate' }));
+
+        expect(screen.getByTestId('role')).toBeEmptyDOMElement();
     });
 });

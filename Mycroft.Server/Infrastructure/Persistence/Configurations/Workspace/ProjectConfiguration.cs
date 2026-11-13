@@ -31,7 +31,7 @@ internal sealed class ProjectConfiguration : IEntityTypeConfiguration<Project>
             .IsRequired();
 
         builder.Property(project => project.ClientId)
-            .IsRequired();
+            .IsRequired(false);
 
         builder.Property(project => project.IsArchived)
             .IsRequired()

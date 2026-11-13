@@ -21,10 +21,7 @@ export interface TaskListResponse {
     totalCount: number;
 }
 
-export interface ProjectDto {
-    id: string;
-    name: string;
-}
+export type { ProjectDto } from '../../projects/types/projectDto';
 
 export interface TaskListFilters {
     status?: TaskStatus;

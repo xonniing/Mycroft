@@ -447,7 +447,7 @@ namespace Mycroft.Server.Infrastructure.Persistence.Migrations
                         .HasColumnType("decimal(10,2)")
                         .HasDefaultValue(0m);
 
-                    b.Property<Guid>("ClientId")
+                    b.Property<Guid?>("ClientId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -768,8 +768,7 @@ namespace Mycroft.Server.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("ClientId", "OrganizationId")
                         .HasPrincipalKey("Id", "OrganizationId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
                 });
 
             modelBuilder.Entity("Mycroft.Server.Domain.Entities.Workspace.ProjectUser", b =>

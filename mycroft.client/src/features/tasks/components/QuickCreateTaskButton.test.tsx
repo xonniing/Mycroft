@@ -25,6 +25,7 @@ function renderQuickCreateTaskButton() {
             <AuthSessionContext.Provider value={{
                 accessToken: 'session-token',
                 isAuthenticated: true,
+                role: null,
                 setAccessToken: vi.fn(),
                 logout: vi.fn(),
             }}>
@@ -77,7 +78,7 @@ describe('QuickCreateTaskButton', () => {
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
-    it('rejects fractional estimated hours without sending a request', async () => {
+    it('disables submission for fractional estimated hours without sending a request', async () => {
         fetchMock.mockResolvedValue(createResponse(200, [{ id: projectId, name: 'Proyecto Alfa' }]));
         const user = userEvent.setup();
         renderQuickCreateTaskButton();
@@ -87,9 +88,8 @@ describe('QuickCreateTaskButton', () => {
         await user.type(screen.getByLabelText('Descripción'), 'Resumen del proyecto');
         await user.type(screen.getByLabelText('Horas estimadas'), '1.5');
         await user.selectOptions(await screen.findByLabelText('Proyecto'), projectId);
-        await user.click(screen.getByRole('button', { name: 'Crear tarea' }));
+        expect(screen.getByRole('button', { name: 'Crear tarea' })).toBeDisabled();
 
-        expect(await screen.findByText('Introduce un número entero mayor que cero.')).toBeInTheDocument();
         expect(fetchMock.mock.calls.some(([input]) => String(input) === '/api/v1/tasks')).toBe(false);
     });
 

@@ -16,6 +16,7 @@ Define los contenedores de trabajo, su presupuesto y estado de vida.
 | **`Name`** | `NVARCHAR(150)` | Not Null | Nombre del proyecto. |
 | **`BudgetHours`** | `DECIMAL(10,2)` | Not Null, Default 0 | Presupuesto de horas asignadas (RF 13). |
 | **`OrganizationId`** | `UNIQUEIDENTIFIER` | **FK**, Not Null | Vínculo con el Tenant (Organizations.Id). |
+| **`ClientId`** | `UNIQUEIDENTIFIER` | **FK**, Nullable | Cliente opcional de la organización. La migración a nullable preserva los valores existentes; nuevos proyectos pueden no tener cliente (decisión PO EP003-HU-03.4). |
 | **`IsArchived`** | `BIT` | Not Null, Default 0 | Modo "Solo Lectura" (RF 15). |
 | **`IsDeleted`** | `BIT` | Not Null, Default 0 | Borrado lógico (RF 05). |
 | **`CreatedAt`** | `DATETIME2` | Not Null, Default UTC | Fecha de creación del proyecto. |
@@ -77,6 +78,12 @@ Historial inmutable de cambios confirmados de estado. Se conserva aunque la tare
 | **`Reason`** | `NVARCHAR(255)` | Nullable; requerido y no vacío si `NewStatus = Blocked` | Motivo asociado a esta transición; permanece en el historial al cambiar posteriormente el estado. |
 
 `TaskId` no tiene FK a `Tasks` porque el historial append-only debe sobrevivir a la purga física de la tarea. `OrganizationId` conserva FK con `DeleteBehavior.NoAction`; actor y título son snapshots y no dependen de filas actuales de usuario o tarea. Cada fila representa una transición; no se actualiza ni se elimina por los flujos de negocio.
+
+### 2.6. Identificador de proyecto
+
+En EP003-HU-03.4, el PO confirmó que el formulario solicita únicamente el nombre y no muestra el identificador. `Projects.Id` conserva el tipo actual `UNIQUEIDENTIFIER`; el servidor genera un GUID al crear cada proyecto. `ProjectUser.ProjectId`, `Tasks.ProjectId`, `Releases.ProjectId` y los contratos que transportan `projectId` conservan GUID. No se agrega una columna autonumérica ni se migran estas FK.
+
+La configuración EF actual declara `Project.Id` con `ValueGeneratedNever`, por lo que la aplicación debe asignar el GUID antes de persistir. `Projects.ClientId` actualmente es obligatorio en EF y la base de datos; la decisión aprobada en HU-03.4 lo convierte en nullable, preservando valores existentes y permitiendo proyectos nuevos sin cliente.
 
 ---
 

@@ -55,6 +55,7 @@ public static class DependencyInjection
         services.AddScoped<ITaskTrashReadRepository, TaskTrashReadRepository>();
         services.AddScoped<ITaskReadRepository, TaskReadRepository>();
         services.AddScoped<ITaskHistoryReadRepository, TaskHistoryReadRepository>();
+        services.AddScoped<IProjectRepository, ProjectRepository>();
         services.AddScoped<IProjectReadRepository, ProjectReadRepository>();
         services.AddScoped<IAttachmentStorage, VolumeAttachmentStorage>();
         services.AddSingleton<IAttachmentContentInspector, MagicNumberFileInspector>();

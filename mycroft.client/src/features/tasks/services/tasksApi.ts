@@ -1,13 +1,11 @@
 import type {
     ChangeTaskStatusRequest,
     CreateTaskRequest,
-    ProjectDto,
     TaskListFilters,
     TaskListResponse,
 } from '../types/taskDto';
 
 const TASKS_PATH = '/api/v1/tasks';
-const PROJECTS_PATH = '/api/v1/projects';
 const TASK_TRASH_PATH = '/api/v1/TaskTrash';
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -151,18 +149,6 @@ export const tasksApi = {
             `${TASKS_PATH}?${query.toString()}`,
             accessToken,
             'No se pudieron cargar las tareas.',
-            200,
-            {},
-            signal,
-        );
-    },
-
-    /** Loads projects available to the authenticated organization. */
-    getProjects(accessToken: string, signal?: AbortSignal): Promise<ProjectDto[]> {
-        return request(
-            PROJECTS_PATH,
-            accessToken,
-            'No se pudieron cargar los proyectos.',
             200,
             {},
             signal,

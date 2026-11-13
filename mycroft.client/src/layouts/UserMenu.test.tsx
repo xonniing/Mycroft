@@ -30,6 +30,7 @@ function renderMenu() {
             <AuthSessionContext.Provider value={{
                 accessToken: 'session-token',
                 isAuthenticated: true,
+                role: null,
                 setAccessToken: vi.fn(),
                 logout: vi.fn(),
             }}>
@@ -96,6 +97,7 @@ describe('UserMenu', () => {
                 <AuthSessionContext.Provider value={{
                     accessToken: 'session-token',
                     isAuthenticated: true,
+                    role: null,
                     setAccessToken: vi.fn(),
                     logout,
                 }}>

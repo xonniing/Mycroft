@@ -4,14 +4,14 @@
 - Total de tareas: 2
 - Capas afectadas: Infrastructure, Frontend
 - Archivos a crear: 0
-- Archivos a modificar: 7 como máximo, sujetos al defecto confirmado (incluye pruebas)
+- Archivos a modificar: 8 como máximo, sujetos al defecto confirmado (incluye pruebas y workflow)
 - Estimación total: 4-5 horas
 
 ## Advertencias de contexto
 - Existen `.github/context/architecture.md`, `.github/context/coding-standards.md` y `.github/context/database/DB_Module_Workspace.md`.
 - No existen `.github/context/dependency-injection.md`, `.github/context/frontend-architecture.md` ni `.github/context/frontend-standards.md`; seguir los patrones comprobables del repositorio.
 - En `Development`, `Program.cs` genera una clave RSA efímera cuando no hay configuración JWT. La API permanece protegida; los tokens se invalidan al reiniciar la instancia. Producción y configuraciones JWT parciales no reciben valores por defecto.
-- La base local se verificó: `Projects.ClientId` acepta `NULL` y conserva `FK_Projects_Clients_ClientId_OrganizationId`. No generar una migración duplicada ni autoaplicar migraciones al iniciar la API.
+- La base local se verificó: `Projects.ClientId` acepta `NULL` y conserva `FK_Projects_Clients_ClientId_OrganizationId`. En Azure faltaban las migraciones posteriores a `20261017101730_AddAuthenticationChallenges`; T01 actualiza el workflow para aplicarlas en el siguiente despliegue. No generar una migración duplicada ni autoaplicar migraciones al iniciar la API.
 - Las pruebas actuales del repositorio de proyectos usan EF InMemory; no validan por sí solas restricciones de SQL Server.
 
 ## Trazabilidad de criterios
@@ -44,14 +44,16 @@
 - Modificar: `Mycroft.Server/Infrastructure/Persistence/Configurations/Workspace/ProjectConfiguration.cs` (solo si el modelo EF no coincide con el contrato aprobado)
 - Modificar: `Mycroft.Server/Infrastructure/Repositories/Workspace/ProjectReadRepository.cs` (solo si el proyecto persistido no aparece en la lectura Dapper)
 - Modificar: `tests/Unit/Infrastructure/Workspace/ProjectRepositoryTests.cs`
+- Modificar: `.github/workflows/deploy-aca.yml` (aplicar migraciones existentes después de construir la imagen y antes de desplegar la revisión)
 
 **Descripción**:
-En `Development`, permitir el arranque de la API con una clave RSA efímera si falta toda la configuración JWT, manteniendo autenticación y autorización activas. Reproducir la creación con un usuario autorizado contra SQL Server y localizar la causa concreta entre escritura EF Core y lectura Dapper; corregir únicamente el defecto confirmado. La nulabilidad de `Projects.ClientId` y la FK ya se verificaron en la base local. No crear una migración duplicada ni modificar la generación de GUID, el aislamiento por organización o las reglas de negocio de HU-03.4. Las escrituras continúan usando EF Core y las lecturas Dapper.
+En `Development`, permitir el arranque de la API con una clave RSA efímera si falta toda la configuración JWT, manteniendo autenticación y autorización activas. Reproducir la creación con un usuario autorizado contra SQL Server y localizar la causa concreta entre escritura EF Core y lectura Dapper; corregir únicamente el defecto confirmado. El historial de Azure confirmó un desfase de cinco migraciones; el workflow aplica las migraciones versionadas existentes usando el secreto SQL después de construir la imagen y antes de desplegar la revisión. La aplicación no autoaplica migraciones al iniciar. No crear una migración duplicada ni modificar la generación de GUID, el aislamiento por organización o las reglas de negocio de HU-03.4. Las escrituras continúan usando EF Core y las lecturas Dapper.
 
 **Criterios de aceptación**:
 - [x] Con la API y SQL Server correctamente configurados, un POST válido persiste el proyecto en la organización autenticada; el registro contiene el GUID generado por el servidor, el nombre normalizado y `ClientId = NULL`.
 - [x] En `Development` sin JWT configurado, la API arranca con una clave efímera; el GET de proyectos anónimo responde `401` y el flujo de login emite tokens válidos para esa instancia.
 - [x] `Projects.ClientId` acepta `NULL` y conserva la FK esperada, según la verificación local del 2026-11-14; la API no ejecuta migraciones al iniciar.
+- [ ] El workflow instala EF Core CLI 10.0.11 y aplica las migraciones pendientes con `CONNECTION_STRING` antes de desplegar la revisión. La primera ejecución real del workflow debe confirmar su resultado en Azure.
 - [x] Una lectura posterior devuelve el proyecto creado para la misma organización; el filtro existente excluye proyectos archivados y eliminados.
 - [ ] Añadir una prueba automatizada contra SQL Server para cubrir el defecto reproducido; las pruebas InMemory no acreditan compatibilidad con SQL Server.
 - [x] `dotnet build Mycroft.slnx` y `dotnet test tests/Unit/Mycroft.Server.UnitTests.csproj` terminan sin errores.

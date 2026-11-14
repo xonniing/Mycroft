@@ -178,7 +178,7 @@
 .task-grid-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 7px;
     white-space: nowrap;
 }
 
@@ -187,45 +187,51 @@
     width: 32px;
     height: 32px;
     flex: 0 0 auto;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    color: var(--private-blue);
-    background: transparent;
-    font: inherit;
-    font-size: 20px;
+    border: 0;
+    border-radius: 6px;
+    color: #fff;
+    background: #34845a;
     cursor: pointer;
     place-items: center;
 }
 
-.task-grid-edit-button:hover {
-    border-color: var(--private-line);
-    background: #f4f7fc;
-}
-
-.task-grid-edit-button:focus-visible {
-    outline: 2px solid var(--private-blue);
-    outline-offset: 2px;
+.task-grid-delete-button,
+.task-grid-history-button {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 6px;
+    padding: 0;
+    color: #fff;
+    cursor: pointer;
+    place-items: center;
 }
 
 .task-grid-delete-button {
-    min-height: 32px;
-    padding: 4px 2px;
-    border: 0;
-    color: var(--private-blue);
-    background: transparent;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
+    background: #c64040;
 }
 
-.task-grid-delete-button:hover {
-    color: #9c4a3e;
+.task-grid-history-button {
+    background: var(--private-blue);
 }
 
-.task-grid-delete-button:focus-visible {
+.task-grid-edit-button:hover {
+    background: #286b48;
+}
+
+.task-grid-delete-button:hover:not(:disabled) {
+    background: #a83232;
+}
+
+.task-grid-history-button:hover {
+    background: #2869cf;
+}
+
+.task-grid-edit-button:focus-visible,
+.task-grid-delete-button:focus-visible,
+.task-grid-history-button:focus-visible {
     outline: 2px solid var(--private-blue);
     outline-offset: 2px;
 }
@@ -235,11 +241,14 @@
     cursor: not-allowed;
 }
 
-.task-grid-history-link {
-    color: var(--private-blue);
-    font-size: 13px;
-    font-weight: 600;
-    text-underline-offset: 3px;
+.task-grid-actions svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
 }
 
 .task-grid tbody tr:last-child td {

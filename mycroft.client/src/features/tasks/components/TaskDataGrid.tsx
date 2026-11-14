@@ -138,23 +138,36 @@ export function TaskDataGrid({
                             setTaskToEdit(row.original);
                         }}
                     >
-                        <span aria-hidden="true">✎</span>
+                        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+                        </svg>
                     </button>
                     <button
                         className="task-grid-delete-button"
                         type="button"
                         disabled={deleteTask.isPending}
+                        title={deleteTask.isPending ? 'Eliminando...' : 'Eliminar'}
                         aria-label={`Enviar ${row.original.title} a la papelera`}
                         onClick={() => confirmDelete(row.original)}
                     >
-                        {deleteTask.isPending ? 'Eliminando…' : 'Eliminar'}
+                        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                            <path d="M3 6h18" />
+                            <path d="M8 6V4h8v2" />
+                            <path d="m19 6-1 14H6L5 6" />
+                            <path d="M10 11v5M14 11v5" />
+                        </svg>
                     </button>
                     <Link
-                        className="task-grid-history-link"
+                        className="task-grid-history-button"
                         to={`/tasks/${row.original.id}/history`}
+                        title="Historial"
                         aria-label={`Ver historial de ${row.original.title}`}
                     >
-                        Historial
+                        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                            <path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+                            <path d="M3 10h18" />
+                        </svg>
                     </Link>
                 </div>
             ),

@@ -70,6 +70,8 @@
 >
 > Verificación funcional del 2026-11-14: la cuenta de prueba pudo iniciar sesión; el POST de creación respondió `201`, la lectura posterior respondió `200`, y la fila persistió con el GUID devuelto, el nombre enviado, el `OrganizationId` de la sesión y `ClientId = NULL`. El proyecto se mostró en Gestión de proyectos y en el selector de «Nueva tarea». La causa del mensaje original fue que la API local no arrancaba al faltar configuración JWT; al estar detenida, el cliente mostraba su mensaje genérico de error de red.
 >
+> La consulta del historial de migraciones de Azure del 2026-11-14 mostró como última aplicada `20261017101730_AddAuthenticationChallenges`. El workflow de despliegue se actualizó para aplicar las migraciones versionadas pendientes antes del despliegue de la nueva revisión. Esa actualización de esquema solo ocurrirá cuando se ejecute el workflow; no se aplicaron migraciones desde este entorno.
+>
 > Esta HU se limita a corregir y verificar la creación/persistencia del proyecto. No amplía campos, permisos, operaciones de edición/borrado ni reglas de negocio ya aprobadas en HU-03.4 y RF13.
 >
 > Aclaraciones del PO del 2026-11-14: la historia se identifica como HU-03.5; la carpeta vacía HU-03.4-fix-guardado-proyecto se deja intacta; se conserva el mensaje genérico vigente cuando falla la operación.

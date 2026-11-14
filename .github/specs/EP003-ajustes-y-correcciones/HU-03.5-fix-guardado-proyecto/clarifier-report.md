@@ -49,6 +49,9 @@ No existen `.github/context/database.md`, `.github/context/dependency-injection.
 - ✅ `dotnet test tests/Unit/Mycroft.Server.UnitTests.csproj --no-restore`: 121 de 121 pruebas pasaron.
 - ✅ Pruebas frontend de `ProjectManagementPage` y `projectsApi`: 9 de 9 pasaron; `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` pasaron.
 - ℹ️ La cuenta de prueba y el proyecto «Proyecto verificación HU-03.5» permanecen en la base local para inspección.
+- ✅ Se comprobó que Azure tenía aplicadas migraciones solo hasta `20261017101730_AddAuthenticationChallenges`, mientras el repositorio contiene cinco migraciones posteriores.
+- ✅ `.github/workflows/deploy-aca.yml` ahora instala EF Core CLI 10.0.11 y ejecuta `database update` usando el secreto `MYCROFT_CONNECTION_STRING` antes de actualizar la Container App. El DbContext design-time factory consume `CONNECTION_STRING` y no necesita iniciar la API ni configurar JWT.
+- ℹ️ Este entorno no ejecutó la acción de GitHub ni aplicó migraciones a Azure. La primera ejecución del workflow debe confirmar el paso y el nuevo historial en la base.
 
 ## Advertencias ⚠️
 

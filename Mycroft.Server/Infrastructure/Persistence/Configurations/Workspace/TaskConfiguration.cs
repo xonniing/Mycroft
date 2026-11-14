@@ -53,6 +53,11 @@ internal sealed class TaskConfiguration : IEntityTypeConfiguration<WorkspaceTask
 
         builder.Property(task => task.ReleaseId);
 
+        builder.Property(task => task.CreatedAt)
+            .HasColumnType("datetime2")
+            .HasDefaultValueSql("SYSUTCDATETIME()")
+            .IsRequired();
+
         builder.Property(task => task.StartDate)
             .HasColumnType("datetime2")
             .IsRequired();
@@ -61,6 +66,9 @@ internal sealed class TaskConfiguration : IEntityTypeConfiguration<WorkspaceTask
             .HasColumnType("datetime2");
 
         builder.Property(task => task.ClosedAt)
+            .HasColumnType("datetime2");
+
+        builder.Property(task => task.UpdatedAt)
             .HasColumnType("datetime2");
 
         builder.Property(task => task.DeletedAt)

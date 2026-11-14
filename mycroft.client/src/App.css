@@ -535,10 +535,33 @@ body:has(.private-app) {
 
 #root:has(.public-home) {
     display: block;
-    width: 100%;
+    width: 80%;
+    max-width: none;
     min-height: 100svh;
+    margin: 0 auto;
+    border: 0;
     padding: 0;
+    text-align: left;
     place-items: unset;
+}
+
+#root:has(.private-app) {
+    display: block;
+    width: 80%;
+    max-width: none;
+    min-height: 100svh;
+    margin: 0 auto;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    place-items: unset;
+}
+
+@media (max-width: 1366px) {
+    #root:has(.public-home),
+    #root:has(.private-app) {
+        width: 100%;
+    }
 }
 
 body:has(.auth-page) {

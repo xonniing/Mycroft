@@ -45,6 +45,7 @@ public sealed class TaskService(
         await createTaskValidator.ValidateAndThrowAsync(request, cancellationToken);
 
         WorkspaceTaskStatus initialStatus = request.Status!.Value;
+        DateTime createdAt = DateTime.UtcNow;
         WorkspaceTask task = new()
         {
             Id = Guid.NewGuid(),
@@ -54,7 +55,8 @@ public sealed class TaskService(
             OrganizationId = currentUser.OrganizationId,
             CreatedById = currentUser.UserId,
             AssigneeId = currentUser.UserId,
-            StartDate = DateTime.UtcNow
+            CreatedAt = createdAt,
+            StartDate = createdAt
         };
         task.SetEstimatedHours(request.EstimatedHours);
         task.SetInitialStatus(initialStatus);

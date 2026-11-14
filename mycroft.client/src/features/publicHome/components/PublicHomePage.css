@@ -8,7 +8,7 @@
     --home-muted: #68778d;
 
     display: flex;
-    width: min(1240px, 100%);
+    width: 100%;
     min-height: 100svh;
     flex-direction: column;
     margin: 0 auto;
@@ -524,11 +524,14 @@
     }
 
     .public-header {
+        flex-wrap: wrap;
         min-height: 68px;
         padding: 13px 20px;
     }
 
     .public-navigation {
+        width: 100%;
+        justify-content: space-between;
         gap: 14px;
         font-size: 11px;
     }

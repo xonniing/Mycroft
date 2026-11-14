@@ -12,6 +12,7 @@ export interface TaskListItem {
     status: TaskStatus;
     estimatedHours: number;
     dueDate: string | null;
+    createdAt: string;
 }
 
 export interface TaskListResponse {

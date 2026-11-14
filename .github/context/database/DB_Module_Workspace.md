@@ -46,7 +46,9 @@ Unidad fundamental de trabajo. Almacena metadata de sincronización y auditoría
 | **`AssigneeId`** | `UNIQUEIDENTIFIER` | **FK**, Nullable | Usuario responsable actual. |
 | **`ReleaseId`** | `UNIQUEIDENTIFIER` | **FK**, Nullable | Versión asignada (Releases.Id). |
 | **`DueDate`** | `DATETIME2` | Nullable | Fecha límite para el calendario (RF 09). |
+| **`CreatedAt`** | `DATETIME2` | Not Null, Default `SYSUTCDATETIME()` | Fecha y hora UTC de creación de la tarea. |
 | **`ClosedAt`** | `DATETIME2` | Nullable | Registro automático al pasar a 'Done'. |
+| **`UpdatedAt`** | `DATETIME2` | Nullable | Fecha y hora UTC de última actualización cuando exista un flujo de actualización. |
 | **`DeletedAt`** | `DATETIME2` | Nullable | Marca de tiempo para purga física (30 días). |
 | **`IsDeleted`** | `BIT` | Not Null, Default 0 | Soft Delete. |
 

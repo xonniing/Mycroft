@@ -175,6 +175,38 @@
     text-transform: uppercase;
 }
 
+.task-grid-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+}
+
+.task-grid-edit-button {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: var(--private-blue);
+    background: transparent;
+    font: inherit;
+    font-size: 20px;
+    cursor: pointer;
+    place-items: center;
+}
+
+.task-grid-edit-button:hover {
+    border-color: var(--private-line);
+    background: #f4f7fc;
+}
+
+.task-grid-edit-button:focus-visible {
+    outline: 2px solid var(--private-blue);
+    outline-offset: 2px;
+}
+
 .task-grid-delete-button {
     min-height: 32px;
     padding: 4px 2px;
@@ -201,6 +233,13 @@
 .task-grid-delete-button:disabled {
     opacity: 0.55;
     cursor: not-allowed;
+}
+
+.task-grid-history-link {
+    color: var(--private-blue);
+    font-size: 13px;
+    font-weight: 600;
+    text-underline-offset: 3px;
 }
 
 .task-grid tbody tr:last-child td {

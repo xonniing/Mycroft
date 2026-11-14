@@ -55,6 +55,10 @@ internal sealed class ActivityFeedEventConfiguration : IEntityTypeConfiguration<
             .HasMaxLength(50)
             .HasColumnType("nvarchar(50)");
 
+        builder.Property(activityFeedEvent => activityFeedEvent.Reason)
+            .HasMaxLength(255)
+            .HasColumnType("nvarchar(255)");
+
         builder.Property(activityFeedEvent => activityFeedEvent.CreatedAt)
             .HasColumnType("datetime2")
             .IsRequired();

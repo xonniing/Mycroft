@@ -13,6 +13,7 @@ internal sealed class TaskRepository(
     /// <inheritdoc />
     public async Task<bool> AddAsync(
         WorkspaceTask task,
+        string? initialStatusReason,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(task);
@@ -51,7 +52,9 @@ internal sealed class TaskRepository(
             task.Id,
             task.Title,
             task.OrganizationId,
-            DateTime.UtcNow));
+            DateTime.UtcNow,
+            newStatus: task.Status,
+            reason: initialStatusReason));
 
         if (task.AssigneeId.HasValue)
         {

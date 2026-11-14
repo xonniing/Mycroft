@@ -38,6 +38,8 @@ export interface CreateTaskRequest {
     description: string;
     estimatedHours: number;
     projectId: string;
+    status: TaskStatus;
+    reason: string | null;
 }
 
 export interface ChangeTaskStatusRequest {

@@ -4,6 +4,8 @@ namespace Mycroft.Server.Domain.Entities.CrossCutting;
 
 public sealed class ActivityFeedEvent
 {
+    private const int MAX_REASON_LENGTH = 255;
+
     public Guid Id { get; private set; }
     public Guid ActorUserId { get; private set; }
     public string ActorNameSnapshot { get; private set; }
@@ -13,6 +15,7 @@ public sealed class ActivityFeedEvent
     public Guid OrganizationId { get; private set; }
     public WorkspaceTaskStatus? PreviousStatus { get; private set; }
     public WorkspaceTaskStatus? NewStatus { get; private set; }
+    public string? Reason { get; private set; }
     public DateTime CreatedAt { get; private set; }
 
     private ActivityFeedEvent()
@@ -31,6 +34,7 @@ public sealed class ActivityFeedEvent
         Guid organizationId,
         WorkspaceTaskStatus? previousStatus,
         WorkspaceTaskStatus? newStatus,
+        string? reason,
         DateTime createdAt)
     {
         if (createdAt.Kind != DateTimeKind.Utc)
@@ -44,6 +48,23 @@ public sealed class ActivityFeedEvent
             throw new ArgumentException("Status changes require both previous and new statuses.");
         }
 
+        if (action == ActivityFeedAction.TaskCreated && !newStatus.HasValue)
+        {
+            throw new ArgumentException("Task creation events require an initial status.");
+        }
+
+        if (reason?.Length > MAX_REASON_LENGTH)
+        {
+            throw new ArgumentException("The reason cannot exceed 255 characters.", nameof(reason));
+        }
+
+        if (action == ActivityFeedAction.TaskCreated
+            && newStatus == WorkspaceTaskStatus.Blocked
+            && string.IsNullOrWhiteSpace(reason))
+        {
+            throw new ArgumentException("A reason is required when creating a blocked task.", nameof(reason));
+        }
+
         Id = id;
         ActorUserId = actorUserId;
         ActorNameSnapshot = actorNameSnapshot;
@@ -53,6 +74,7 @@ public sealed class ActivityFeedEvent
         OrganizationId = organizationId;
         PreviousStatus = previousStatus;
         NewStatus = newStatus;
+        Reason = reason;
         CreatedAt = createdAt;
     }
 
@@ -69,6 +91,7 @@ public sealed class ActivityFeedEvent
     /// <param name="createdAt">The event instant in UTC.</param>
     /// <param name="previousStatus">The prior status for a status change.</param>
     /// <param name="newStatus">The new status for a status change.</param>
+    /// <param name="reason">The reason associated with a blocked task creation.</param>
     /// <returns>An immutable activity event.</returns>
     public static ActivityFeedEvent Create(
         Guid id,
@@ -80,7 +103,8 @@ public sealed class ActivityFeedEvent
         Guid organizationId,
         DateTime createdAt,
         WorkspaceTaskStatus? previousStatus = null,
-        WorkspaceTaskStatus? newStatus = null)
+        WorkspaceTaskStatus? newStatus = null,
+        string? reason = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(actorNameSnapshot);
         ArgumentException.ThrowIfNullOrWhiteSpace(taskTitleSnapshot);
@@ -100,6 +124,7 @@ public sealed class ActivityFeedEvent
             organizationId,
             previousStatus,
             newStatus,
+            reason,
             createdAt);
     }
 }

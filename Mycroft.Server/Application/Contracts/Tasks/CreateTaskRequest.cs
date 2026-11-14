@@ -1,3 +1,5 @@
+using WorkspaceTaskStatus = Mycroft.Server.Domain.Entities.Workspace.TaskStatus;
+
 namespace Mycroft.Server.Application.Contracts.Tasks;
 
 public sealed class CreateTaskRequest
@@ -6,4 +8,6 @@ public sealed class CreateTaskRequest
     public string Description { get; init; } = string.Empty;
     public int EstimatedHours { get; init; }
     public Guid ProjectId { get; init; }
+    public WorkspaceTaskStatus? Status { get; init; }
+    public string? Reason { get; init; }
 }

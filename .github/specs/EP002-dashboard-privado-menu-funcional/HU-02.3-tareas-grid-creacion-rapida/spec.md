@@ -29,7 +29,7 @@
 4. El usuario puede ordenar columnas y paginar los resultados.
 5. Desde cualquier sección privada, el usuario activa Nueva tarea.
 6. El modal solicita título, descripción, horas estimadas y proyecto existente.
-7. Al guardar, el sistema crea la tarea en `ToDo`, registra al usuario actual como solicitante y asignado, y cierra el modal tras confirmar.
+7. Al guardar, el sistema crea la tarea con el estado seleccionado conforme a HU-03.6, registra al usuario actual como solicitante y asignado, y cierra el modal tras confirmar.
 
 ### Flujos Alternativos
 
@@ -62,7 +62,7 @@
 - [ ] CA-7: El formulario exige título, descripción, horas estimadas y un proyecto existente.
 - [ ] CA-8: Para nuevas tareas, las horas estimadas son un número entero mayor que cero; el PO no ha aprobado un máximo. El campo se añade al modelo de tarea y a su persistencia sin inventar un límite superior.
 - [ ] CA-9: El backend asigna el usuario autenticado como solicitante y asignado inicial y deriva de esa sesión `OrganizationId`; el cliente no puede suplantar esos valores y el repositorio valida explícitamente que proyecto y tarea pertenecen a esa organización, sin comprobar membresía de proyecto en el MVP.
-- [ ] CA-10: Una tarea creada inicia en estado `ToDo`.
+- [ ] CA-10: La tarea se crea con el estado elegido en el formulario conforme a HU-03.6; el selector no tiene valor preseleccionado y ofrece los cinco estados vigentes. Al crearla como `Blocked`, se requiere y conserva el motivo; al crearla como `Done`, se establece `ClosedAt` en UTC.
 - [ ] CA-11: Si la organización no tiene proyectos, no se crea la tarea ni se habilita el envío.
 - [ ] CA-12: Los controles de filtro, orden y paginación mantienen estado accesible al navegar mediante URL.
 - [ ] CA-13: El grid muestra título, estado, horas estimadas y vencimiento; permite ordenar por `title`, `status`, `estimatedHours` y `dueDate`. El filtro `status` representa un único valor enum por URL/API y el filtro `assigneeId` se captura como GUID.
@@ -78,7 +78,7 @@
 
 ### Notas del PO
 
-> Tickets pasa a llamarse Tareas y la sección integra el grid RF08. EP02 lo integra, no duplica su implementación. La creación rápida aparece en Home, Tareas, Calendario y Control horario e incluye solo creación de tarea, no adjuntos ni ciclo de vida completo de RF03. El proyecto existente es obligatorio; si no hay proyectos disponibles, se bloquea el envío. Una tarea comienza en `ToDo`, asignada al usuario autenticado, quien también queda como solicitante. Las horas estimadas para tareas nuevas son enteras y mayores que cero; no hay máximo aprobado y el campo debe añadirse al modelo como obligatorio/no nullable. Para las tareas históricas existentes, el backfill de `EstimatedHours` será el entero `1`, según decisión del PO del 2026-11-06. Este valor resuelve únicamente el backfill histórico: no autoriza aplicar migraciones ni establece un default permanente para nuevas tareas.
+> Tickets pasa a llamarse Tareas y la sección integra el grid RF08. EP02 lo integra, no duplica su implementación. La creación rápida aparece en Home, Tareas, Calendario y Control horario e incluye solo creación de tarea, no adjuntos ni ciclo de vida completo de RF03. El proyecto existente es obligatorio; si no hay proyectos disponibles, se bloquea el envío. La decisión original del PO del 2026-11-06 estableció `ToDo` como estado inicial; esa regla queda supersedida por la decisión posterior de HU-03.6 del 2026-11-14: al crear una tarea, el usuario debe elegir uno de los cinco estados vigentes, sin selección predeterminada. Se mantiene la asignación al usuario autenticado, quien también queda como solicitante. Las horas estimadas para tareas nuevas son enteras y mayores que cero; no hay máximo aprobado y el campo debe añadirse al modelo como obligatorio/no nullable. Para las tareas históricas existentes, el backfill de `EstimatedHours` será el entero `1`, según decisión del PO del 2026-11-06. Este valor resuelve únicamente el backfill histórico: no autoriza aplicar migraciones ni establece un default permanente para nuevas tareas.
 >
 > Decisión del PO del 2026-11-06 para el MVP: el usuario tiene acceso a todos los proyectos y tareas de la organización autenticada; el grid y el selector de proyectos no aplican autorización por membresía de proyecto. Se conserva la validación de `OrganizationId`. La gestión de acceso por proyecto de RF13 queda fuera del MVP.
 >
@@ -86,6 +86,8 @@
 > Decisión técnica aceptada para la actividad compartida de HU-02.2: la creación de tarea y su asignación inicial al usuario autenticado generan los eventos de creación y asignación del feed. Cada evento se guarda en la misma transacción SQL que el cambio de negocio que lo origina, en el almacenamiento append-only dedicado al feed y separado de `UserActionLogs`; se conservan los campos funcionales de CA-8. `UserActionLogs` y `TaskSnapshot` v1 no se amplían para estos eventos.
 
 > Contrato HTTP aprobado por el PO (2026-11-06): `GET /api/v1/tasks` acepta los filtros `status`, `assigneeId`, `projectId`, `page`, `pageSize`, `sortBy` y `sortDirection`; `pageSize` no puede superar 50. Responde `200` con resultados paginados. Cuando no hay filtros, aplica los valores predeterminados de CA-2: tareas asignadas al usuario de la sesión en estados `ToDo`, `InProgress` e `InReview`. `GET /api/v1/projects` devuelve los proyectos de la organización autenticada o una lista vacía. `POST /api/v1/tasks` recibe `title`, `description`, `estimatedHours` y `projectId`; el actor, la organización y el assignee se derivan de la sesión, y responde `201`. Los errores aprobados son `400` por validación, `401` sin sesión y `404` cuando el proyecto no existe o no pertenece a la organización autenticada.
+
+> Actualización del contrato de creación aprobada en HU-03.6 (2026-11-14): `POST /api/v1/tasks` recibe también el estado inicial seleccionado y, cuando el estado es `Blocked`, el motivo obligatorio. Se mantienen los campos derivados de la sesión, la respuesta `201` y los errores HTTP ya aprobados.
 
 > Decisión técnica aprobada el 2026-11-07 para HU-02.6: los elementos de `TaskListResponse.items` incluyen `id`, `title` y `status`, campos necesarios para identificar, mostrar y ubicar cada tarea en Kanban. El tablero reutiliza `GET /api/v1/tasks` con una consulta por cada estado y la paginación existente; al enviar `status`, no aplican los defaults de asignación/estados usados cuando no se especifican filtros. No se crea un repositorio de lectura duplicado y se mantiene el filtrado por `OrganizationId` en servidor.
 >

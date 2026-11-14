@@ -34,15 +34,50 @@ describe('CreateTaskModal', () => {
 
         const createButton = screen.getByRole('button', { name: 'Crear tarea' });
         const projectSelect = screen.getByLabelText('Proyecto');
+        const statusSelect = screen.getByLabelText('Estado');
         expect(createButton).toBeDisabled();
         expect(projectSelect).toHaveAttribute('aria-required', 'true');
+        expect(statusSelect).toHaveValue('');
+        expect(statusSelect).toHaveAttribute('aria-required', 'true');
 
         await user.type(screen.getByLabelText('Título'), 'Preparar informe');
         await user.type(screen.getByLabelText('Descripción'), 'Resumen del proyecto');
         await user.type(screen.getByLabelText('Horas estimadas'), '3');
         await user.selectOptions(projectSelect, projectId);
+        expect(createButton).toBeDisabled();
+        await user.selectOptions(statusSelect, 'ToDo');
 
         expect(createButton).toBeEnabled();
+    });
+
+    it('requires a blocked reason and sends the selected status and reason', async () => {
+        const user = userEvent.setup();
+        const onCreated = vi.fn();
+        const mutateAsync = vi.fn().mockResolvedValue({ id: 'task-id' });
+        mocks.useCreateTask.mockReturnValue({ isPending: false, mutateAsync });
+        renderModal(vi.fn(), onCreated);
+
+        await user.type(screen.getByLabelText('Título'), 'Resolver incidencia');
+        await user.type(screen.getByLabelText('Descripción'), 'Investigar el fallo');
+        await user.type(screen.getByLabelText('Horas estimadas'), '2');
+        await user.selectOptions(screen.getByLabelText('Proyecto'), projectId);
+        await user.selectOptions(screen.getByLabelText('Estado'), 'Blocked');
+
+        const createButton = screen.getByRole('button', { name: 'Crear tarea' });
+        expect(createButton).toBeDisabled();
+        await user.type(screen.getByLabelText('Motivo del bloqueo'), 'Esperando acceso');
+        expect(createButton).toBeEnabled();
+        await user.click(createButton);
+
+        expect(mutateAsync).toHaveBeenCalledWith({
+            title: 'Resolver incidencia',
+            description: 'Investigar el fallo',
+            estimatedHours: 2,
+            projectId,
+            status: 'Blocked',
+            reason: 'Esperando acceso',
+        });
+        expect(onCreated).toHaveBeenCalledOnce();
     });
 
     it('keeps creation disabled for invalid estimated hours', async () => {

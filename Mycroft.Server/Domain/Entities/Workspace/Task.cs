@@ -38,6 +38,21 @@ public sealed class Task
     }
 
     /// <summary>
+    /// Sets the status selected when this task is created.
+    /// </summary>
+    /// <param name="status">The initial task status.</param>
+    public void SetInitialStatus(TaskStatus status)
+    {
+        if (!Enum.IsDefined(status))
+        {
+            throw new ArgumentOutOfRangeException(nameof(status));
+        }
+
+        Status = status;
+        ClosedAt = status == TaskStatus.Done ? DateTime.UtcNow : null;
+    }
+
+    /// <summary>
     /// Restores this task when requested by its creator within the 30-day recovery window.
     /// </summary>
     /// <param name="actorId">The identifier of the user requesting restoration.</param>

@@ -5,6 +5,7 @@ using Mycroft.Server.Application.Services.Identity;
 using Mycroft.Server.Domain.Entities.Workspace;
 using Mycroft.Server.Domain.Repositories;
 using WorkspaceTask = Mycroft.Server.Domain.Entities.Workspace.Task;
+using WorkspaceTaskStatus = Mycroft.Server.Domain.Entities.Workspace.TaskStatus;
 
 namespace Mycroft.Server.Application.Services.Tasks;
 
@@ -43,6 +44,7 @@ public sealed class TaskService(
     {
         await createTaskValidator.ValidateAndThrowAsync(request, cancellationToken);
 
+        WorkspaceTaskStatus initialStatus = request.Status!.Value;
         WorkspaceTask task = new()
         {
             Id = Guid.NewGuid(),
@@ -55,8 +57,10 @@ public sealed class TaskService(
             StartDate = DateTime.UtcNow
         };
         task.SetEstimatedHours(request.EstimatedHours);
+        task.SetInitialStatus(initialStatus);
 
-        bool created = await taskRepository.AddAsync(task, cancellationToken);
+        string? initialStatusReason = initialStatus == WorkspaceTaskStatus.Blocked ? request.Reason : null;
+        bool created = await taskRepository.AddAsync(task, initialStatusReason, cancellationToken);
         if (!created)
         {
             throw new KeyNotFoundException("The project does not exist in this organization.");

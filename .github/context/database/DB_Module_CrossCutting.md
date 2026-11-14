@@ -36,7 +36,26 @@ Captura de excepciones y fallos de integración (RF 03, RF 05).
 
 `SystemLogs.OrganizationId` es nullable y no tiene FK a `Organizations`.
 
-### 2.3. Formato de `UserActionLogs.TaskSnapshot`
+### 2.3. Tabla: `ActivityFeedEvents`
+Registra eventos visibles de actividad de tareas, incluidos su creación y los cambios de estado.
+
+| Columna | Tipo de Dato (SQL Server) | Restricciones | Descripción |
+| :--- | :--- | :--- | :--- |
+| **`Id`** | `UNIQUEIDENTIFIER` | **PK**, Not Null | Identificador único del evento. |
+| **`ActorUserId`** | `UNIQUEIDENTIFIER` | Not Null | Usuario que originó el evento. |
+| **`ActorName`** | `NVARCHAR(150)` | Not Null | Snapshot del nombre visible del actor. |
+| **`Action`** | `NVARCHAR(50)` | Not Null | Tipo de evento, por ejemplo `TaskCreated` o `TaskStatusChanged`. |
+| **`TaskId`** | `UNIQUEIDENTIFIER` | Not Null | Identificador de la tarea afectada. |
+| **`TaskTitleSnapshot`** | `NVARCHAR(255)` | Not Null | Título de la tarea al producirse el evento. |
+| **`OrganizationId`** | `UNIQUEIDENTIFIER` | Not Null | Organización propietaria del evento. |
+| **`PreviousStatus`** | `NVARCHAR(50)` | Nullable | Estado anterior cuando el evento representa una transición. |
+| **`NewStatus`** | `NVARCHAR(50)` | Nullable | Estado nuevo o estado inicial en `TaskCreated`. |
+| **`Reason`** | `NVARCHAR(255)` | Nullable | Motivo de bloqueo cuando la tarea se crea como `Blocked`. |
+| **`CreatedAt`** | `DATETIME2` | Not Null | Instante UTC del evento. |
+
+`IDX_ActivityFeedEvents_Organization_CreatedAt` indexa `(OrganizationId, CreatedAt)`. En los eventos de creación antiguos, `NewStatus` y `Reason` pueden permanecer nulos. El motivo inicial de una tarea bloqueada se almacena en `Reason`; los motivos de transiciones posteriores se conservan en `TaskStatusTransitions`.
+
+### 2.4. Formato de `UserActionLogs.TaskSnapshot`
 
 `TaskSnapshot` es un objeto JSON almacenado como `NVARCHAR(MAX)`, con este contrato inicial versionado:
 

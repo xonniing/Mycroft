@@ -13,4 +13,5 @@ public sealed record TaskListItemResponse(
     string Title,
     WorkspaceTaskStatus Status,
     int EstimatedHours,
-    DateTime? DueDate);
+    DateTime? DueDate,
+    DateTime CreatedAt);

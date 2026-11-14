@@ -101,7 +101,7 @@ export function PrivateNavigation() {
                                 className={`private-navigation__task-menu-item${isTasksPageActive ? ' is-active' : ''}`}
                                 onClick={() => setIsTasksMenuOpen(false)}
                             >
-                                Tareas
+                                Gestión de Tareas
                             </Link>
                             {canManageProjects && (
                                 <Link

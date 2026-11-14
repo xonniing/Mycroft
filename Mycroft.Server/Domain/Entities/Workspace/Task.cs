@@ -17,9 +17,11 @@ public sealed class Task
     public Guid CreatedById { get; set; }
     public Guid? AssigneeId { get; set; }
     public Guid? ReleaseId { get; set; }
+    public DateTime CreatedAt { get; set; }
     public DateTime StartDate { get; set; }
     public DateTime? DueDate { get; set; }
     public DateTime? ClosedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
     public DateTime? DeletedAt { get; private set; }
     public bool IsDeleted { get; private set; }
 

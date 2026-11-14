@@ -78,7 +78,7 @@ internal sealed class TaskReadRepository(IDbConnectionFactory connectionFactory)
             FROM Tasks AS t
             WHERE {filterSql};
 
-            SELECT t.Id, t.Title, t.Status, t.EstimatedHours, t.DueDate
+            SELECT t.Id, t.Title, t.Status, t.EstimatedHours, t.DueDate, t.CreatedAt
             FROM Tasks AS t
             WHERE {filterSql}
             ORDER BY {sortColumn} {sortDirection}, t.Id ASC

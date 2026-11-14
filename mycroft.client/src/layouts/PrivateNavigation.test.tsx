@@ -54,9 +54,9 @@ describe('PrivateNavigation', () => {
         const menu = screen.getByRole('menu', { name: 'Opciones de Tareas' });
         expect(getComputedStyle(menu).position).toBe('absolute');
         expect(screen.getAllByRole('menuitem')).toHaveLength(2);
-        expect(screen.getByRole('menuitem', { name: 'Tareas' })).toHaveAttribute('href', '/tasks');
+        expect(screen.getByRole('menuitem', { name: 'Gestión de Tareas' })).toHaveAttribute('href', '/tasks');
         expect(screen.getByRole('menuitem', { name: 'Papelera' })).toHaveAttribute('href', '/tasks/trash');
-        expect(screen.getByRole('menuitem', { name: 'Tareas' })).toHaveFocus();
+        expect(screen.getByRole('menuitem', { name: 'Gestión de Tareas' })).toHaveFocus();
     });
 
     it('shows project management between tasks and trash only for managers and admins', async () => {
@@ -66,7 +66,7 @@ describe('PrivateNavigation', () => {
         await user.click(screen.getByRole('button', { name: 'Tareas' }));
 
         expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual([
-            'Tareas',
+            'Gestión de Tareas',
             'Gestión de proyectos',
             'Papelera',
         ]);
@@ -87,7 +87,7 @@ describe('PrivateNavigation', () => {
         trigger.focus();
         await user.keyboard('{Enter}');
 
-        const tasksItem = screen.getByRole('menuitem', { name: 'Tareas' });
+        const tasksItem = screen.getByRole('menuitem', { name: 'Gestión de Tareas' });
         const trashItem = screen.getByRole('menuitem', { name: 'Papelera' });
         expect(tasksItem).toHaveFocus();
 
@@ -131,8 +131,8 @@ describe('PrivateNavigation', () => {
     });
 
     it.each([
-        ['/tasks', 'Tareas'],
-        ['/tasks/example/history', 'Tareas'],
+        ['/tasks', 'Gestión de Tareas'],
+        ['/tasks/example/history', 'Gestión de Tareas'],
         ['/tasks/trash', 'Papelera'],
     ])('marks %s as the active task option', async (path, activeOption) => {
         const user = userEvent.setup();

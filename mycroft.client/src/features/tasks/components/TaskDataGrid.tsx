@@ -1,4 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import {
     flexRender,
     getCoreRowModel,
@@ -16,6 +18,7 @@ import type {
 } from '../types/taskDto';
 import { useAuthSession } from '../../../shared/auth/AuthSessionContext';
 import { TasksApiError, tasksApi } from '../services/tasksApi';
+import { TaskEditModal } from './TaskEditModal';
 import './TaskDataGrid.css';
 
 interface TaskDataGridProps {
@@ -34,6 +37,8 @@ export function TaskDataGrid({
 }: TaskDataGridProps) {
     const { accessToken } = useAuthSession();
     const queryClient = useQueryClient();
+    const [taskToEdit, setTaskToEdit] = useState<TaskListItem | null>(null);
+    const editTriggerRef = useRef<HTMLButtonElement | null>(null);
     const deleteTask = useMutation({
         mutationFn: (taskId: string) => {
             if (accessToken === null) {
@@ -46,6 +51,12 @@ export function TaskDataGrid({
             await queryClient.invalidateQueries({ queryKey: ['tasks'] });
         },
     });
+
+    useEffect(() => {
+        if (taskToEdit === null) {
+            editTriggerRef.current?.focus();
+        }
+    }, [taskToEdit]);
 
     function confirmDelete(task: TaskListItem): void {
         const confirmed = window.confirm(
@@ -108,18 +119,44 @@ export function TaskDataGrid({
             cell: ({ getValue }) => formatDate(getValue<string | null>()),
         },
         {
+            accessorKey: 'createdAt',
+            header: 'Fecha de creación',
+            cell: ({ getValue }) => formatCreationDate(getValue<string>()),
+        },
+        {
             id: 'actions',
             header: 'Acciones',
             cell: ({ row }) => (
-                <button
-                    className="task-grid-delete-button"
-                    type="button"
-                    disabled={deleteTask.isPending}
-                    aria-label={`Enviar ${row.original.title} a la papelera`}
-                    onClick={() => confirmDelete(row.original)}
-                >
-                    {deleteTask.isPending ? 'Eliminando…' : 'Eliminar'}
-                </button>
+                <div className="task-grid-actions">
+                    <button
+                        className="task-grid-edit-button"
+                        type="button"
+                        title="Editar"
+                        aria-label={`Editar ${row.original.title}`}
+                        onClick={event => {
+                            editTriggerRef.current = event.currentTarget;
+                            setTaskToEdit(row.original);
+                        }}
+                    >
+                        <span aria-hidden="true">✎</span>
+                    </button>
+                    <button
+                        className="task-grid-delete-button"
+                        type="button"
+                        disabled={deleteTask.isPending}
+                        aria-label={`Enviar ${row.original.title} a la papelera`}
+                        onClick={() => confirmDelete(row.original)}
+                    >
+                        {deleteTask.isPending ? 'Eliminando…' : 'Eliminar'}
+                    </button>
+                    <Link
+                        className="task-grid-history-link"
+                        to={`/tasks/${row.original.id}/history`}
+                        aria-label={`Ver historial de ${row.original.title}`}
+                    >
+                        Historial
+                    </Link>
+                </div>
             ),
         },
     ];
@@ -206,6 +243,12 @@ export function TaskDataGrid({
                     </tbody>
                 </table>
             </div>
+            {taskToEdit !== null && (
+                <TaskEditModal
+                    taskTitle={taskToEdit.title}
+                    onClose={() => setTaskToEdit(null)}
+                />
+            )}
         </>
     );
 }
@@ -247,4 +290,13 @@ function formatDate(value: string | null): string {
     return Number.isNaN(date.getTime())
         ? value
         : new Intl.DateTimeFormat('es-ES').format(date);
+}
+
+function formatCreationDate(value: string): string {
+    const dateParts = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+    if (dateParts === null) {
+        return value;
+    }
+
+    return `${dateParts[3]}/${dateParts[2]}/${dateParts[1]}`;
 }

@@ -167,7 +167,9 @@ export function CreateTaskModal({ onCancel, onCreated }: CreateTaskModalProps) {
                 </header>
 
                 <form className="quick-create-form" noValidate onSubmit={handleSubmit}>
-                    <label htmlFor="quick-create-title-input">Título</label>
+                    <label className="quick-create-form__required" htmlFor="quick-create-title-input">
+                        Título
+                    </label>
                     <input
                         id="quick-create-title-input"
                         autoFocus
@@ -179,7 +181,9 @@ export function CreateTaskModal({ onCancel, onCreated }: CreateTaskModalProps) {
                     />
                     {fieldErrors.title && <p id="quick-create-title-error" className="quick-create-field-error">{fieldErrors.title}</p>}
 
-                    <label htmlFor="quick-create-description">Descripción</label>
+                    <label className="quick-create-form__required" htmlFor="quick-create-description">
+                        Descripción
+                    </label>
                     <textarea
                         id="quick-create-description"
                         rows={4}
@@ -190,7 +194,9 @@ export function CreateTaskModal({ onCancel, onCreated }: CreateTaskModalProps) {
                     />
                     {fieldErrors.description && <p id="quick-create-description-error" className="quick-create-field-error">{fieldErrors.description}</p>}
 
-                    <label htmlFor="quick-create-hours">Horas estimadas</label>
+                    <label className="quick-create-form__required" htmlFor="quick-create-hours">
+                        Horas estimadas
+                    </label>
                     <input
                         id="quick-create-hours"
                         type="number"

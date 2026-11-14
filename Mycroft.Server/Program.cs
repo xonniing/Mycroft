@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,11 @@ using Mycroft.Server.Services.Identity;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+
+if (builder.Environment.IsDevelopment())
+{
+    AddDevelopmentJwtDefaults(builder);
+}
 
 JwtOptions jwtOptions = builder.Configuration
     .GetSection(JwtOptions.SectionName)
@@ -95,3 +101,28 @@ app.MapControllers();
 app.MapFallbackToFile("/index.html").AllowAnonymous();
 
 app.Run();
+
+static void AddDevelopmentJwtDefaults(WebApplicationBuilder builder)
+{
+    string[] requiredSettings =
+    [
+        $"{JwtOptions.SectionName}:Issuer",
+        $"{JwtOptions.SectionName}:Audience",
+        $"{JwtOptions.SectionName}:ActiveKeyId",
+        $"{JwtOptions.SectionName}:ActivePrivateKeyPem"
+    ];
+
+    if (requiredSettings.Any(setting => !string.IsNullOrWhiteSpace(builder.Configuration[setting])))
+    {
+        return;
+    }
+
+    using RSA rsa = RSA.Create(3072);
+    builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+    {
+        [$"{JwtOptions.SectionName}:Issuer"] = "mycroft-local-development",
+        [$"{JwtOptions.SectionName}:Audience"] = "mycroft-local-development",
+        [$"{JwtOptions.SectionName}:ActiveKeyId"] = "mycroft-local-ephemeral",
+        [$"{JwtOptions.SectionName}:ActivePrivateKeyPem"] = rsa.ExportRSAPrivateKeyPem()
+    });
+}

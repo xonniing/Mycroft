@@ -9,6 +9,7 @@
 - Se conserva fuera del MVP la autorización por membresía de proyecto. El aislamiento explícito por `OrganizationId` y la configuración efectiva `ConnectionStrings:DefaultConnection` siguen siendo criterios de implementación/verificación en T04-T06.
 - Bloqueantes: **0**; advertencias: **6**; preguntas para el PO: **0**.
 - Revisión documental únicamente: **no se ejecutaron builds ni tests**.
+- **Actualización posterior (2026-11-14)**: HU-03.6 supersede la decisión original de crear siempre en `ToDo`. La spec vigente de HU-02.3 ahora requiere que el usuario seleccione uno de los cinco estados, sin selección predeterminada. La trazabilidad CA-10 de este informe refleja la decisión vigente al momento de la revisión original, no la regla actualizada.
 
 ## Trazabilidad HTTP: controllers y clientes
 | Contrato aprobado | Backend / tareas | Cliente / tareas | Resultado |
@@ -23,7 +24,7 @@
 | CA-1, CA-2, CA-3, CA-4, CA-5, CA-12 | T03, T05, T06, T07, T09, T10 | Cubiertos en contratos, consultas, API, cliente y URL. La decisión aprobada para `items.id/title/status` está incluida en T03/T06/T07/T09. T05 debe implementar y verificar la configuración efectiva de conexión. |
 | CA-6, CA-11 | T08, T10, T11 | Cubiertos: acción global en Home, Tareas, Calendario y Control horario; selector vacío deshabilita el envío. |
 | CA-7, CA-8 | T01, T02, T03, T11 | Cubiertos: campos obligatorios, horas enteras positivas sin máximo, validación cliente/servidor y persistencia. T02 incluye backfill histórico `1`, columna no nullable y ausencia de default permanente; no aplica la migración. |
-| CA-9, CA-10 | T03, T04, T07, T12 | Cubiertos: actor/assignee/tenant desde sesión, validación de pertenencia organizacional, estado inicial `ToDo` y eventos de creación/asignación. T12 declara atomicidad con la mutación. |
+| CA-9, CA-10 | T03, T04, T07, T12 | En la revisión original: actor/assignee/tenant desde sesión, validación de pertenencia organizacional, estado inicial `ToDo` y eventos de creación/asignación. La regla de estado inicial fue supersedida por HU-03.6 el 2026-11-14; T12 declara atomicidad con la mutación. |
 | CA-13 | T03, T06, T07, T09, T10 | Cubiertos: columnas, allowlist de orden, estado único y filtro assignee GUID, incluyendo contrato servidor y cliente. |
 | HU-02.2 CA-6, CA-8 | T12 | Trazabilidad adicional para creación/asignación, snapshot del nombre visible del actor y append transaccional. |
 

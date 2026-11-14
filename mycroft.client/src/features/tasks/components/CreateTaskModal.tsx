@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useCreateTask } from '../hooks/useCreateTask';
 import { useProjects } from '../hooks/useProjects';
 import { TasksApiError } from '../services/tasksApi';
+import { TASK_STATUSES, type TaskStatus } from '../types/taskDto';
 
 interface CreateTaskModalProps {
     onCancel: () => void;
@@ -13,6 +14,16 @@ const SERVER_FIELD_NAMES: Record<string, string> = {
     description: 'description',
     estimatedhours: 'estimatedHours',
     projectid: 'projectId',
+    status: 'status',
+    reason: 'reason',
+};
+
+const STATUS_LABELS: Record<TaskStatus, string> = {
+    ToDo: 'Por hacer',
+    InProgress: 'En curso',
+    InReview: 'En revisión',
+    Done: 'Completada',
+    Blocked: 'Bloqueada',
 };
 
 export function CreateTaskModal({ onCancel, onCreated }: CreateTaskModalProps) {
@@ -23,6 +34,8 @@ export function CreateTaskModal({ onCancel, onCreated }: CreateTaskModalProps) {
     const [description, setDescription] = useState('');
     const [estimatedHours, setEstimatedHours] = useState('');
     const [projectId, setProjectId] = useState('');
+    const [status, setStatus] = useState<TaskStatus | ''>('');
+    const [reason, setReason] = useState('');
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
     const [formMessage, setFormMessage] = useState<string | null>(null);
     const projects = projectsQuery.data ?? [];
@@ -31,7 +44,9 @@ export function CreateTaskModal({ onCancel, onCreated }: CreateTaskModalProps) {
         && description.trim().length > 0
         && Number.isInteger(estimatedHoursValue)
         && estimatedHoursValue > 0
-        && projectId.length > 0;
+        && projectId.length > 0
+        && status !== ''
+        && (status !== 'Blocked' || (reason.trim().length > 0 && reason.length <= 255));
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -46,11 +61,21 @@ export function CreateTaskModal({ onCancel, onCreated }: CreateTaskModalProps) {
             validationErrors.estimatedHours = 'Introduce un número entero mayor que cero.';
         }
         if (projectId.length === 0) validationErrors.projectId = 'Selecciona un proyecto.';
+        if (status === '') validationErrors.status = 'Selecciona un estado.';
+        if (status === 'Blocked') {
+            if (reason.trim().length === 0) {
+                validationErrors.reason = 'El motivo del bloqueo es obligatorio.';
+            } else if (reason.length > 255) {
+                validationErrors.reason = 'El motivo no puede superar los 255 caracteres.';
+            }
+        }
 
         if (Object.keys(validationErrors).length > 0) {
             setFieldErrors(validationErrors);
             return;
         }
+
+        if (status === '') return;
 
         try {
             await createTask.mutateAsync({
@@ -58,6 +83,8 @@ export function CreateTaskModal({ onCancel, onCreated }: CreateTaskModalProps) {
                 description: description.trim(),
                 estimatedHours: hours,
                 projectId,
+                status,
+                reason: status === 'Blocked' ? reason.trim() : null,
             });
             onCreated();
         } catch (error: unknown) {
@@ -176,6 +203,45 @@ export function CreateTaskModal({ onCancel, onCreated }: CreateTaskModalProps) {
                         onChange={event => setEstimatedHours(event.target.value)}
                     />
                     {fieldErrors.estimatedHours && <p id="quick-create-hours-error" className="quick-create-field-error">{fieldErrors.estimatedHours}</p>}
+
+                    <label className="quick-create-form__required" htmlFor="quick-create-status">
+                        Estado
+                    </label>
+                    <select
+                        id="quick-create-status"
+                        value={status}
+                        required
+                        aria-required="true"
+                        aria-invalid={fieldErrors.status !== undefined}
+                        aria-describedby={fieldErrors.status ? 'quick-create-status-error' : undefined}
+                        onChange={event => setStatus(event.target.value as TaskStatus | '')}
+                    >
+                        <option value="">Selecciona un estado</option>
+                        {TASK_STATUSES.map(taskStatus => (
+                            <option key={taskStatus} value={taskStatus}>{STATUS_LABELS[taskStatus]}</option>
+                        ))}
+                    </select>
+                    {fieldErrors.status && <p id="quick-create-status-error" className="quick-create-field-error">{fieldErrors.status}</p>}
+
+                    {status === 'Blocked' && (
+                        <>
+                            <label className="quick-create-form__required" htmlFor="quick-create-reason">
+                                Motivo del bloqueo
+                            </label>
+                            <textarea
+                                id="quick-create-reason"
+                                rows={3}
+                                maxLength={255}
+                                value={reason}
+                                aria-invalid={fieldErrors.reason !== undefined}
+                                aria-describedby={fieldErrors.reason ? 'quick-create-reason-error' : 'quick-create-reason-hint'}
+                                onChange={event => setReason(event.target.value)}
+                            />
+                            {fieldErrors.reason
+                                ? <p id="quick-create-reason-error" className="quick-create-field-error">{fieldErrors.reason}</p>
+                                : <p id="quick-create-reason-hint" className="quick-create-form__notice">Máximo 255 caracteres.</p>}
+                        </>
+                    )}
 
                     <label className="quick-create-form__required" htmlFor="quick-create-project">
                         Proyecto

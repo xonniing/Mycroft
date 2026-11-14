@@ -22,11 +22,18 @@ export interface TaskStatusHistoryEvent extends TaskHistoryEventBase {
     reason: string | null;
 }
 
+export interface TaskCreatedHistoryEvent extends TaskHistoryEventBase {
+    action: 'TaskCreated';
+    previousStatus: null;
+    newStatus: TaskStatus | null;
+    reason: string | null;
+}
+
 export interface OtherTaskHistoryEvent extends TaskHistoryEventBase {
-    action: Exclude<TaskHistoryAction, 'TaskStatusChanged'>;
+    action: Exclude<TaskHistoryAction, 'TaskStatusChanged' | 'TaskCreated'>;
     previousStatus: null;
     newStatus: null;
     reason: null;
 }
 
-export type TaskHistoryEvent = TaskStatusHistoryEvent | OtherTaskHistoryEvent;
+export type TaskHistoryEvent = TaskStatusHistoryEvent | TaskCreatedHistoryEvent | OtherTaskHistoryEvent;

@@ -19,7 +19,7 @@ internal sealed class TaskHistoryReadRepository(IDbConnectionFactory connectionF
             CreatedAt,
             PreviousStatus,
             NewStatus,
-            CAST(NULL AS NVARCHAR(255)) AS Reason,
+            Reason,
             Id
         FROM ActivityFeedEvents
         WHERE TaskId = @TaskId

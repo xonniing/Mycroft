@@ -62,7 +62,13 @@ export function TaskHistoryPage() {
 function TaskHistoryItem({ event }: { event: TaskHistoryEvent }) {
     const eventAction = event.action === 'TaskStatusChanged'
         ? `${ACTION_LABELS[event.action]}: ${STATUS_LABELS[event.previousStatus]} → ${STATUS_LABELS[event.newStatus]}`
-        : ACTION_LABELS[event.action];
+        : event.action === 'TaskCreated' && event.newStatus !== null
+            ? `${ACTION_LABELS[event.action]}: ${STATUS_LABELS[event.newStatus]}`
+            : ACTION_LABELS[event.action];
+    const blockedReason = (event.action === 'TaskStatusChanged' && event.newStatus === 'Blocked')
+        || (event.action === 'TaskCreated' && event.newStatus === 'Blocked')
+        ? event.reason
+        : null;
 
     return (
         <li className="task-history-event" data-action={event.action}>
@@ -86,10 +92,10 @@ function TaskHistoryItem({ event }: { event: TaskHistoryEvent }) {
                         <dd>{event.taskTitle}</dd>
                     </div>
                 </dl>
-                {event.action === 'TaskStatusChanged' && event.newStatus === 'Blocked' && event.reason !== null && (
+                {blockedReason !== null && (
                     <p className="task-history-event__reason">
                         <span>Motivo del bloqueo</span>
-                        {event.reason}
+                        {blockedReason}
                     </p>
                 )}
             </article>

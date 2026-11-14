@@ -63,6 +63,7 @@ describe('QuickCreateTaskButton', () => {
         await user.type(screen.getByLabelText('Descripción'), 'Resumen del proyecto');
         await user.type(screen.getByLabelText('Horas estimadas'), '3');
         await user.selectOptions(await screen.findByLabelText('Proyecto'), projectId);
+        await user.selectOptions(screen.getByLabelText('Estado'), 'ToDo');
         await user.click(screen.getByRole('button', { name: 'Crear tarea' }));
 
         expect(await screen.findByRole('status')).toHaveTextContent('Tarea creada');
@@ -73,6 +74,8 @@ describe('QuickCreateTaskButton', () => {
                 description: 'Resumen del proyecto',
                 estimatedHours: 3,
                 projectId,
+                status: 'ToDo',
+                reason: null,
             }));
         });
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -116,6 +119,7 @@ describe('QuickCreateTaskButton', () => {
         await user.type(screen.getByLabelText('Descripción'), 'Resumen del proyecto');
         await user.type(screen.getByLabelText('Horas estimadas'), '3');
         await user.selectOptions(await screen.findByLabelText('Proyecto'), projectId);
+        await user.selectOptions(screen.getByLabelText('Estado'), 'ToDo');
         await user.click(screen.getByRole('button', { name: 'Crear tarea' }));
 
         expect(await screen.findByText(message)).toBeInTheDocument();

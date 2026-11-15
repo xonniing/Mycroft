@@ -44,9 +44,32 @@ public interface ITaskRepository
         string? blockedReason,
         DateTime? expectedUpdatedAt,
         Guid actorId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        DateTime? dueDate = null)
     {
         return Task.FromException<TaskUpdateResult>(
             new NotSupportedException("Task updates are not implemented by this repository yet."));
+    }
+
+    /// <summary>
+    /// Persists a due-date change when the expected update timestamp still matches.
+    /// </summary>
+    /// <param name="taskId">The task identifier.</param>
+    /// <param name="organizationId">The authenticated organization's identifier.</param>
+    /// <param name="dueDate">The requested destination day.</param>
+    /// <param name="expectedUpdatedAt">The timestamp observed by the client.</param>
+    /// <param name="actorId">The authenticated user's identifier.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The update, no-op, unavailable, conflict, or archived-project outcome.</returns>
+    Task<TaskUpdateResult> RescheduleDueDateAsync(
+        Guid taskId,
+        Guid organizationId,
+        DateTime dueDate,
+        DateTime? expectedUpdatedAt,
+        Guid actorId,
+        CancellationToken cancellationToken = default)
+    {
+        return Task.FromException<TaskUpdateResult>(
+            new NotSupportedException("Task due-date rescheduling is not implemented by this repository yet."));
     }
 }

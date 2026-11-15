@@ -4,6 +4,7 @@ import type {
     TaskListFilters,
     TaskListResponse,
     TaskForEditResponse,
+    RescheduleTaskDueDateRequest,
     UpdateTaskRequest,
 } from '../types/taskDto';
 
@@ -188,6 +189,25 @@ export const tasksApi = {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(update),
+            },
+        );
+    },
+
+    /** Reschedules a task due date using its expected concurrency timestamp. */
+    rescheduleTaskDueDate(
+        accessToken: string,
+        taskId: string,
+        requestBody: RescheduleTaskDueDateRequest,
+    ): Promise<void> {
+        return request<void>(
+            `${TASKS_PATH}/${encodeURIComponent(taskId)}/due-date`,
+            accessToken,
+            'Error al guardar',
+            204,
+            {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestBody),
             },
         );
     },

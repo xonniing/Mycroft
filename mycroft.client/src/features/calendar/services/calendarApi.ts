@@ -27,7 +27,9 @@ function isCalendarTask(value: unknown): value is CalendarTask {
         && typeof task.title === 'string'
         && typeof task.status === 'string'
         && TASK_STATUSES.includes(task.status as CalendarTask['status'])
-        && typeof task.dueDate === 'string';
+        && typeof task.dueDate === 'string'
+        && (task.updatedAt === null || typeof task.updatedAt === 'string')
+        && typeof task.canReschedule === 'boolean';
 }
 
 function getErrorMessage(payload: unknown, fallback: string): string {

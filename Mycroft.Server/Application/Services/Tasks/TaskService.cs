@@ -3,6 +3,7 @@ using FluentValidation.Results;
 using Mycroft.Server.Application.Contracts.Tasks;
 using Mycroft.Server.Application.Ports.Tasks;
 using Mycroft.Server.Application.Services.Identity;
+using Mycroft.Server.Domain.Entities.Identity;
 using Mycroft.Server.Domain.Repositories;
 using WorkspaceTask = Mycroft.Server.Domain.Entities.Workspace.Task;
 using WorkspaceTaskStatus = Mycroft.Server.Domain.Entities.Workspace.TaskStatus;
@@ -59,7 +60,8 @@ public sealed class TaskService(
             CreatedById = currentUser.UserId,
             AssigneeId = currentUser.UserId,
             CreatedAt = createdAt,
-            StartDate = createdAt
+            StartDate = createdAt,
+            DueDate = request.DueDate?.Date
         };
         task.SetEstimatedHours(request.EstimatedHours);
         string? initialStatusReason = initialStatus == WorkspaceTaskStatus.Blocked ? request.Reason : null;
@@ -79,11 +81,16 @@ public sealed class TaskService(
         Guid taskId,
         CancellationToken cancellationToken = default)
     {
-        return await taskReadRepository.GetTaskForEditAsync(
+        TaskForEditResponse task = await taskReadRepository.GetTaskForEditAsync(
                 taskId,
                 currentUser.OrganizationId,
                 cancellationToken)
             ?? throw new KeyNotFoundException("The task does not exist in this organization.");
+
+        return task with
+        {
+            CanEditDueDate = task.AssigneeId == currentUser.UserId || currentUser.Role == UserRole.Manager
+        };
     }
 
     /// <inheritdoc />
@@ -104,6 +111,18 @@ public sealed class TaskService(
             throw new KeyNotFoundException("The task does not exist in this organization.");
         }
 
+        DateTime? dueDate = request.DueDate is DateTime requestedDueDate
+            && currentTask.DueDate is DateTime currentDueDate
+            && requestedDueDate.Date == currentDueDate.Date
+                ? currentDueDate
+                : request.DueDate?.Date;
+        bool canEditDueDate = currentTask.AssigneeId == currentUser.UserId
+            || currentUser.Role == UserRole.Manager;
+        if (currentTask.DueDate != dueDate && !canEditDueDate)
+        {
+            throw new TaskDueDateForbiddenException();
+        }
+
         TaskUpdateResult result;
         try
         {
@@ -118,7 +137,8 @@ public sealed class TaskService(
                 request.Status == WorkspaceTaskStatus.Blocked ? request.Reason : null,
                 request.ExpectedUpdatedAt,
                 currentUser.UserId,
-                cancellationToken);
+                cancellationToken,
+                dueDate);
         }
         catch (DomainRuleException)
         {

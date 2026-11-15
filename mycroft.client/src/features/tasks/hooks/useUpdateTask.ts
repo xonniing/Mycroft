@@ -28,6 +28,7 @@ export function useUpdateTask() {
                 queryClient.invalidateQueries({ queryKey: ['task-for-edit', accessToken, taskId] }),
                 queryClient.invalidateQueries({ queryKey: ['task-history', accessToken, taskId] }),
                 queryClient.invalidateQueries({ queryKey: ['dashboard-activity'] }),
+                queryClient.invalidateQueries({ queryKey: ['calendar-tasks'] }),
             ]);
         },
     });

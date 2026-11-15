@@ -12,7 +12,8 @@ namespace Mycroft.Server.Controllers;
 public sealed class TasksController(
     ITaskService taskService,
     ITaskStatusService taskStatusService,
-    ITaskHistoryService taskHistoryService) : ControllerBase
+    ITaskHistoryService taskHistoryService,
+    ITaskDueDateService? taskDueDateService = null) : ControllerBase
 {
     /// <summary>
     /// Gets a filtered and paginated task list for the authenticated organization.
@@ -90,6 +91,78 @@ public sealed class TasksController(
         catch (ValidationException exception)
         {
             return BadRequest(new ValidationProblemDetails(ToValidationErrors(exception)));
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (TaskEditConflictException exception)
+        {
+            return Conflict(new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "Task edit conflict",
+                Detail = exception.Message
+            });
+        }
+        catch (TaskProjectArchivedException exception)
+        {
+            return Conflict(new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "Project archived",
+                Detail = exception.Message
+            });
+        }
+        catch (TaskDueDateForbiddenException exception)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new ProblemDetails
+            {
+                Status = StatusCodes.Status403Forbidden,
+                Title = "Due date change forbidden",
+                Detail = exception.Message
+            });
+        }
+    }
+
+    /// <summary>
+    /// Reschedules an existing task due date for its assignee or a manager.
+    /// </summary>
+    /// <param name="id">The task identifier.</param>
+    /// <param name="request">The destination date and expected update timestamp.</param>
+    /// <param name="cancellationToken">The request cancellation token.</param>
+    /// <returns>No content when the due date is saved.</returns>
+    [HttpPatch("{id:guid}/due-date")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> RescheduleTaskDueDateAsync(
+        Guid id,
+        RescheduleTaskDueDateRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await (taskDueDateService
+                ?? throw new InvalidOperationException("The task due-date service is not configured."))
+                .RescheduleAsync(id, request, cancellationToken);
+            return NoContent();
+        }
+        catch (ValidationException exception)
+        {
+            return BadRequest(new ValidationProblemDetails(ToValidationErrors(exception)));
+        }
+        catch (TaskDueDateForbiddenException exception)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new ProblemDetails
+            {
+                Status = StatusCodes.Status403Forbidden,
+                Title = "Due date change forbidden",
+                Detail = exception.Message
+            });
         }
         catch (KeyNotFoundException)
         {

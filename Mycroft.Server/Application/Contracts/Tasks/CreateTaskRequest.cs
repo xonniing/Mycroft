@@ -10,4 +10,5 @@ public sealed class CreateTaskRequest
     public Guid ProjectId { get; init; }
     public WorkspaceTaskStatus? Status { get; init; }
     public string? Reason { get; init; }
+    public DateTime? DueDate { get; init; }
 }

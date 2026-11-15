@@ -33,4 +33,16 @@ public interface ITaskReadRepository
         return Task.FromException<TaskForEditResponse?>(
             new NotSupportedException("Task editing reads are not implemented by this repository yet."));
     }
+
+    /// <summary>
+    /// Gets the tenant-scoped fields required to authorize a due-date change.
+    /// </summary>
+    /// <param name="taskId">The task identifier.</param>
+    /// <param name="organizationId">The authenticated organization identifier.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The update context when the task is available; otherwise, null.</returns>
+    Task<TaskDueDateUpdateContext?> GetTaskDueDateUpdateContextAsync(
+        Guid taskId,
+        Guid organizationId,
+        CancellationToken cancellationToken = default);
 }

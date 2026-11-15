@@ -198,6 +198,18 @@
     white-space: normal;
 }
 
+.calendar-event--reschedulable {
+    cursor: grab;
+}
+
+.calendar-event--reschedulable:active {
+    cursor: grabbing;
+}
+
+.calendar-event--read-only {
+    cursor: default;
+}
+
 .calendar-event-content {
     display: grid;
     min-width: 0;

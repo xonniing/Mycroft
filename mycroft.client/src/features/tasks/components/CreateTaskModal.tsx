@@ -16,6 +16,7 @@ const SERVER_FIELD_NAMES: Record<string, string> = {
     projectid: 'projectId',
     status: 'status',
     reason: 'reason',
+    duedate: 'dueDate',
 };
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
@@ -36,6 +37,7 @@ export function CreateTaskModal({ onCancel, onCreated }: CreateTaskModalProps) {
     const [projectId, setProjectId] = useState('');
     const [status, setStatus] = useState<TaskStatus | ''>('');
     const [reason, setReason] = useState('');
+    const [dueDate, setDueDate] = useState('');
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
     const [formMessage, setFormMessage] = useState<string | null>(null);
     const projects = projectsQuery.data ?? [];
@@ -85,6 +87,7 @@ export function CreateTaskModal({ onCancel, onCreated }: CreateTaskModalProps) {
                 projectId,
                 status,
                 reason: status === 'Blocked' ? reason.trim() : null,
+                dueDate: dueDate === '' ? null : `${dueDate}T00:00:00`,
             });
             onCreated();
         } catch (error: unknown) {
@@ -209,6 +212,17 @@ export function CreateTaskModal({ onCancel, onCreated }: CreateTaskModalProps) {
                         onChange={event => setEstimatedHours(event.target.value)}
                     />
                     {fieldErrors.estimatedHours && <p id="quick-create-hours-error" className="quick-create-field-error">{fieldErrors.estimatedHours}</p>}
+
+                    <label htmlFor="quick-create-due-date">Fecha de vencimiento</label>
+                    <input
+                        id="quick-create-due-date"
+                        type="date"
+                        value={dueDate}
+                        aria-invalid={fieldErrors.dueDate !== undefined}
+                        aria-describedby={fieldErrors.dueDate ? 'quick-create-due-date-error' : undefined}
+                        onChange={event => setDueDate(event.target.value)}
+                    />
+                    {fieldErrors.dueDate && <p id="quick-create-due-date-error" className="quick-create-field-error">{fieldErrors.dueDate}</p>}
 
                     <label className="quick-create-form__required" htmlFor="quick-create-status">
                         Estado

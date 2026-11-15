@@ -60,7 +60,8 @@ internal sealed class CalendarTaskReadRepository(IDbConnectionFactory connection
 
         string filterSql = string.Join(" AND ", filters);
         string sql = $"""
-            SELECT t.Id, t.Title, t.Status, t.DueDate
+            SELECT t.Id, t.Title, t.Status, t.DueDate, t.UpdatedAt, t.AssigneeId,
+                CAST(0 AS bit) AS CanReschedule
             FROM Tasks AS t
             WHERE {filterSql}
             ORDER BY t.DueDate ASC, t.Title ASC, t.Id ASC;

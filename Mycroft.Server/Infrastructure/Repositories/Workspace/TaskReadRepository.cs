@@ -13,6 +13,20 @@ internal sealed class TaskReadRepository(IDbConnectionFactory connectionFactory)
 {
     private const string DEFAULT_TITLE_SORT = "t.Title";
     private const string DEFAULT_SORT_DIRECTION = "ASC";
+    private const string GET_TASK_FOR_EDIT_SQL = """
+        SELECT
+            t.Title,
+            t.Description,
+            t.EstimatedHours,
+            t.ProjectId,
+            t.Status,
+            CASE WHEN t.Status = @BlockedStatus THEN t.BlockedReason ELSE NULL END AS Reason,
+            t.UpdatedAt
+        FROM Tasks AS t
+        WHERE t.Id = @TaskId
+            AND t.OrganizationId = @OrganizationId
+            AND t.IsDeleted = 0;
+        """;
 
     private static readonly WorkspaceTaskStatus[] DEFAULT_ACTIVE_STATUSES =
     [
@@ -93,6 +107,25 @@ internal sealed class TaskReadRepository(IDbConnectionFactory connectionFactory)
         List<TaskListItemResponse> items = (await result.ReadAsync<TaskListItemResponse>()).AsList();
 
         return new TaskListResponse(items, request.Page, pageSize, totalCount);
+    }
+
+    /// <inheritdoc />
+    public async Task<TaskForEditResponse?> GetTaskForEditAsync(
+        Guid taskId,
+        Guid organizationId,
+        CancellationToken cancellationToken = default)
+    {
+        await using DbConnection connection = connectionFactory.CreateConnection();
+        return await connection.QuerySingleOrDefaultAsync<TaskForEditResponse>(
+            new CommandDefinition(
+                GET_TASK_FOR_EDIT_SQL,
+                new
+                {
+                    TaskId = taskId,
+                    OrganizationId = organizationId,
+                    BlockedStatus = WorkspaceTaskStatus.Blocked
+                },
+                cancellationToken: cancellationToken));
     }
 
     private static string GetSortColumn(string sortBy)

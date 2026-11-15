@@ -69,14 +69,20 @@ internal sealed class TaskConfiguration : IEntityTypeConfiguration<WorkspaceTask
             .HasColumnType("datetime2");
 
         builder.Property(task => task.UpdatedAt)
-            .HasColumnType("datetime2");
+            .HasColumnType("datetime2")
+            .IsConcurrencyToken();
+
+        builder.Property(task => task.BlockedReason)
+            .HasColumnType("nvarchar(255)")
+            .HasMaxLength(255);
 
         builder.Property(task => task.DeletedAt)
             .HasColumnType("datetime2");
 
         builder.Property(task => task.IsDeleted)
             .IsRequired()
-            .HasDefaultValue(false);
+            .HasDefaultValue(false)
+            .IsConcurrencyToken();
 
         builder.HasOne<Project>()
             .WithMany()

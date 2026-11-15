@@ -258,7 +258,7 @@ export function TaskDataGrid({
             </div>
             {taskToEdit !== null && (
                 <TaskEditModal
-                    taskTitle={taskToEdit.title}
+                    taskId={taskToEdit.id}
                     onClose={() => setTaskToEdit(null)}
                 />
             )}

@@ -7,10 +7,17 @@ export type ActivityFeedAction =
     | 'TaskCreated'
     | 'TaskAssigned'
     | 'TaskStatusChanged'
+    | 'TaskUpdated'
     | 'CommentCreated'
     | 'TaskSoftDeleted';
 
 export type TaskStatus = 'ToDo' | 'InProgress' | 'InReview' | 'Done' | 'Blocked';
+
+export interface ActivityFieldChange {
+    field: string;
+    previousValue: string | number | null;
+    newValue: string | number | null;
+}
 
 export interface ActivityItemResponse {
     actorUserId: string;
@@ -21,4 +28,5 @@ export interface ActivityItemResponse {
     createdAt: string;
     previousStatus: TaskStatus | null;
     newStatus: TaskStatus | null;
+    changes?: ActivityFieldChange[] | null;
 }

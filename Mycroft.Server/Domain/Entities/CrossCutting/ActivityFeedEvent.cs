@@ -16,12 +16,14 @@ public sealed class ActivityFeedEvent
     public WorkspaceTaskStatus? PreviousStatus { get; private set; }
     public WorkspaceTaskStatus? NewStatus { get; private set; }
     public string? Reason { get; private set; }
+    public IReadOnlyList<TaskFieldChange> Changes { get; private set; }
     public DateTime CreatedAt { get; private set; }
 
     private ActivityFeedEvent()
     {
         ActorNameSnapshot = string.Empty;
         TaskTitleSnapshot = string.Empty;
+        Changes = Array.AsReadOnly(Array.Empty<TaskFieldChange>());
     }
 
     private ActivityFeedEvent(
@@ -35,6 +37,7 @@ public sealed class ActivityFeedEvent
         WorkspaceTaskStatus? previousStatus,
         WorkspaceTaskStatus? newStatus,
         string? reason,
+        IReadOnlyList<TaskFieldChange> changes,
         DateTime createdAt)
     {
         if (createdAt.Kind != DateTimeKind.Utc)
@@ -65,6 +68,11 @@ public sealed class ActivityFeedEvent
             throw new ArgumentException("A reason is required when creating a blocked task.", nameof(reason));
         }
 
+        if (action == ActivityFeedAction.TaskUpdated && changes.Count == 0)
+        {
+            throw new ArgumentException("Task update events require at least one field change.", nameof(changes));
+        }
+
         Id = id;
         ActorUserId = actorUserId;
         ActorNameSnapshot = actorNameSnapshot;
@@ -75,6 +83,7 @@ public sealed class ActivityFeedEvent
         PreviousStatus = previousStatus;
         NewStatus = newStatus;
         Reason = reason;
+        Changes = Array.AsReadOnly(changes.ToArray());
         CreatedAt = createdAt;
     }
 
@@ -92,6 +101,7 @@ public sealed class ActivityFeedEvent
     /// <param name="previousStatus">The prior status for a status change.</param>
     /// <param name="newStatus">The new status for a status change.</param>
     /// <param name="reason">The reason associated with a blocked task creation.</param>
+    /// <param name="changes">The immutable field changes associated with the event.</param>
     /// <returns>An immutable activity event.</returns>
     public static ActivityFeedEvent Create(
         Guid id,
@@ -104,7 +114,8 @@ public sealed class ActivityFeedEvent
         DateTime createdAt,
         WorkspaceTaskStatus? previousStatus = null,
         WorkspaceTaskStatus? newStatus = null,
-        string? reason = null)
+        string? reason = null,
+        IEnumerable<TaskFieldChange>? changes = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(actorNameSnapshot);
         ArgumentException.ThrowIfNullOrWhiteSpace(taskTitleSnapshot);
@@ -125,6 +136,7 @@ public sealed class ActivityFeedEvent
             previousStatus,
             newStatus,
             reason,
+            Array.AsReadOnly(changes?.ToArray() ?? []),
             createdAt);
     }
 }

@@ -40,6 +40,82 @@ public sealed class TasksController(
     }
 
     /// <summary>
+    /// Gets the details of a task in the authenticated organization.
+    /// </summary>
+    /// <param name="id">The task identifier.</param>
+    /// <param name="cancellationToken">The request cancellation token.</param>
+    /// <returns>The task details available for editing.</returns>
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(TaskForEditResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<TaskForEditResponse>> GetTaskAsync(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            TaskForEditResponse response = await taskService.GetTaskForEditAsync(id, cancellationToken);
+            return Ok(response);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
+    /// <summary>
+    /// Updates a task in the authenticated organization.
+    /// </summary>
+    /// <param name="id">The task identifier.</param>
+    /// <param name="request">The task fields and expected update timestamp.</param>
+    /// <param name="cancellationToken">The request cancellation token.</param>
+    /// <returns>No content when the update succeeds.</returns>
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> UpdateTaskAsync(
+        Guid id,
+        UpdateTaskRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await taskService.UpdateTaskAsync(id, request, cancellationToken);
+            return NoContent();
+        }
+        catch (ValidationException exception)
+        {
+            return BadRequest(new ValidationProblemDetails(ToValidationErrors(exception)));
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (TaskEditConflictException exception)
+        {
+            return Conflict(new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "Task edit conflict",
+                Detail = exception.Message
+            });
+        }
+        catch (TaskProjectArchivedException exception)
+        {
+            return Conflict(new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "Project archived",
+                Detail = exception.Message
+            });
+        }
+    }
+
+    /// <summary>
     /// Gets the history events for a task in the authenticated organization.
     /// </summary>
     /// <param name="id">The task identifier.</param>
@@ -93,6 +169,15 @@ public sealed class TasksController(
         catch (TaskStatusConflictException)
         {
             return Conflict();
+        }
+        catch (TaskProjectArchivedException exception)
+        {
+            return Conflict(new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "Project archived",
+                Detail = exception.Message
+            });
         }
     }
 

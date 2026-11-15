@@ -43,6 +43,32 @@ export interface CreateTaskRequest {
     reason: string | null;
 }
 
+export interface TaskForEditResponse {
+    title: string;
+    description: string | null;
+    estimatedHours: number;
+    projectId: string;
+    status: TaskStatus;
+    reason?: string;
+    updatedAt: string | null;
+}
+
+export interface UpdateTaskRequest {
+    title: string;
+    description: string;
+    estimatedHours: number;
+    projectId: string;
+    status: TaskStatus;
+    reason: string | null;
+    expectedUpdatedAt: string | null;
+}
+
+export interface TaskFieldChange {
+    field: string;
+    previousValue: string | number | null;
+    newValue: string | number | null;
+}
+
 export interface ChangeTaskStatusRequest {
     newStatus: TaskStatus;
     comment: string | null;

@@ -11,4 +11,8 @@ public sealed record ActivityItemResponse(
     string TaskTitle,
     DateTime CreatedAt,
     WorkspaceTaskStatus? PreviousStatus,
-    WorkspaceTaskStatus? NewStatus);
+    WorkspaceTaskStatus? NewStatus)
+{
+    public IReadOnlyList<Mycroft.Server.Application.Contracts.Tasks.TaskFieldChangeResponse> Changes { get; init; }
+        = Array.Empty<Mycroft.Server.Application.Contracts.Tasks.TaskFieldChangeResponse>();
+}

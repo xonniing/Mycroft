@@ -1,3 +1,4 @@
+using Mycroft.Server.Domain.Entities.CrossCutting;
 using WorkspaceTaskStatus = Mycroft.Server.Domain.Entities.Workspace.TaskStatus;
 
 namespace Mycroft.Server.Infrastructure.Persistence.Entities.Workspace;
@@ -18,6 +19,7 @@ internal sealed class TaskStatusTransition
     public string ActorNameSnapshot { get; private set; } = string.Empty;
     public string TaskTitleSnapshot { get; private set; } = string.Empty;
     public string? Reason { get; private set; }
+    public IReadOnlyList<TaskFieldChange>? Changes { get; private set; }
 
     private TaskStatusTransition()
     {
@@ -33,7 +35,8 @@ internal sealed class TaskStatusTransition
         Guid actorUserId,
         string actorNameSnapshot,
         string taskTitleSnapshot,
-        string? reason)
+        string? reason,
+        IEnumerable<TaskFieldChange>? changes = null)
     {
         if (!Enum.IsDefined(previousStatus))
         {
@@ -84,7 +87,8 @@ internal sealed class TaskStatusTransition
             ActorUserId = actorUserId,
             ActorNameSnapshot = actorNameSnapshot,
             TaskTitleSnapshot = taskTitleSnapshot,
-            Reason = reason
+            Reason = reason,
+            Changes = changes is null ? null : Array.AsReadOnly(changes.ToArray())
         };
     }
 }

@@ -17,4 +17,20 @@ public interface ITaskReadRepository
         Guid organizationId,
         Guid defaultAssigneeId,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the tenant-scoped task details required to edit a task.
+    /// </summary>
+    /// <param name="taskId">The task identifier.</param>
+    /// <param name="organizationId">The authenticated organization identifier.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The task details when the task is available; otherwise, null.</returns>
+    Task<TaskForEditResponse?> GetTaskForEditAsync(
+        Guid taskId,
+        Guid organizationId,
+        CancellationToken cancellationToken = default)
+    {
+        return Task.FromException<TaskForEditResponse?>(
+            new NotSupportedException("Task editing reads are not implemented by this repository yet."));
+    }
 }

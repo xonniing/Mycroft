@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -24,12 +25,17 @@ function SessionProbe() {
 
 function renderApp(path: string, authenticated = false, historyState: unknown = {}) {
     window.history.replaceState(historyState, '', path);
+    const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false, gcTime: 0 } },
+    });
 
     return render(
-        <AuthSessionProvider>
-            <SessionProbe />
-            {authenticated ? <AuthenticatedApp /> : <App />}
-        </AuthSessionProvider>,
+        <QueryClientProvider client={queryClient}>
+            <AuthSessionProvider>
+                <SessionProbe />
+                {authenticated ? <AuthenticatedApp /> : <App />}
+            </AuthSessionProvider>
+        </QueryClientProvider>,
     );
 }
 

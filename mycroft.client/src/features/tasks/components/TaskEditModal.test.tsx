@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TasksApiError } from '../services/tasksApi';
@@ -32,6 +32,8 @@ describe('TaskEditModal', () => {
                 projectId,
                 status: 'ToDo',
                 updatedAt: null,
+                dueDate: null,
+                canEditDueDate: true,
             },
             isPending: false,
             isFetching: false,
@@ -83,9 +85,117 @@ describe('TaskEditModal', () => {
                 projectId,
                 status: 'ToDo',
                 reason: null,
+                dueDate: null,
                 expectedUpdatedAt: null,
             },
         }));
         expect(onClose).toHaveBeenCalledOnce();
+    });
+
+    it('preloads and updates the due date at local midnight with the expected timestamp', async () => {
+        const user = userEvent.setup();
+        const updatedAt = '2026-11-14T12:00:00Z';
+        const mutateAsync = vi.fn().mockResolvedValue(undefined);
+        mocks.useTaskForEdit.mockReturnValue({
+            data: {
+                title: 'Tarea original',
+                description: 'Descripción original',
+                estimatedHours: 2,
+                projectId,
+                status: 'ToDo',
+                updatedAt,
+                dueDate: '2026-11-15T00:00:00',
+                canEditDueDate: true,
+            },
+            isPending: false,
+            isFetching: false,
+            isError: false,
+            refetch: vi.fn(),
+        });
+        mocks.useUpdateTask.mockReturnValue({ isPending: false, mutateAsync });
+        renderModal();
+
+        const dueDateInput = screen.getByLabelText('Fecha de vencimiento');
+        expect(dueDateInput).toHaveValue('2026-11-15');
+        fireEvent.change(dueDateInput, { target: { value: '2026-11-18' } });
+        await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+        await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({
+            taskId,
+            request: {
+                title: 'Tarea original',
+                description: 'Descripción original',
+                estimatedHours: 2,
+                projectId,
+                status: 'ToDo',
+                reason: null,
+                dueDate: '2026-11-18T00:00:00',
+                expectedUpdatedAt: updatedAt,
+            },
+        }));
+    });
+
+    it('sends null when clearing an editable due date', async () => {
+        const user = userEvent.setup();
+        const updatedAt = '2026-11-14T12:00:00Z';
+        const mutateAsync = vi.fn().mockResolvedValue(undefined);
+        mocks.useTaskForEdit.mockReturnValue({
+            data: {
+                title: 'Tarea original',
+                description: 'Descripción original',
+                estimatedHours: 2,
+                projectId,
+                status: 'ToDo',
+                updatedAt,
+                dueDate: '2026-11-15T00:00:00',
+                canEditDueDate: true,
+            },
+            isPending: false,
+            isFetching: false,
+            isError: false,
+            refetch: vi.fn(),
+        });
+        mocks.useUpdateTask.mockReturnValue({ isPending: false, mutateAsync });
+        renderModal();
+
+        fireEvent.change(screen.getByLabelText('Fecha de vencimiento'), { target: { value: '' } });
+        await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+        await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({
+            taskId,
+            request: {
+                title: 'Tarea original',
+                description: 'Descripción original',
+                estimatedHours: 2,
+                projectId,
+                status: 'ToDo',
+                reason: null,
+                dueDate: null,
+                expectedUpdatedAt: updatedAt,
+            },
+        }));
+    });
+
+    it('disables the due date field when the user lacks permission', () => {
+        mocks.useTaskForEdit.mockReturnValue({
+            data: {
+                title: 'Tarea original',
+                description: 'Descripción original',
+                estimatedHours: 2,
+                projectId,
+                status: 'ToDo',
+                updatedAt: null,
+                dueDate: '2026-11-15T00:00:00',
+                canEditDueDate: false,
+            },
+            isPending: false,
+            isFetching: false,
+            isError: false,
+            refetch: vi.fn(),
+        });
+
+        renderModal();
+
+        expect(screen.getByLabelText('Fecha de vencimiento')).toBeDisabled();
     });
 });

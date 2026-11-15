@@ -7,9 +7,9 @@
 
 ## Estado de implementación — 2026-11-15
 - Implementación de HU-04.2 finalizada: `PATCH` con permiso para persona asignada o Manager, control de concurrencia y proyecto archivado; drag-and-drop optimista con rollback; edición mediante modal y refresco del calendario.
-- Backend y `dotnet build Mycroft.slnx --no-restore` pasan; tests .NET: 133/133 pasan. Frontend build y lint pasan.
-- Vitest: 113/116 pasan. Quedan tres fallos: un test antiguo de `/calendar` esperaba el placeholder y dos tests de creación esperan el request sin el nuevo `dueDate: null`.
-- No se añadieron ni editaron tests por la restricción del modo implementador. Los fallos Vitest quedan como advertencias pendientes; no se afirman validaciones adicionales.
+- Backend y `dotnet build Mycroft.slnx --no-restore` pasan; tests .NET: 173/173 pasan. Frontend build y lint pasan.
+- Vitest: 135/135 pasan en 28 archivos.
+- Se añadieron tests de HU-04.1 y HU-04.2 para Application, Infrastructure, API, hooks y calendario, además de la cobertura previa de HU-04.3.
 
 ## Validaciones ✅
 
@@ -37,7 +37,7 @@
 
 ## Advertencias ⚠️
 - ⚠️ No están disponibles los contextos dedicados de DI, base de datos y arquitectura/estándares frontend, ni una spec local de HU-03.8. Se usaron los contextos disponibles, RF15 y el código de edición existente.
-- ⚠️ Vitest mantiene tres aserciones antiguas incompatibles con la página real de calendario y el contrato que incluye `dueDate` nullable.
+- ⚠️ La consulta Dapper se verifica mediante el SQL y sus parámetros (tenant, rango, eliminadas y filtros); no se ejecutó contra una instancia SQL Server.
 
 ## Bloqueantes ❌
 - Ninguno.
@@ -47,4 +47,4 @@
 
 ---
 
-**Acción requerida**: actualizar las aserciones Vitest pendientes cuando se autorice modificar tests.
+**Acción requerida**: ninguna para los checks de pruebas pendientes de HU-04.1 y HU-04.2.

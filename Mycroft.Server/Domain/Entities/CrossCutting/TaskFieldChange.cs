@@ -28,7 +28,7 @@ public sealed class TaskFieldChange
 
     private static void ValidateScalarValue(object? value, string parameterName)
     {
-        if (value is not null and not string and not Guid and not int and not Enum)
+        if (value is not null and not string and not Guid and not int and not DateTime and not Enum)
         {
             throw new ArgumentException("Task field changes require immutable scalar values.", parameterName);
         }

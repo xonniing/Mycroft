@@ -182,6 +182,100 @@ public sealed class TaskRepositoryTests
     }
 
     [Fact]
+    public async Task AddAsync_ShouldPersistDueDateAndNullDueDate()
+    {
+        using SqliteConnection connection = CreateRelationalConnection();
+        using ServiceProvider provider = CreateRelationalProvider(connection);
+        using IServiceScope scope = provider.CreateScope();
+        MycroftDbContext dbContext = scope.ServiceProvider.GetRequiredService<MycroftDbContext>();
+        await dbContext.Database.EnsureCreatedAsync();
+        TestData data = await SeedAsync(dbContext);
+        ITaskRepository repository = scope.ServiceProvider.GetRequiredService<ITaskRepository>();
+        DateTime dueDate = new(2026, 11, 15);
+        WorkspaceTask taskWithDueDate = CreateTask(data, "Task with due date", dueDate);
+        WorkspaceTask taskWithoutDueDate = CreateTask(data, "Task without due date", null);
+
+        (await repository.AddAsync(taskWithDueDate, null)).Should().BeTrue();
+        (await repository.AddAsync(taskWithoutDueDate, null)).Should().BeTrue();
+
+        dbContext.ChangeTracker.Clear();
+        WorkspaceTask persistedTaskWithDueDate = await dbContext.Tasks.SingleAsync(task => task.Id == taskWithDueDate.Id);
+        WorkspaceTask persistedTaskWithoutDueDate = await dbContext.Tasks.SingleAsync(task => task.Id == taskWithoutDueDate.Id);
+        persistedTaskWithDueDate.DueDate.Should().Be(dueDate);
+        persistedTaskWithoutDueDate.DueDate.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task UpdateAsync_ShouldPersistDueDateAndRecordChange()
+    {
+        using SqliteConnection connection = CreateRelationalConnection();
+        using ServiceProvider provider = CreateRelationalProvider(connection);
+        using IServiceScope scope = provider.CreateScope();
+        MycroftDbContext dbContext = scope.ServiceProvider.GetRequiredService<MycroftDbContext>();
+        await dbContext.Database.EnsureCreatedAsync();
+        TestData data = await SeedAsync(dbContext);
+        ITaskRepository repository = scope.ServiceProvider.GetRequiredService<ITaskRepository>();
+        DateTime dueDate = new(2026, 11, 15);
+
+        TaskUpdateResult result = await repository.UpdateAsync(
+            data.TaskId,
+            data.OrganizationId,
+            "Original title",
+            "Original description",
+            2,
+            data.ProjectId,
+            WorkspaceTaskStatus.ToDo,
+            null,
+            UPDATED_AT,
+            data.ActorId,
+            dueDate: dueDate);
+
+        result.Outcome.Should().Be(TaskUpdateOutcome.Updated);
+        dbContext.ChangeTracker.Clear();
+        WorkspaceTask persistedTask = await dbContext.Tasks.SingleAsync(task => task.Id == data.TaskId);
+        persistedTask.DueDate.Should().Be(dueDate);
+        ActivityFeedEvent activity = await dbContext.ActivityFeedEvents.SingleAsync();
+        activity.Changes.Should().ContainSingle(change => change.Field == nameof(WorkspaceTask.DueDate))
+            .Which.Should().Match<TaskFieldChange>(change =>
+                Equals(change.PreviousValue, null) && Equals(change.NewValue, "2026-11-15T00:00:00"));
+    }
+
+    [Fact]
+    public async Task UpdateAsync_ShouldClearDueDateAndRecordChange()
+    {
+        DateTime previousDueDate = new(2026, 11, 14);
+        using SqliteConnection connection = CreateRelationalConnection();
+        using ServiceProvider provider = CreateRelationalProvider(connection);
+        using IServiceScope scope = provider.CreateScope();
+        MycroftDbContext dbContext = scope.ServiceProvider.GetRequiredService<MycroftDbContext>();
+        await dbContext.Database.EnsureCreatedAsync();
+        TestData data = await SeedAsync(dbContext, dueDate: previousDueDate);
+        ITaskRepository repository = scope.ServiceProvider.GetRequiredService<ITaskRepository>();
+
+        TaskUpdateResult result = await repository.UpdateAsync(
+            data.TaskId,
+            data.OrganizationId,
+            "Original title",
+            "Original description",
+            2,
+            data.ProjectId,
+            WorkspaceTaskStatus.ToDo,
+            null,
+            UPDATED_AT,
+            data.ActorId,
+            dueDate: null);
+
+        result.Outcome.Should().Be(TaskUpdateOutcome.Updated);
+        dbContext.ChangeTracker.Clear();
+        WorkspaceTask persistedTask = await dbContext.Tasks.SingleAsync(task => task.Id == data.TaskId);
+        persistedTask.DueDate.Should().BeNull();
+        ActivityFeedEvent activity = await dbContext.ActivityFeedEvents.SingleAsync();
+        activity.Changes.Should().ContainSingle(change => change.Field == nameof(WorkspaceTask.DueDate))
+            .Which.Should().Match<TaskFieldChange>(change =>
+                Equals(change.PreviousValue, "2026-11-14T00:00:00") && change.NewValue == null);
+    }
+
+    [Fact]
     public async Task UpdateAsync_ShouldPersistBlockedReasonAndAddTaskUpdatedEvent_WhenOnlyReasonChanges()
     {
         using SqliteConnection connection = CreateRelationalConnection();
@@ -362,7 +456,8 @@ public sealed class TaskRepositoryTests
         bool projectIsArchived = false,
         WorkspaceTaskStatus initialStatus = WorkspaceTaskStatus.ToDo,
         string? blockedReason = null,
-        bool updatedAtIsNull = false)
+        bool updatedAtIsNull = false,
+        DateTime? dueDate = null)
     {
         Guid organizationId = Guid.NewGuid();
         Guid projectId = Guid.NewGuid();
@@ -387,6 +482,7 @@ public sealed class TaskRepositoryTests
             CreatedById = actorId,
             CreatedAt = UPDATED_AT.AddDays(-1),
             StartDate = UPDATED_AT.AddDays(-1),
+            DueDate = dueDate,
             UpdatedAt = updatedAtIsNull ? null : UPDATED_AT
         };
         task.SetEstimatedHours(2);
@@ -396,6 +492,24 @@ public sealed class TaskRepositoryTests
         await dbContext.SaveChangesAsync();
         dbContext.ChangeTracker.Clear();
         return new TestData(organizationId, projectId, taskId, actorId);
+    }
+
+    private static WorkspaceTask CreateTask(TestData data, string title, DateTime? dueDate)
+    {
+        WorkspaceTask task = new()
+        {
+            Id = Guid.NewGuid(),
+            Title = title,
+            Description = "Task description",
+            ProjectId = data.ProjectId,
+            OrganizationId = data.OrganizationId,
+            CreatedById = data.ActorId,
+            CreatedAt = UPDATED_AT,
+            StartDate = UPDATED_AT,
+            DueDate = dueDate
+        };
+        task.SetEstimatedHours(2);
+        return task;
     }
 
     private static IReadOnlyCollection<Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry> GetTrackedTransitions(

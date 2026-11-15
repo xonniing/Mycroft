@@ -53,7 +53,7 @@ Definir la consulta por rango de fechas y filtros opcionales de estado, persona 
 - [x] Sin filtros manuales, la consulta solicita tareas asignadas a la persona autenticada; con filtros, conserva su semántica y no aplica el conjunto de estados activos por defecto del grid.
 - [x] La consulta devuelve los campos de calendario requeridos: identificador, título, estado y `DueDate`.
 - [x] El servicio valida fechas y delega la lectura a un puerto de Application; no accede a SQL ni a Infrastructure.
-- [ ] Las pruebas unitarias existentes del proyecto cubren validación, filtros predeterminados y filtros explícitos.
+- [x] Las pruebas unitarias existentes del proyecto cubren validación, filtros predeterminados y filtros explícitos.
 - [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
@@ -86,7 +86,7 @@ Implementar el puerto de lectura con Dapper y `IDbConnectionFactory`. La consult
 - [x] Las tareas sin `DueDate` quedan fuera del rango y se admiten todos los estados cuando no hay filtro de estado.
 - [x] Los filtros de estado, asignación y proyecto se aplican según el request validado.
 - [x] El repositorio se registra explícitamente en `Infrastructure/DependencyInjection.cs`, sin assembly scanning.
-- [ ] Las pruebas de Infrastructure verifican filtros, rango y aislamiento organizacional; `dotnet build Mycroft.slnx` termina sin errores.
+- [x] Las pruebas de Infrastructure verifican filtros, rango y aislamiento organizacional; `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -116,7 +116,7 @@ Exponer `GET /api/v1/calendar/tasks` con parámetros de rango y filtros aprobado
 - [x] La ruta devuelve `200` con las tareas del rango y `400` ante un rango inválido.
 - [x] Una sesión ausente recibe `401`; el controller no accede directamente a repositorios, DbContext ni SQL.
 - [x] El contrato y los nombres de filtros son compatibles con el servicio y no alteran las rutas existentes.
-- [ ] Las pruebas de API verifican autorización, respuesta correcta y validación; `dotnet build Mycroft.slnx` termina sin errores.
+- [x] Las pruebas de API verifican autorización, respuesta correcta y validación; `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -148,7 +148,7 @@ Crear el tipo de evento, cliente HTTP y hook con React Query para consultar por 
 - [x] El cliente envía el intervalo y filtros soportados al endpoint autenticado y tipa `status` sin `any`.
 - [x] La clave de caché usa el prefijo `['calendar-tasks']` y distingue rango y filtros; cambios de periodo no reutilizan datos de otro rango.
 - [x] El hook expone carga, error y datos vacíos para que la página respete el comportamiento aprobado.
-- [ ] Las pruebas existentes de Vitest cubren request y filtros; `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` pasan.
+- [x] Las pruebas existentes de Vitest cubren request y filtros; `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` pasan.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -237,7 +237,7 @@ Renderizar las tareas en el día de su vencimiento, mostrar título y estado con
 - [x] Se muestran todos los estados cuando no hay filtro de estado; no se renderizan vencimientos nulos ni tareas eliminadas recibidas por accidente.
 - [x] Tanto una respuesta sin tareas como un error de carga dejan la cuadrícula del calendario vacía.
 - [x] No hay desbordamiento horizontal en 360×640 ni en 1280×720 CSS px.
-- [ ] Las pruebas de Vitest cubren fecha, tarjeta, estados vacíos/error y vista; pasan `npm run test --prefix mycroft.client`, `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client`.
+- [x] Las pruebas de Vitest cubren fecha, tarjeta, estados vacíos/error y vista; pasan `npm run test --prefix mycroft.client`, `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client`.
 
 **Contexto a leer**:
 - `.github/context/coding-standards.md`

@@ -76,8 +76,36 @@ describe('CreateTaskModal', () => {
             projectId,
             status: 'Blocked',
             reason: 'Esperando acceso',
+            dueDate: null,
         });
         expect(onCreated).toHaveBeenCalledOnce();
+    });
+
+    it('sends the selected due date at local midnight', async () => {
+        const user = userEvent.setup();
+        const mutateAsync = vi.fn().mockResolvedValue({ id: 'task-id' });
+        mocks.useCreateTask.mockReturnValue({ isPending: false, mutateAsync });
+        renderModal();
+
+        await user.type(screen.getByLabelText('Título'), 'Preparar informe');
+        await user.type(screen.getByLabelText('Descripción'), 'Resumen del proyecto');
+        await user.type(screen.getByLabelText('Horas estimadas'), '3');
+        await user.selectOptions(screen.getByLabelText('Proyecto'), projectId);
+        await user.selectOptions(screen.getByLabelText('Estado'), 'ToDo');
+        fireEvent.change(screen.getByLabelText('Fecha de vencimiento'), {
+            target: { value: '2026-11-18' },
+        });
+        await user.click(screen.getByRole('button', { name: 'Crear tarea' }));
+
+        expect(mutateAsync).toHaveBeenCalledWith({
+            title: 'Preparar informe',
+            description: 'Resumen del proyecto',
+            estimatedHours: 3,
+            projectId,
+            status: 'ToDo',
+            reason: null,
+            dueDate: '2026-11-18T00:00:00',
+        });
     });
 
     it('keeps creation disabled for invalid estimated hours', async () => {

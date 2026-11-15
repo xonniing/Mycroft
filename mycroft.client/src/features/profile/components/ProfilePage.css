@@ -16,7 +16,7 @@
 .profile-page__eyebrow {
     margin: 0;
     color: #5476a9;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
 }
 
@@ -24,7 +24,7 @@
     margin: 8px 0 0;
     color: #24364d;
     font-family: inherit;
-    font-size: 32px;
+    font-size: 34px;
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: 0;
@@ -37,7 +37,7 @@
     border-radius: 50%;
     color: #fff;
     background: linear-gradient(145deg, #4b8cf0, #2869cf 78%);
-    font-size: 21px;
+    font-size: 23px;
     font-weight: 600;
     place-items: center;
 }
@@ -56,7 +56,7 @@
 
 .profile-form__field label {
     color: #24364d;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
 }
 
@@ -70,7 +70,7 @@
     color: #24364d;
     background: #fff;
     font: inherit;
-    font-size: 14px;
+    font-size: 16px;
 }
 
 .profile-form__field input:focus-visible {
@@ -91,7 +91,7 @@
 .profile-form__hint,
 .profile-form__error {
     color: #68778d;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .profile-form__error,
@@ -120,7 +120,7 @@
     background: #3478e5;
     cursor: pointer;
     font: inherit;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
     text-decoration: none;
 }
@@ -154,7 +154,7 @@
 
 .profile-form__success {
     color: #2869cf;
-    font-size: 13px;
+    font-size: 15px;
     text-align: right;
 }
 

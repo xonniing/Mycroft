@@ -14,7 +14,7 @@
     border-bottom: 2px solid transparent;
     padding: 0 12px;
     color: #68778d;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
     text-align: center;
     text-decoration: none;
@@ -49,7 +49,7 @@
     background: transparent;
     cursor: pointer;
     font: inherit;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
     text-align: center;
     transition: color 140ms ease, border-color 140ms ease;
@@ -66,7 +66,7 @@
 
 .private-navigation__task-chevron {
     color: #5476a9;
-    font-size: 15px;
+    font-size: 17px;
 }
 
 .private-navigation__task-menu {
@@ -91,7 +91,7 @@
     color: #24364d;
     background: transparent;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 500;
     text-align: left;
     text-decoration: none;
@@ -129,7 +129,7 @@
     .private-navigation__link {
         min-height: 40px;
         padding: 0 2px;
-        font-size: 11px;
+        font-size: 13px;
         line-height: 1.15;
         overflow-wrap: anywhere;
     }
@@ -141,6 +141,6 @@
     .private-navigation__task-trigger {
         min-height: 40px;
         padding: 0 2px;
-        font-size: 11px;
+        font-size: 13px;
     }
 }

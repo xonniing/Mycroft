@@ -1,4 +1,4 @@
-﻿:root {
+:root {
     color-scheme: light;
     font-family: 'Trebuchet MS', 'Aptos', sans-serif;
     color: #1c302b;
@@ -78,7 +78,7 @@ button {
     align-items: center;
     gap: 11px;
     color: inherit;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
     text-decoration: none;
 }
@@ -90,7 +90,7 @@ button {
     border: 1px solid rgba(247, 247, 231, 0.62);
     color: #d9ee9b;
     font-family: Georgia, 'Times New Roman', serif;
-    font-size: 21px;
+    font-size: 23px;
     place-items: center;
 }
 
@@ -103,7 +103,7 @@ button {
 .eyebrow {
     margin: 0;
     color: #aabdb3;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     line-height: 1.4;
 }
@@ -113,7 +113,7 @@ button {
     margin: 18px 0 36px;
     color: #f4f4e9;
     font-family: Georgia, 'Times New Roman', serif;
-    font-size: 40px;
+    font-size: 42px;
     font-weight: 400;
     line-height: 1.13;
     letter-spacing: 0;
@@ -131,7 +131,7 @@ button {
     align-items: center;
     border-left: 1px solid rgba(238, 241, 228, 0.3);
     color: #aabdb3;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .progress-index {
@@ -142,7 +142,7 @@ button {
     border: 1px solid rgba(238, 241, 228, 0.4);
     border-radius: 50%;
     background: #19483f;
-    font-size: 10px;
+    font-size: 12px;
     place-items: center;
 }
 
@@ -166,7 +166,7 @@ button {
     align-items: center;
     gap: 10px;
     color: #b2c3ba;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
 }
 
@@ -193,7 +193,7 @@ button {
     align-items: center;
     justify-content: space-between;
     color: #728079;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
 }
 
@@ -231,7 +231,7 @@ button {
     margin: 0;
     color: #203a32;
     font-family: Georgia, 'Times New Roman', serif;
-    font-size: 37px;
+    font-size: 39px;
     font-weight: 400;
     line-height: 1.16;
     letter-spacing: 0;
@@ -240,7 +240,7 @@ button {
 .form-intro {
     margin: 13px 0 30px;
     color: #627169;
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.65;
 }
 
@@ -258,7 +258,7 @@ button {
 .field-label {
     margin-bottom: 8px;
     color: #334c42;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -276,7 +276,7 @@ button {
     padding: 0 14px;
     color: #203a32;
     background: #fff;
-    font-size: 14px;
+    font-size: 16px;
     transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
@@ -296,7 +296,7 @@ button {
 
 .otp-input {
     font-family: 'Courier New', monospace !important;
-    font-size: 21px !important;
+    font-size: 23px !important;
     letter-spacing: 6px !important;
     text-align: center;
 }
@@ -304,7 +304,7 @@ button {
 .field-hint {
     margin-top: 8px;
     color: #7c8981;
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .form-error {
@@ -313,7 +313,7 @@ button {
     padding: 9px 11px;
     color: #8b3c31;
     background: #f8ebe6;
-    font-size: 13px;
+    font-size: 15px;
     line-height: 1.45;
 }
 
@@ -329,7 +329,7 @@ button {
     color: #fff;
     background: #1c5546;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
     transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
@@ -340,7 +340,7 @@ button {
 
 .primary-button span {
     color: #d9ee9b;
-    font-size: 20px;
+    font-size: 22px;
     line-height: 1;
 }
 
@@ -368,7 +368,7 @@ button {
     color: #1b604d;
     background: transparent;
     cursor: pointer;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     text-align: right;
 }
@@ -385,7 +385,7 @@ button {
     gap: 14px;
     margin-top: 20px;
     color: #77837c;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .success-state {
@@ -401,7 +401,7 @@ button {
     border-radius: 50%;
     color: #285c4a;
     background: #e7f0d0;
-    font-size: 22px;
+    font-size: 24px;
     place-items: center;
 }
 
@@ -414,7 +414,7 @@ button {
 .auth-footer {
     border-top: 1px solid #e0e6e0;
     padding-top: 17px;
-    font-size: 9px;
+    font-size: 11px;
 }
 
 @keyframes auth-enter {
@@ -450,7 +450,7 @@ button {
     .brand-mark {
         width: 30px;
         height: 30px;
-        font-size: 19px;
+        font-size: 21px;
     }
 
     .rail-content {
@@ -460,7 +460,7 @@ button {
     .rail-content h1 {
         max-width: 360px;
         margin: 8px 0 15px;
-        font-size: 27px;
+        font-size: 29px;
     }
 
     .auth-progress {
@@ -472,7 +472,7 @@ button {
         min-height: 32px;
         grid-template-columns: 27px auto;
         border-left: 0;
-        font-size: 11px;
+        font-size: 13px;
     }
 
     .progress-index {
@@ -504,16 +504,16 @@ button {
     }
 
     .auth-content-top {
-        font-size: 9px;
+        font-size: 11px;
     }
 
     .connection-status {
         gap: 5px;
-        font-size: 8px;
+        font-size: 10px;
     }
 
     .auth-form-wrap h2 {
-        font-size: 32px;
+        font-size: 34px;
     }
 
     .resend-row {

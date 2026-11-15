@@ -36,7 +36,7 @@
     align-items: center;
     gap: 11px;
     color: var(--home-ink);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     text-decoration: none;
 }
@@ -50,7 +50,7 @@
     border-radius: 9px;
     color: #fff;
     background: linear-gradient(145deg, #4b8cf0, #2869cf 78%);
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 700;
     line-height: 1;
     place-items: center;
@@ -61,7 +61,7 @@
     display: flex;
     align-items: center;
     gap: 26px;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -87,7 +87,7 @@
     padding: 0 17px;
     color: #fff;
     background: var(--home-blue);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     text-decoration: none;
     transition: background-color 150ms ease, transform 150ms ease;
@@ -107,7 +107,7 @@
 .public-primary-action span,
 .security-content a span {
     color: #fff;
-    font-size: 17px;
+    font-size: 19px;
     line-height: 1;
 }
 
@@ -134,7 +134,7 @@
 .public-eyebrow {
     margin: 0;
     color: #5476a9;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     line-height: 1.5;
 }
@@ -142,7 +142,7 @@
 .public-hero h1 {
     margin: 20px 0 4px;
     color: var(--home-ink);
-    font-size: 68px;
+    font-size: 70px;
     font-weight: 650;
     line-height: 1.04;
     letter-spacing: 0;
@@ -151,7 +151,7 @@
 .public-hero-lede {
     margin: 17px 0 0;
     color: var(--home-ink);
-    font-size: 24px;
+    font-size: 26px;
     font-weight: 500;
     line-height: 1.35;
 }
@@ -160,7 +160,7 @@
     max-width: 420px;
     margin: 16px 0 0;
     color: var(--home-muted);
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.7;
 }
 
@@ -180,7 +180,7 @@
 }
 
 .public-secondary-action {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -199,7 +199,7 @@
     justify-content: space-between;
     gap: 16px;
     color: #72829a;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
 }
 
@@ -237,19 +237,19 @@
     border-radius: 50%;
     color: #55739f;
     background: var(--home-blue-soft);
-    font-size: 9px;
+    font-size: 11px;
     place-items: center;
 }
 
 .workflow-stage-title {
     color: var(--home-ink);
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 700;
 }
 
 .workflow-stage-label {
     color: #75849b;
-    font-size: 8px;
+    font-size: 10px;
     font-weight: 700;
 }
 
@@ -277,6 +277,7 @@
 }
 
 .capabilities-heading {
+    align-self: center;
     text-align: center;
 }
 
@@ -285,7 +286,7 @@
     max-width: 360px;
     margin: 13px 0 10px;
     color: var(--home-ink);
-    font-size: 29px;
+    font-size: 31px;
     font-weight: 600;
     line-height: 1.25;
     letter-spacing: 0;
@@ -299,7 +300,7 @@
     max-width: 320px;
     margin-inline: auto;
     color: var(--home-muted);
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.6;
 }
 
@@ -326,20 +327,20 @@
 
 .capability-number {
     color: #5476a9;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
 }
 
 .capability-row h3 {
     margin: 0;
     color: var(--home-ink);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
 }
 
 .capability-row p {
     color: var(--home-muted);
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.5;
 }
 
@@ -382,12 +383,13 @@
     max-width: 100%;
     margin: 0 auto;
     color: var(--home-muted);
-    font-size: 13px;
+    font-size: 15px;
     line-height: 1.65;
 }
 
 .public-footer {
     display: grid;
+    flex: 1;
     min-height: 74px;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
@@ -395,13 +397,13 @@
     border-top: 1px solid #e6ebf2;
     padding: 14px clamp(22px, 5vw, 64px);
     color: #728079;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
 }
 
 .public-footer-brand {
     justify-self: start;
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .footer-copyright {
@@ -432,7 +434,7 @@
 
 .registration-unavailable h1 {
     margin: 18px 0 12px;
-    font-size: 36px;
+    font-size: 38px;
     font-weight: 600;
     line-height: 1.15;
     letter-spacing: 0;
@@ -440,14 +442,14 @@
 
 .registration-unavailable > p:not(.eyebrow) {
     color: #68778d;
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.65;
 }
 
 .registration-unavailable a {
     margin-top: 28px;
     color: #3478e5;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
 }
 
@@ -503,11 +505,11 @@
     }
 
     .public-hero h1 {
-        font-size: 62px;
+        font-size: 64px;
     }
 
     .public-hero-lede {
-        font-size: 23px;
+        font-size: 25px;
     }
 
     .public-capabilities {
@@ -533,7 +535,7 @@
         width: 100%;
         justify-content: space-between;
         gap: 14px;
-        font-size: 11px;
+        font-size: 13px;
     }
 
     .public-register-link {
@@ -550,11 +552,11 @@
 
     .public-hero h1 {
         margin-top: 15px;
-        font-size: 58px;
+        font-size: 60px;
     }
 
     .public-hero-lede {
-        font-size: 24px;
+        font-size: 26px;
     }
 
     .public-hero-description {
@@ -582,7 +584,7 @@
 
     .capabilities-heading h2,
     .security-content h2 {
-        font-size: 28px;
+        font-size: 30px;
     }
 
     .capability-row {
@@ -591,11 +593,11 @@
     }
 
     .capability-row h3 {
-        font-size: 12px;
+        font-size: 14px;
     }
 
     .capability-row p {
-        font-size: 10px;
+        font-size: 12px;
     }
 
     .public-security {
@@ -607,7 +609,7 @@
         row-gap: 12px;
         padding-right: 20px;
         padding-left: 20px;
-        font-size: 8px;
+        font-size: 10px;
     }
 
     .public-footer-brand {
@@ -635,7 +637,7 @@
 
     .public-navigation {
         gap: 10px;
-        font-size: 10px;
+        font-size: 12px;
     }
 
     .public-register-link {
@@ -655,11 +657,11 @@
     }
 
     .workflow-stage-title {
-        font-size: 15px;
+        font-size: 17px;
     }
 
     .workflow-stage-label {
-        font-size: 7px;
+        font-size: 9px;
     }
 
     .public-capabilities,

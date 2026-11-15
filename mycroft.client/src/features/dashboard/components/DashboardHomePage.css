@@ -11,7 +11,7 @@
 .dashboard-home__header > p,
 .dashboard-activity__heading > div > p {
     color: #5476a9;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
 }
 
@@ -19,7 +19,7 @@
     margin: 8px 0 0;
     color: var(--private-ink);
     font-family: inherit;
-    font-size: 34px;
+    font-size: 36px;
     font-weight: 400;
     letter-spacing: 0;
     line-height: 1.15;
@@ -48,7 +48,7 @@
     margin: 0;
     color: var(--private-muted);
     font-family: inherit;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
     letter-spacing: 0;
 }
@@ -56,7 +56,7 @@
 .dashboard-metric__value {
     margin-top: 8px;
     color: var(--private-ink);
-    font-size: 30px;
+    font-size: 32px;
     font-weight: 700;
     line-height: 1.1;
 }
@@ -81,7 +81,7 @@
     margin: 0;
     color: var(--private-ink);
     font-family: inherit;
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 400;
     letter-spacing: 0;
 }
@@ -108,7 +108,7 @@
 
 .dashboard-activity__copy > p {
     color: #44566d;
-    font-size: 13px;
+    font-size: 15px;
     line-height: 1.55;
     overflow-wrap: anywhere;
 }
@@ -129,13 +129,13 @@
 .dashboard-activity__transition {
     margin-top: 5px;
     color: var(--private-muted);
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .dashboard-activity__date {
     flex: 0 0 auto;
     color: var(--private-muted);
-    font-size: 11px;
+    font-size: 13px;
     white-space: nowrap;
 }
 
@@ -146,13 +146,13 @@
     justify-content: space-between;
     gap: 12px;
     color: var(--private-muted);
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .dashboard-error {
     margin-top: 10px;
     color: #9c4a3e;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .dashboard-error button,
@@ -191,7 +191,7 @@
     }
 
     .dashboard-metric__value {
-        font-size: 26px;
+        font-size: 28px;
     }
 
     .dashboard-activity__item {

@@ -14,7 +14,7 @@
     color: #24364d;
     background: #fff;
     cursor: pointer;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
 }
 
@@ -25,13 +25,13 @@
     border-radius: 50%;
     color: #fff;
     background: linear-gradient(145deg, #4b8cf0, #2869cf 78%);
-    font-size: 16px;
+    font-size: 18px;
     place-items: center;
 }
 
 .user-menu__chevron {
     color: #5476a9;
-    font-size: 15px;
+    font-size: 17px;
 }
 
 .user-menu__panel {
@@ -65,7 +65,7 @@
     background: transparent;
     cursor: pointer;
     font: inherit;
-    font-size: 13px;
+    font-size: 15px;
     text-align: left;
     text-decoration: none;
 }

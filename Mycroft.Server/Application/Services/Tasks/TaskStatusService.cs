@@ -2,6 +2,8 @@ using FluentValidation;
 using Mycroft.Server.Application.Contracts.Tasks;
 using Mycroft.Server.Application.Services.Identity;
 using Mycroft.Server.Domain.Repositories;
+using TaskStatusChangeOutcome = Mycroft.Server.Domain.Entities.Workspace.TaskStatusChangeOutcome;
+using TaskStatusChangeResult = Mycroft.Server.Domain.Entities.Workspace.TaskStatusChangeResult;
 
 namespace Mycroft.Server.Application.Services.Tasks;
 
@@ -20,7 +22,7 @@ public sealed class TaskStatusService(
 
         try
         {
-            bool changed = await taskStatusRepository.ChangeStatusAsync(
+            TaskStatusChangeResult result = await taskStatusRepository.ChangeStatusWithResultAsync(
                 taskId,
                 currentUser.OrganizationId,
                 request.NewStatus,
@@ -28,9 +30,19 @@ public sealed class TaskStatusService(
                 currentUser.UserId,
                 cancellationToken);
 
-            if (!changed)
+            switch (result.Outcome)
             {
-                throw new KeyNotFoundException("The task does not exist in this organization.");
+                case TaskStatusChangeOutcome.Changed:
+                case TaskStatusChangeOutcome.NoOp:
+                    return;
+                case TaskStatusChangeOutcome.NotAvailable:
+                    throw new KeyNotFoundException("The task does not exist in this organization.");
+                case TaskStatusChangeOutcome.Conflict:
+                    throw new TaskStatusConflictException();
+                case TaskStatusChangeOutcome.ProjectArchived:
+                    throw new TaskProjectArchivedException();
+                default:
+                    throw new InvalidOperationException("The task status change returned an unknown outcome.");
             }
         }
         catch (DomainRuleException)

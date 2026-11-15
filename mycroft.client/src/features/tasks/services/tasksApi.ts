@@ -3,6 +3,8 @@ import type {
     CreateTaskRequest,
     TaskListFilters,
     TaskListResponse,
+    TaskForEditResponse,
+    UpdateTaskRequest,
 } from '../types/taskDto';
 
 const TASKS_PATH = '/api/v1/tasks';
@@ -102,7 +104,7 @@ async function request<TResponse>(
         }
 
         if (response.status !== expectedStatus) {
-            throw new TasksApiError(response.status, 'La respuesta de eliminación de tareas no es válida.');
+            throw new TasksApiError(response.status, 'La respuesta de tareas no es válida.');
         }
 
         if (response.status === 204) {
@@ -152,6 +154,41 @@ export const tasksApi = {
             200,
             {},
             signal,
+        );
+    },
+
+    /** Loads the authenticated edit details for one task. */
+    getTaskForEdit(
+        accessToken: string,
+        taskId: string,
+        signal?: AbortSignal,
+    ): Promise<TaskForEditResponse> {
+        return request(
+            `${TASKS_PATH}/${encodeURIComponent(taskId)}`,
+            accessToken,
+            'No se pudo cargar la tarea para editarla.',
+            200,
+            {},
+            signal,
+        );
+    },
+
+    /** Updates an authenticated task using its expected concurrency timestamp. */
+    updateTask(
+        accessToken: string,
+        taskId: string,
+        update: UpdateTaskRequest,
+    ): Promise<void> {
+        return request<void>(
+            `${TASKS_PATH}/${encodeURIComponent(taskId)}`,
+            accessToken,
+            'No se pudo actualizar la tarea.',
+            204,
+            {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(update),
+            },
         );
     },
 

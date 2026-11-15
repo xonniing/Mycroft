@@ -30,4 +30,25 @@ public interface ITaskService
     Task<Guid> CreateTaskAsync(
         CreateTaskRequest request,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the authenticated organization's task details required for editing.
+    /// </summary>
+    /// <param name="taskId">The task identifier.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The task details available to edit.</returns>
+    Task<TaskForEditResponse> GetTaskForEditAsync(
+        Guid taskId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Updates a task using the authenticated actor and organization.
+    /// </summary>
+    /// <param name="taskId">The task identifier.</param>
+    /// <param name="request">The requested task fields and expected update timestamp.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    Task UpdateTaskAsync(
+        Guid taskId,
+        UpdateTaskRequest request,
+        CancellationToken cancellationToken = default);
 }

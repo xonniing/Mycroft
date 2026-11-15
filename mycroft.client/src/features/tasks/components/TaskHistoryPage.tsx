@@ -7,6 +7,7 @@ import './TaskHistoryPage.css';
 const ACTION_LABELS: Record<TaskHistoryAction, string> = {
     TaskCreated: 'Tarea creada',
     TaskStatusChanged: 'Estado cambiado',
+    TaskUpdated: 'Tarea actualizada',
     TaskAssigned: 'Tarea asignada',
     CommentCreated: 'Comentario nuevo',
     TaskSoftDeleted: 'Tarea enviada a la papelera',
@@ -18,6 +19,15 @@ const STATUS_LABELS: Record<TaskStatus, string> = {
     InReview: 'En revisión',
     Done: 'Completada',
     Blocked: 'Bloqueada',
+};
+
+const FIELD_LABELS: Record<string, string> = {
+    Title: 'Título',
+    Description: 'Descripción',
+    EstimatedHours: 'Horas estimadas',
+    ProjectId: 'Proyecto',
+    Status: 'Estado',
+    BlockedReason: 'Motivo del bloqueo',
 };
 
 /** Presents the immutable history of one task. */
@@ -69,6 +79,9 @@ function TaskHistoryItem({ event }: { event: TaskHistoryEvent }) {
         || (event.action === 'TaskCreated' && event.newStatus === 'Blocked')
         ? event.reason
         : null;
+    const changes = (event.action === 'TaskUpdated' || event.action === 'TaskStatusChanged')
+        ? (event.changes ?? []).filter(change => event.action !== 'TaskStatusChanged' || change.field !== 'Status')
+        : [];
 
     return (
         <li className="task-history-event" data-action={event.action}>
@@ -98,9 +111,30 @@ function TaskHistoryItem({ event }: { event: TaskHistoryEvent }) {
                         {blockedReason}
                     </p>
                 )}
+                {changes.length > 0 && (
+                    <dl className="task-history-event__changes">
+                        {changes.map((change, index) => (
+                            <div key={`${change.field}-${index}`}>
+                                <dt>{FIELD_LABELS[change.field] ?? change.field}</dt>
+                                <dd>
+                                    <span>Anterior: {formatFieldValue(change.field, change.previousValue)}</span>
+                                    <span>Nuevo: {formatFieldValue(change.field, change.newValue)}</span>
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+                )}
             </article>
         </li>
     );
+}
+
+function formatFieldValue(field: string, value: string | number | null): string {
+    if (value === null) return 'Sin valor';
+    if (field === 'Status' && typeof value === 'string' && value in STATUS_LABELS) {
+        return STATUS_LABELS[value as TaskStatus];
+    }
+    return String(value);
 }
 
 function formatLocalDate(value: string): string {

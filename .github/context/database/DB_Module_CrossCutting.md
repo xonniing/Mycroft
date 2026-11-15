@@ -51,9 +51,12 @@ Registra eventos visibles de actividad de tareas, incluidos su creación y los c
 | **`PreviousStatus`** | `NVARCHAR(50)` | Nullable | Estado anterior cuando el evento representa una transición. |
 | **`NewStatus`** | `NVARCHAR(50)` | Nullable | Estado nuevo o estado inicial en `TaskCreated`. |
 | **`Reason`** | `NVARCHAR(255)` | Nullable | Motivo de bloqueo cuando la tarea se crea como `Blocked`. |
+| **`Changes`** | `NVARCHAR(MAX)` | Nullable, JSON | Campos modificados con valores anterior/nuevo en una edición o transición; `NULL` para eventos históricos sin detalle. |
 | **`CreatedAt`** | `DATETIME2` | Not Null | Instante UTC del evento. |
 
 `IDX_ActivityFeedEvents_Organization_CreatedAt` indexa `(OrganizationId, CreatedAt)`. En los eventos de creación antiguos, `NewStatus` y `Reason` pueden permanecer nulos. El motivo inicial de una tarea bloqueada se almacena en `Reason`; los motivos de transiciones posteriores se conservan en `TaskStatusTransitions`.
+
+`Changes` contiene el detalle JSON nullable de campos con valor anterior y nuevo. Los eventos existentes permanecen válidos y no se reescriben durante el backfill de `Tasks.BlockedReason`.
 
 ### 2.4. Formato de `UserActionLogs.TaskSnapshot`
 

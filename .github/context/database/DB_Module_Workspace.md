@@ -49,6 +49,7 @@ Unidad fundamental de trabajo. Almacena metadata de sincronización y auditoría
 | **`CreatedAt`** | `DATETIME2` | Not Null, Default `SYSUTCDATETIME()` | Fecha y hora UTC de creación de la tarea. |
 | **`ClosedAt`** | `DATETIME2` | Nullable | Registro automático al pasar a 'Done'. |
 | **`UpdatedAt`** | `DATETIME2` | Nullable | Fecha y hora UTC de última actualización cuando exista un flujo de actualización. |
+| **`BlockedReason`** | `NVARCHAR(255)` | Nullable | Motivo vigente cuando `Status = Blocked`; independiente de los motivos inmutables del historial. |
 | **`DeletedAt`** | `DATETIME2` | Nullable | Marca de tiempo para purga física (30 días). |
 | **`IsDeleted`** | `BIT` | Not Null, Default 0 | Soft Delete. |
 
@@ -78,8 +79,11 @@ Historial inmutable de cambios confirmados de estado. Se conserva aunque la tare
 | **`ActorName`** | `NVARCHAR(150)` | Not Null | Snapshot del nombre visible del actor. |
 | **`TaskTitleSnapshot`** | `NVARCHAR(255)` | Not Null | Título de la tarea al producirse la transición. |
 | **`Reason`** | `NVARCHAR(255)` | Nullable; requerido y no vacío si `NewStatus = Blocked` | Motivo asociado a esta transición; permanece en el historial al cambiar posteriormente el estado. |
+| **`Changes`** | `NVARCHAR(MAX)` | Nullable, JSON | Detalle de campos con valores anterior/nuevo asociado a esta transición; permanece inmutable junto con la fila. |
 
 `TaskId` no tiene FK a `Tasks` porque el historial append-only debe sobrevivir a la purga física de la tarea. `OrganizationId` conserva FK con `DeleteBehavior.NoAction`; actor y título son snapshots y no dependen de filas actuales de usuario o tarea. Cada fila representa una transición; no se actualiza ni se elimina por los flujos de negocio.
+
+`Tasks.BlockedReason` contiene el motivo vigente y se inicializa desde la creación bloqueada o la transición aplicable más reciente. La migración no modifica eventos ni transiciones. Si no hay un motivo histórico recuperable, deja `BlockedReason` en `NULL`; el número de tareas bloqueadas en esa condición debe verificarse en la base destino antes de aplicar la migración. Esa verificación está pendiente porque no se consultó ninguna base de datos.
 
 ### 2.6. Identificador de proyecto
 

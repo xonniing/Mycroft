@@ -59,6 +59,12 @@ internal sealed class ActivityFeedEventConfiguration : IEntityTypeConfiguration<
             .HasMaxLength(255)
             .HasColumnType("nvarchar(255)");
 
+        builder.Property(activityFeedEvent => activityFeedEvent.Changes)
+            .HasColumnType("nvarchar(max)")
+            .IsRequired(false)
+            .HasConversion(TaskFieldChangeJsonMapping.Converter)
+            .Metadata.SetValueComparer(TaskFieldChangeJsonMapping.Comparer);
+
         builder.Property(activityFeedEvent => activityFeedEvent.CreatedAt)
             .HasColumnType("datetime2")
             .IsRequired();

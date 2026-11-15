@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Mycroft.Server.Domain.Entities.CrossCutting;
 using Mycroft.Server.Domain.Entities.Identity;
 using Mycroft.Server.Infrastructure.Persistence.Entities.Workspace;
 using WorkspaceTaskStatus = Mycroft.Server.Domain.Entities.Workspace.TaskStatus;
@@ -61,6 +62,11 @@ internal sealed class TaskStatusTransitionConfiguration : IEntityTypeConfigurati
 
         builder.Property(transition => transition.Reason)
             .HasColumnType("nvarchar(255)");
+
+        builder.Property(transition => transition.Changes)
+            .HasColumnType("nvarchar(max)")
+            .HasConversion(TaskFieldChangeJsonMapping.NullableConverter)
+            .Metadata.SetValueComparer(TaskFieldChangeJsonMapping.Comparer);
 
         builder.HasOne<Organization>()
             .WithMany()

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -33,18 +34,24 @@ function AuthenticatedApp() {
 }
 
 function renderAuthPage() {
+    const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false, gcTime: 0 } },
+    });
+
     return render(
-        <AuthSessionProvider>
-            <BrowserRouter>
-                <LocationProbe />
-                <SessionProbe />
-                <Routes>
-                    <Route path="/login" element={<AuthPage />} />
-                    <Route path="/dashboard" element={<main>Dashboard de prueba</main>} />
-                    <Route path="*" element={<Navigate to="/login" replace />} />
-                </Routes>
-            </BrowserRouter>
-        </AuthSessionProvider>,
+        <QueryClientProvider client={queryClient}>
+            <AuthSessionProvider>
+                <BrowserRouter>
+                    <LocationProbe />
+                    <SessionProbe />
+                    <Routes>
+                        <Route path="/login" element={<AuthPage />} />
+                        <Route path="/dashboard" element={<main>Dashboard de prueba</main>} />
+                        <Route path="*" element={<Navigate to="/login" replace />} />
+                    </Routes>
+                </BrowserRouter>
+            </AuthSessionProvider>
+        </QueryClientProvider>,
     );
 }
 
@@ -196,10 +203,15 @@ describe('AuthPage', () => {
 
     it.each(['/login', '/'])('redirects an active session from %s to the dashboard', async (path) => {
         window.history.replaceState({}, '', path);
+        const queryClient = new QueryClient({
+            defaultOptions: { queries: { retry: false, gcTime: 0 } },
+        });
         render(
-            <AuthSessionProvider>
-                <AuthenticatedApp />
-            </AuthSessionProvider>,
+            <QueryClientProvider client={queryClient}>
+                <AuthSessionProvider>
+                    <AuthenticatedApp />
+                </AuthSessionProvider>
+            </QueryClientProvider>,
         );
 
         expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument();

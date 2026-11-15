@@ -1,3 +1,4 @@
+using Mycroft.Server.Domain.Entities.CrossCutting;
 using Mycroft.Server.Domain.Repositories;
 
 namespace Mycroft.Server.Domain.Entities.Workspace;
@@ -10,6 +11,7 @@ public sealed class Task
     public string Title { get; set; } = string.Empty;
     public string? Description { get; set; }
     public TaskStatus Status { get; private set; } = TaskStatus.ToDo;
+    public string? BlockedReason { get; private set; }
     public int EstimatedHours { get; private set; }
     public int? ExternalId { get; set; }
     public Guid ProjectId { get; set; }
@@ -43,14 +45,20 @@ public sealed class Task
     /// Sets the status selected when this task is created.
     /// </summary>
     /// <param name="status">The initial task status.</param>
-    public void SetInitialStatus(TaskStatus status)
+    public void SetInitialStatus(TaskStatus status, string? blockedReason = null)
     {
         if (!Enum.IsDefined(status))
         {
             throw new ArgumentOutOfRangeException(nameof(status));
         }
 
+        if (status == TaskStatus.Blocked && blockedReason is not null)
+        {
+            ValidateBlockedReason(blockedReason);
+        }
+
         Status = status;
+        BlockedReason = status == TaskStatus.Blocked ? blockedReason : null;
         ClosedAt = status == TaskStatus.Done ? DateTime.UtcNow : null;
     }
 
@@ -94,14 +102,13 @@ public sealed class Task
             throw new DomainRuleException($"Task cannot transition from {Status} to {newStatus}.");
         }
 
-        if (newStatus == TaskStatus.Blocked
-            && (string.IsNullOrWhiteSpace(comment) || comment.Length > MAX_BLOCKED_COMMENT_LENGTH))
+        if (newStatus == TaskStatus.Blocked)
         {
-            throw new DomainRuleException(
-                $"A comment is required when blocking a task and cannot exceed {MAX_BLOCKED_COMMENT_LENGTH} characters.");
+            ValidateBlockedReason(comment);
         }
 
         Status = newStatus;
+        BlockedReason = newStatus == TaskStatus.Blocked ? comment : null;
         if (newStatus == TaskStatus.Done)
         {
             ClosedAt = DateTime.UtcNow;
@@ -125,6 +132,82 @@ public sealed class Task
         EstimatedHours = estimatedHours;
     }
 
+    /// <summary>
+    /// Updates the editable task fields and returns only effective field changes.
+    /// </summary>
+    /// <param name="title">The new task title.</param>
+    /// <param name="description">The new task description.</param>
+    /// <param name="estimatedHours">The new positive estimate in whole hours.</param>
+    /// <param name="projectId">The new project identifier.</param>
+    /// <param name="status">The requested task status.</param>
+    /// <param name="blockedReason">The current reason when the requested status is Blocked.</param>
+    /// <returns>The immutable field changes, or an empty list when no fields changed.</returns>
+    /// <exception cref="DomainRuleException">The requested status transition or blocked reason is invalid.</exception>
+    public IReadOnlyList<TaskFieldChange> UpdateEditableFields(
+        string title,
+        string? description,
+        int estimatedHours,
+        Guid projectId,
+        TaskStatus status,
+        string? blockedReason)
+    {
+        ArgumentNullException.ThrowIfNull(title);
+        if (!Enum.IsDefined(status))
+        {
+            throw new ArgumentOutOfRangeException(nameof(status));
+        }
+
+        if (estimatedHours <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(estimatedHours),
+                "Estimated hours must be greater than zero.");
+        }
+
+        if (status == TaskStatus.Blocked)
+        {
+            ValidateBlockedReason(blockedReason);
+        }
+
+        if (status != Status && !IsTransitionAllowed(Status, status))
+        {
+            throw new DomainRuleException($"Task cannot transition from {Status} to {status}.");
+        }
+
+        string? newBlockedReason = status == TaskStatus.Blocked ? blockedReason : null;
+        List<TaskFieldChange> changes = [];
+        AddChange(changes, nameof(Title), Title, title, StringComparer.Ordinal.Equals(Title, title));
+        AddChange(changes, nameof(Description), Description, description,
+            StringComparer.Ordinal.Equals(Description, description));
+        AddChange(changes, nameof(EstimatedHours), EstimatedHours, estimatedHours,
+            EstimatedHours == estimatedHours);
+        AddChange(changes, nameof(ProjectId), ProjectId, projectId, ProjectId == projectId);
+        AddChange(changes, nameof(Status), Status, status, Status == status);
+        AddChange(changes, nameof(BlockedReason), BlockedReason, newBlockedReason,
+            StringComparer.Ordinal.Equals(BlockedReason, newBlockedReason));
+
+        if (changes.Count == 0)
+        {
+            return Array.Empty<TaskFieldChange>();
+        }
+
+        if (status != Status)
+        {
+            TransitionTo(status, blockedReason);
+        }
+        else if (Status == TaskStatus.Blocked)
+        {
+            BlockedReason = newBlockedReason;
+        }
+
+        Title = title;
+        Description = description;
+        SetEstimatedHours(estimatedHours);
+        ProjectId = projectId;
+
+        return Array.AsReadOnly(changes.ToArray());
+    }
+
     private static bool IsTransitionAllowed(TaskStatus currentStatus, TaskStatus newStatus)
     {
         if (newStatus == TaskStatus.Blocked)
@@ -140,5 +223,27 @@ public sealed class Task
             TaskStatus.Blocked => newStatus is TaskStatus.ToDo or TaskStatus.InProgress,
             _ => false
         };
+    }
+
+    private static void ValidateBlockedReason(string? reason)
+    {
+        if (string.IsNullOrWhiteSpace(reason) || reason.Length > MAX_BLOCKED_COMMENT_LENGTH)
+        {
+            throw new DomainRuleException(
+                $"A reason is required when blocking a task and cannot exceed {MAX_BLOCKED_COMMENT_LENGTH} characters.");
+        }
+    }
+
+    private static void AddChange(
+        ICollection<TaskFieldChange> changes,
+        string field,
+        object? previousValue,
+        object? newValue,
+        bool unchanged)
+    {
+        if (!unchanged)
+        {
+            changes.Add(new TaskFieldChange(field, previousValue, newValue));
+        }
     }
 }

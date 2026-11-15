@@ -41,6 +41,7 @@ public static class DependencyInjection
         services.AddScoped<IValidator<UpdateCommentRequest>, UpdateCommentRequestValidator>();
         services.AddScoped<IValidator<UploadAttachmentRequest>, UploadAttachmentRequestValidator>();
         services.AddScoped<IValidator<CreateTaskRequest>, CreateTaskRequestValidator>();
+        services.AddScoped<IValidator<UpdateTaskRequest>, UpdateTaskRequestValidator>();
         services.AddScoped<IValidator<CreateProjectRequest>, CreateProjectRequestValidator>();
         services.AddScoped<IValidator<UpdateProjectRequest>, UpdateProjectRequestValidator>();
         services.AddScoped<IValidator<TaskFilterRequest>, TaskFilterRequestValidator>();

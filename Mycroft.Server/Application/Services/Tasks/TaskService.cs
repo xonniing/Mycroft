@@ -1,11 +1,13 @@
 using FluentValidation;
+using FluentValidation.Results;
 using Mycroft.Server.Application.Contracts.Tasks;
 using Mycroft.Server.Application.Ports.Tasks;
 using Mycroft.Server.Application.Services.Identity;
-using Mycroft.Server.Domain.Entities.Workspace;
 using Mycroft.Server.Domain.Repositories;
 using WorkspaceTask = Mycroft.Server.Domain.Entities.Workspace.Task;
 using WorkspaceTaskStatus = Mycroft.Server.Domain.Entities.Workspace.TaskStatus;
+using TaskUpdateOutcome = Mycroft.Server.Domain.Entities.Workspace.TaskUpdateOutcome;
+using TaskUpdateResult = Mycroft.Server.Domain.Entities.Workspace.TaskUpdateResult;
 
 namespace Mycroft.Server.Application.Services.Tasks;
 
@@ -15,7 +17,8 @@ public sealed class TaskService(
     IProjectReadRepository projectReadRepository,
     ICurrentUser currentUser,
     IValidator<CreateTaskRequest> createTaskValidator,
-    IValidator<TaskFilterRequest> taskFilterValidator) : ITaskService
+    IValidator<TaskFilterRequest> taskFilterValidator,
+    IValidator<UpdateTaskRequest> updateTaskValidator) : ITaskService
 {
     /// <inheritdoc />
     public async Task<TaskListResponse> GetTasksAsync(
@@ -59,9 +62,9 @@ public sealed class TaskService(
             StartDate = createdAt
         };
         task.SetEstimatedHours(request.EstimatedHours);
-        task.SetInitialStatus(initialStatus);
-
         string? initialStatusReason = initialStatus == WorkspaceTaskStatus.Blocked ? request.Reason : null;
+        task.SetInitialStatus(initialStatus, initialStatusReason);
+
         bool created = await taskRepository.AddAsync(task, initialStatusReason, cancellationToken);
         if (!created)
         {
@@ -69,5 +72,73 @@ public sealed class TaskService(
         }
 
         return task.Id;
+    }
+
+    /// <inheritdoc />
+    public async Task<TaskForEditResponse> GetTaskForEditAsync(
+        Guid taskId,
+        CancellationToken cancellationToken = default)
+    {
+        return await taskReadRepository.GetTaskForEditAsync(
+                taskId,
+                currentUser.OrganizationId,
+                cancellationToken)
+            ?? throw new KeyNotFoundException("The task does not exist in this organization.");
+    }
+
+    /// <inheritdoc />
+    public async Task UpdateTaskAsync(
+        Guid taskId,
+        UpdateTaskRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        await updateTaskValidator.ValidateAndThrowAsync(request, cancellationToken);
+
+        TaskForEditResponse? currentTask = await taskReadRepository.GetTaskForEditAsync(
+            taskId,
+            currentUser.OrganizationId,
+            cancellationToken);
+
+        if (currentTask is null)
+        {
+            throw new KeyNotFoundException("The task does not exist in this organization.");
+        }
+
+        TaskUpdateResult result;
+        try
+        {
+            result = await taskRepository.UpdateAsync(
+                taskId,
+                currentUser.OrganizationId,
+                request.Title.Trim(),
+                request.Description.Trim(),
+                request.EstimatedHours,
+                request.ProjectId,
+                request.Status!.Value,
+                request.Status == WorkspaceTaskStatus.Blocked ? request.Reason : null,
+                request.ExpectedUpdatedAt,
+                currentUser.UserId,
+                cancellationToken);
+        }
+        catch (DomainRuleException)
+        {
+            throw new ValidationException(
+                [new ValidationFailure(nameof(request.Status), "The requested status transition is not valid.")]);
+        }
+
+        switch (result.Outcome)
+        {
+            case TaskUpdateOutcome.Updated:
+            case TaskUpdateOutcome.NoOp:
+                return;
+            case TaskUpdateOutcome.NotAvailable:
+                throw new KeyNotFoundException("The task does not exist in this organization.");
+            case TaskUpdateOutcome.Conflict:
+                throw new TaskEditConflictException();
+            case TaskUpdateOutcome.ProjectArchived:
+                throw new TaskProjectArchivedException();
+            default:
+                throw new InvalidOperationException("The task update returned an unknown outcome.");
+        }
     }
 }

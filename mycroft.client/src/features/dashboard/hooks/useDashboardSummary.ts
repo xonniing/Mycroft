@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useAuthSession } from '../../../shared/auth/AuthSessionContext';
 import { dashboardApi } from '../services/dashboardApi';
 import type {
@@ -24,10 +25,17 @@ export function useDashboardSummary(): DashboardSummaryState {
     const [summaryLoading, setSummaryLoading] = useState(true);
     const [summaryError, setSummaryError] = useState<string | null>(null);
     const [summaryRetryCount, setSummaryRetryCount] = useState(0);
-    const [activityData, setActivityData] = useState<ActivityItemResponse[] | null>(null);
-    const [activityLoading, setActivityLoading] = useState(true);
-    const [activityError, setActivityError] = useState<string | null>(null);
-    const [activityRetryCount, setActivityRetryCount] = useState(0);
+    const activityQuery = useQuery<ActivityItemResponse[], Error>({
+        queryKey: ['dashboard-activity', accessToken],
+        queryFn: ({ signal }) => {
+            if (accessToken === null) {
+                throw new Error('Se requiere una sesión para cargar la actividad.');
+            }
+
+            return dashboardApi.getActivity(accessToken, signal);
+        },
+        enabled: accessToken !== null,
+    });
 
     useEffect(() => {
         if (accessToken === null) {
@@ -59,36 +67,6 @@ export function useDashboardSummary(): DashboardSummaryState {
         return () => abortController.abort();
     }, [accessToken, summaryRetryCount]);
 
-    useEffect(() => {
-        if (accessToken === null) {
-            setActivityData(null);
-            setActivityError(null);
-            setActivityLoading(false);
-            return;
-        }
-
-        const abortController = new AbortController();
-        setActivityLoading(true);
-        setActivityError(null);
-
-        dashboardApi.getActivity(accessToken, abortController.signal)
-            .then(setActivityData)
-            .catch((error: unknown) => {
-                if (!abortController.signal.aborted) {
-                    setActivityError(error instanceof Error
-                        ? error.message
-                        : 'No se pudo cargar la actividad.');
-                }
-            })
-            .finally(() => {
-                if (!abortController.signal.aborted) {
-                    setActivityLoading(false);
-                }
-            });
-
-        return () => abortController.abort();
-    }, [accessToken, activityRetryCount]);
-
     return {
         summary: {
             data: summaryData,
@@ -97,10 +75,14 @@ export function useDashboardSummary(): DashboardSummaryState {
             retry: () => setSummaryRetryCount(count => count + 1),
         },
         activity: {
-            data: activityData,
-            isLoading: activityLoading,
-            error: activityError,
-            retry: () => setActivityRetryCount(count => count + 1),
+            data: accessToken === null ? null : activityQuery.data ?? null,
+            isLoading: accessToken !== null && activityQuery.isPending,
+            error: accessToken !== null && activityQuery.isError
+                ? activityQuery.error instanceof Error
+                    ? activityQuery.error.message
+                    : 'No se pudo cargar la actividad.'
+                : null,
+            retry: () => void activityQuery.refetch(),
         },
     };
 }

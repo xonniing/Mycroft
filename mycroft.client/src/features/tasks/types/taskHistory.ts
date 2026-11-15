@@ -3,9 +3,16 @@ import type { TaskStatus } from './taskDto';
 export type TaskHistoryAction =
     | 'TaskCreated'
     | 'TaskStatusChanged'
+    | 'TaskUpdated'
     | 'TaskAssigned'
     | 'CommentCreated'
     | 'TaskSoftDeleted';
+
+export interface TaskFieldChange {
+    field: string;
+    previousValue: string | number | null;
+    newValue: string | number | null;
+}
 
 interface TaskHistoryEventBase {
     actorUserId: string;
@@ -13,6 +20,7 @@ interface TaskHistoryEventBase {
     taskId: string;
     taskTitle: string;
     createdAt: string;
+    changes?: TaskFieldChange[] | null;
 }
 
 export interface TaskStatusHistoryEvent extends TaskHistoryEventBase {
@@ -29,11 +37,23 @@ export interface TaskCreatedHistoryEvent extends TaskHistoryEventBase {
     reason: string | null;
 }
 
+export interface TaskUpdatedHistoryEvent extends TaskHistoryEventBase {
+    action: 'TaskUpdated';
+    previousStatus: null;
+    newStatus: null;
+    reason: null;
+    changes: TaskFieldChange[];
+}
+
 export interface OtherTaskHistoryEvent extends TaskHistoryEventBase {
-    action: Exclude<TaskHistoryAction, 'TaskStatusChanged' | 'TaskCreated'>;
+    action: Exclude<TaskHistoryAction, 'TaskStatusChanged' | 'TaskCreated' | 'TaskUpdated'>;
     previousStatus: null;
     newStatus: null;
     reason: null;
 }
 
-export type TaskHistoryEvent = TaskStatusHistoryEvent | TaskCreatedHistoryEvent | OtherTaskHistoryEvent;
+export type TaskHistoryEvent =
+    | TaskStatusHistoryEvent
+    | TaskCreatedHistoryEvent
+    | TaskUpdatedHistoryEvent
+    | OtherTaskHistoryEvent;

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useDashboardSummary } from '../hooks/useDashboardSummary';
 import type {
     ActivityFeedAction,
+    ActivityFieldChange,
     ActivityItemResponse,
     TaskStatus,
 } from '../types/dashboardDto';
@@ -11,6 +12,7 @@ const ACTION_LABELS: Record<ActivityFeedAction, string> = {
     TaskCreated: 'creó la tarea',
     TaskAssigned: 'actualizó la asignación de',
     TaskStatusChanged: 'cambió el estado de',
+    TaskUpdated: 'actualizó la tarea',
     CommentCreated: 'comentó en',
     TaskSoftDeleted: 'eliminó la tarea',
 };
@@ -21,6 +23,15 @@ const STATUS_LABELS: Record<TaskStatus, string> = {
     InReview: 'En revisión',
     Done: 'Completada',
     Blocked: 'Bloqueada',
+};
+
+const FIELD_LABELS: Record<string, string> = {
+    Title: 'Título',
+    Description: 'Descripción',
+    EstimatedHours: 'Horas estimadas',
+    ProjectId: 'Proyecto',
+    Status: 'Estado',
+    BlockedReason: 'Motivo del bloqueo',
 };
 
 function formatLocalDate(value: string): string {
@@ -40,6 +51,7 @@ function ActivityItem({ item }: { item: ActivityItemResponse }) {
     const title = isDeleted
         ? <span className="dashboard-activity__task">{item.taskTitle}</span>
         : <Link className="dashboard-activity__task" to={`/tasks/${encodeURIComponent(item.taskId)}/history`}>{item.taskTitle}</Link>;
+    const changes = (item.changes ?? []).filter(change => item.action !== 'TaskStatusChanged' || change.field !== 'Status');
 
     return (
         <li className="dashboard-activity__item">
@@ -52,12 +64,26 @@ function ActivityItem({ item }: { item: ActivityItemResponse }) {
                         {STATUS_LABELS[item.previousStatus]} <span aria-hidden="true">→</span> {STATUS_LABELS[item.newStatus]}
                     </p>
                 )}
+                {changes.map((change, index) => (
+                    <p className="dashboard-activity__transition" key={`${change.field}-${index}`}>
+                        <strong>{FIELD_LABELS[change.field] ?? change.field}:</strong>{' '}
+                        Anterior: {formatChangeValue(change.field, change.previousValue)}; Nuevo: {formatChangeValue(change.field, change.newValue)}
+                    </p>
+                ))}
             </div>
             <time className="dashboard-activity__date" dateTime={item.createdAt}>
                 {formatLocalDate(item.createdAt)}
             </time>
         </li>
     );
+}
+
+function formatChangeValue(field: string, value: ActivityFieldChange['previousValue']): string {
+    if (value === null) return 'Sin valor';
+    if (field === 'Status' && typeof value === 'string' && value in STATUS_LABELS) {
+        return STATUS_LABELS[value as TaskStatus];
+    }
+    return String(value);
 }
 
 export function DashboardHomePage() {

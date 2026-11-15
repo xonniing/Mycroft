@@ -5,6 +5,7 @@ public enum ActivityFeedAction
     TaskCreated,
     TaskAssigned,
     TaskStatusChanged,
+    TaskUpdated,
     CommentCreated,
     TaskSoftDeleted
 }

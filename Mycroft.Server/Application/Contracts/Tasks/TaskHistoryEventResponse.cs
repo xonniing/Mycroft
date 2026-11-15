@@ -12,4 +12,7 @@ public sealed record TaskHistoryEventResponse(
     DateTime CreatedAt,
     WorkspaceTaskStatus? PreviousStatus,
     WorkspaceTaskStatus? NewStatus,
-    string? Reason);
+    string? Reason)
+{
+    public IReadOnlyList<TaskFieldChangeResponse> Changes { get; init; } = Array.Empty<TaskFieldChangeResponse>();
+}

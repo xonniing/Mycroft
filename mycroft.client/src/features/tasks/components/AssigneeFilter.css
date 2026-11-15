@@ -6,7 +6,7 @@
 
 .assignee-filter__label {
     color: #344f44;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
 }
 
@@ -19,7 +19,7 @@
     color: #24352e;
     background: #fff;
     font: inherit;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .assignee-filter__input:focus-visible,
@@ -36,7 +36,7 @@
     align-items: center;
     gap: 8px;
     color: #344f44;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .assignee-filter__selection > span {
@@ -69,7 +69,7 @@
     padding: 10px 9px;
     color: #344f44;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .assignee-filter__option:hover,
@@ -84,7 +84,7 @@
     align-items: center;
     gap: 10px;
     color: #627169;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .assignee-filter__message--error {
@@ -97,7 +97,7 @@
     justify-content: space-between;
     gap: 6px;
     color: #627169;
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .assignee-filter__pagination button {

@@ -18,14 +18,14 @@
 .tasks-page-header h1 {
     margin: 0;
     color: var(--private-ink);
-    font-size: 30px;
+    font-size: 32px;
     line-height: 1.15;
 }
 
 .tasks-page-header p {
     margin-top: 6px;
     color: var(--private-muted);
-    font-size: 14px;
+    font-size: 16px;
 }
 
 .tasks-filter-form {
@@ -42,7 +42,7 @@
     gap: 6px;
     min-width: 0;
     color: var(--private-ink);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
 }
 
@@ -78,7 +78,7 @@
     background: var(--private-blue);
     color: #fff;
     font: inherit;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     cursor: pointer;
 }
@@ -99,7 +99,7 @@
     gap: 12px;
     min-height: 52px;
     color: var(--private-muted);
-    font-size: 14px;
+    font-size: 16px;
 }
 
 .tasks-feedback.error,
@@ -109,7 +109,7 @@
 
 .tasks-inline-error {
     grid-column: 1 / -1;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .tasks-project-error button,
@@ -134,7 +134,7 @@
     min-width: 620px;
     border-collapse: collapse;
     text-align: left;
-    font-size: 14px;
+    font-size: 16px;
 }
 
 .task-grid th,
@@ -148,7 +148,7 @@
 .task-grid th {
     background: #f4f7fc;
     color: var(--private-muted);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -170,7 +170,7 @@
 
 .task-grid-sort-state {
     color: var(--private-ink);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 400;
     text-transform: uppercase;
 }
@@ -272,7 +272,7 @@
     gap: 14px;
     padding-top: 16px;
     color: var(--private-muted);
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .tasks-pagination button {

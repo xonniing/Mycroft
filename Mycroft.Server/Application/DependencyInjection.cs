@@ -4,6 +4,8 @@ using Mycroft.Server.Application.Contracts.Identity;
 using Mycroft.Server.Application.Contracts.CoreTracking;
 using Mycroft.Server.Application.Contracts.Projects;
 using Mycroft.Server.Application.Contracts.Tasks;
+using Mycroft.Server.Application.Contracts.Calendar;
+using Mycroft.Server.Application.Services.Calendar;
 using Mycroft.Server.Application.Ports.Tasks;
 using Mycroft.Server.Application.Services.CoreTracking;
 using Mycroft.Server.Application.Services.Dashboard;
@@ -11,6 +13,7 @@ using Mycroft.Server.Application.Services.Identity;
 using Mycroft.Server.Application.Services.Projects;
 using Mycroft.Server.Application.Services.Tasks;
 using Mycroft.Server.Application.Validators.CoreTracking;
+using Mycroft.Server.Application.Validators.Calendar;
 using Mycroft.Server.Application.Validators.Identity;
 using Mycroft.Server.Application.Validators.Projects;
 using Mycroft.Server.Application.Validators.Tasks;
@@ -28,6 +31,7 @@ public static class DependencyInjection
         services.AddScoped<ICommentService, CommentService>();
         services.AddScoped<IAttachmentService, AttachmentService>();
         services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<ICalendarService, CalendarService>();
         services.AddScoped<ITaskService, TaskService>();
         services.AddScoped<ITaskStatusService, TaskStatusService>();
         services.AddScoped<ITaskTrashService, TaskTrashService>();
@@ -45,6 +49,7 @@ public static class DependencyInjection
         services.AddScoped<IValidator<CreateProjectRequest>, CreateProjectRequestValidator>();
         services.AddScoped<IValidator<UpdateProjectRequest>, UpdateProjectRequestValidator>();
         services.AddScoped<IValidator<TaskFilterRequest>, TaskFilterRequestValidator>();
+        services.AddScoped<IValidator<CalendarTasksRequest>, CalendarTasksRequestValidator>();
         services.AddScoped<IValidator<ChangeTaskStatusRequest>, ChangeTaskStatusRequestValidator>();
         services.AddScoped<IValidator<TrashTaskRequest>, TaskTrashRequestValidator>();
 

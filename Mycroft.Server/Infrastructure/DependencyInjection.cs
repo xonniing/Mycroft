@@ -5,6 +5,7 @@ using Mycroft.Server.Application.Ports.Identity;
 using Mycroft.Server.Domain.Repositories;
 using Mycroft.Server.Application.Ports;
 using Mycroft.Server.Application.Ports.Dashboard;
+using Mycroft.Server.Application.Ports.Calendar;
 using Mycroft.Server.Application.Ports.Tasks;
 using Mycroft.Server.Infrastructure.Attachments;
 using Mycroft.Server.Infrastructure.Persistence;
@@ -44,6 +45,7 @@ public static class DependencyInjection
         services.AddScoped<IAttachmentRepository, AttachmentRepository>();
         services.AddScoped<ICommentQueryRepository, CommentQueryRepository>();
         services.AddScoped<IDashboardReadRepository, DashboardReadRepository>();
+        services.AddScoped<ICalendarTaskReadRepository, CalendarTaskReadRepository>();
         services.AddScoped<IActivityFeedReadRepository, ActivityFeedReadRepository>();
         services.AddScoped<IUserDirectoryReadRepository, UserDirectoryReadRepository>();
         services.AddScoped<IOwnProfileRepository, OwnProfileRepository>();

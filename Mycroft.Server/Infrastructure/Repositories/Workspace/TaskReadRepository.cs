@@ -21,7 +21,17 @@ internal sealed class TaskReadRepository(IDbConnectionFactory connectionFactory)
             t.ProjectId,
             t.Status,
             CASE WHEN t.Status = @BlockedStatus THEN t.BlockedReason ELSE NULL END AS Reason,
-            t.UpdatedAt
+            t.DueDate,
+            t.UpdatedAt,
+            t.AssigneeId,
+            CAST(0 AS bit) AS CanEditDueDate
+        FROM Tasks AS t
+        WHERE t.Id = @TaskId
+            AND t.OrganizationId = @OrganizationId
+            AND t.IsDeleted = 0;
+        """;
+    private const string GET_TASK_DUE_DATE_UPDATE_CONTEXT_SQL = """
+        SELECT t.AssigneeId, t.DueDate, t.UpdatedAt
         FROM Tasks AS t
         WHERE t.Id = @TaskId
             AND t.OrganizationId = @OrganizationId
@@ -125,6 +135,20 @@ internal sealed class TaskReadRepository(IDbConnectionFactory connectionFactory)
                     OrganizationId = organizationId,
                     BlockedStatus = WorkspaceTaskStatus.Blocked
                 },
+                cancellationToken: cancellationToken));
+    }
+
+    /// <inheritdoc />
+    public async Task<TaskDueDateUpdateContext?> GetTaskDueDateUpdateContextAsync(
+        Guid taskId,
+        Guid organizationId,
+        CancellationToken cancellationToken = default)
+    {
+        await using DbConnection connection = connectionFactory.CreateConnection();
+        return await connection.QuerySingleOrDefaultAsync<TaskDueDateUpdateContext>(
+            new CommandDefinition(
+                GET_TASK_DUE_DATE_UPDATE_CONTEXT_SQL,
+                new { TaskId = taskId, OrganizationId = organizationId },
                 cancellationToken: cancellationToken));
     }
 

@@ -3,13 +3,15 @@ import { useAuthSession } from '../../../shared/auth/AuthSessionContext';
 import { getCalendarTasks } from '../services/calendarApi';
 import type { CalendarDateRange, CalendarTaskFilters } from '../types/calendarTask';
 
+export const CALENDAR_TASKS_QUERY_KEY = ['calendar-tasks'] as const;
+
 /** Loads calendar tasks for the current session, interval, and explicit filters. */
 export function useCalendarTasks(range: CalendarDateRange, filters: CalendarTaskFilters) {
     const { accessToken } = useAuthSession();
 
     return useQuery({
         queryKey: [
-            'calendar-tasks',
+            ...CALENDAR_TASKS_QUERY_KEY,
             accessToken,
             range.startDate,
             range.endDate,

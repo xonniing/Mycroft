@@ -17,7 +17,10 @@ export function useCreateTask() {
             return tasksApi.createTask(accessToken, request);
         },
         onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: ['tasks'] });
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: ['tasks'] }),
+                queryClient.invalidateQueries({ queryKey: ['calendar-tasks'] }),
+            ]);
         },
     });
 }

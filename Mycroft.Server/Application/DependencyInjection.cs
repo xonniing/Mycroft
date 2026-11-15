@@ -33,6 +33,7 @@ public static class DependencyInjection
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<ICalendarService, CalendarService>();
         services.AddScoped<ITaskService, TaskService>();
+        services.AddScoped<ITaskDueDateService, TaskDueDateService>();
         services.AddScoped<ITaskStatusService, TaskStatusService>();
         services.AddScoped<ITaskTrashService, TaskTrashService>();
         services.AddScoped<ITaskHistoryService, TaskHistoryService>();
@@ -46,6 +47,7 @@ public static class DependencyInjection
         services.AddScoped<IValidator<UploadAttachmentRequest>, UploadAttachmentRequestValidator>();
         services.AddScoped<IValidator<CreateTaskRequest>, CreateTaskRequestValidator>();
         services.AddScoped<IValidator<UpdateTaskRequest>, UpdateTaskRequestValidator>();
+        services.AddScoped<IValidator<RescheduleTaskDueDateRequest>, RescheduleTaskDueDateRequestValidator>();
         services.AddScoped<IValidator<CreateProjectRequest>, CreateProjectRequestValidator>();
         services.AddScoped<IValidator<UpdateProjectRequest>, UpdateProjectRequestValidator>();
         services.AddScoped<IValidator<TaskFilterRequest>, TaskFilterRequestValidator>();

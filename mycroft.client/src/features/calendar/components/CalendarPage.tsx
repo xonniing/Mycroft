@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import FullCalendar from '@fullcalendar/react';
-import type { DatesSetArg, EventContentArg } from '@fullcalendar/core';
+import type { DatesSetArg, EventClickArg, EventContentArg, EventDropArg } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import timeGridPlugin from '@fullcalendar/timegrid';
@@ -9,7 +9,10 @@ import { AssigneeFilter } from '../../tasks/components/AssigneeFilter';
 import { TASK_STATUSES, type TaskStatus } from '../../tasks/types/taskDto';
 import { useProjects } from '../../tasks/hooks/useProjects';
 import { useCalendarTasks } from '../hooks/useCalendarTasks';
+import { useRescheduleTask } from '../hooks/useRescheduleTask';
 import type { CalendarDateRange, CalendarTask, CalendarTaskFilters } from '../types/calendarTask';
+import { TasksApiError } from '../../tasks/services/tasksApi';
+import { TaskEditModal } from '../../tasks/components/TaskEditModal';
 import './CalendarPage.css';
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
@@ -30,6 +33,7 @@ interface CalendarFilterForm {
 export function CalendarPage() {
     const calendarRef = useRef<FullCalendar>(null);
     const projectsQuery = useProjects();
+    const rescheduleTask = useRescheduleTask();
     const [range, setRange] = useState<CalendarDateRange>(() => getCurrentWeekRange());
     const [filters, setFilters] = useState<CalendarTaskFilters>({});
     const [filterForm, setFilterForm] = useState<CalendarFilterForm>({
@@ -37,6 +41,8 @@ export function CalendarPage() {
         assigneeId: '',
         projectId: '',
     });
+    const [mutationMessage, setMutationMessage] = useState<string | null>(null);
+    const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
     const tasksQuery = useCalendarTasks(range, filters);
     const tasks = tasksQuery.data ?? [];
 
@@ -69,6 +75,43 @@ export function CalendarPage() {
             startDate: formatLocalDate(dates.start),
             endDate: formatLocalDate(lastVisibleDate),
         });
+    }
+
+    function handleEventClick(eventInfo: EventClickArg): void {
+        setSelectedTaskId(eventInfo.event.id);
+    }
+
+    async function handleEventDrop(eventInfo: EventDropArg): Promise<void> {
+        const { event } = eventInfo;
+        const targetDate = event.start === null ? null : formatLocalDate(event.start);
+        const canReschedule = event.extendedProps.canReschedule === true;
+        const updatedAt = event.extendedProps.updatedAt;
+
+        if (targetDate === null || !canReschedule) {
+            eventInfo.revert();
+            return;
+        }
+
+        setMutationMessage(null);
+        try {
+            await rescheduleTask.mutateAsync({
+                taskId: event.id,
+                targetDate,
+                dueDateRequest: {
+                    dueDate: `${targetDate}T00:00:00`,
+                    expectedUpdatedAt: typeof updatedAt === 'string' ? updatedAt : null,
+                },
+            });
+        } catch (error: unknown) {
+            eventInfo.revert();
+            if (error instanceof TasksApiError && error.statusCode === 409) {
+                setMutationMessage('La tarea cambió desde que se cargó. Recarga el calendario antes de volver a intentarlo.');
+            } else {
+                setMutationMessage(error instanceof TasksApiError && error.statusCode === 403
+                    ? 'No tienes permiso para reprogramar esta tarea.'
+                    : 'Error al guardar');
+            }
+        }
     }
 
     return (
@@ -143,6 +186,9 @@ export function CalendarPage() {
             {tasksQuery.isPending && (
                 <p className="calendar-feedback" role="status">Cargando calendario...</p>
             )}
+            {mutationMessage && (
+                <p className="calendar-feedback calendar-feedback--error" role="alert">{mutationMessage}</p>
+            )}
 
             <section className="calendar-surface" aria-label="Tareas por fecha de vencimiento">
                 <FullCalendar
@@ -162,14 +208,28 @@ export function CalendarPage() {
                     customButtons={{ myWeek: { text: 'Mi Semana', click: showMyWeek } }}
                     datesSet={handleDatesSet}
                     events={tasks.map(toCalendarEvent)}
+                    editable={!rescheduleTask.isPending}
+                    eventDrop={handleEventDrop}
+                    eventClick={handleEventClick}
                     eventContent={renderCalendarEvent}
                     dayMaxEvents
                     nowIndicator
                     allDaySlot
                     displayEventTime={false}
-                    eventClassNames={arg => [`calendar-event--${arg.event.extendedProps.status}`]}
+                    eventClassNames={arg => [
+                        `calendar-event--${arg.event.extendedProps.status}`,
+                        arg.event.extendedProps.canReschedule === true
+                            ? 'calendar-event--reschedulable'
+                            : 'calendar-event--read-only',
+                    ]}
                 />
             </section>
+            {selectedTaskId !== null && (
+                <TaskEditModal
+                    taskId={selectedTaskId}
+                    onClose={() => setSelectedTaskId(null)}
+                />
+            )}
         </section>
     );
 }
@@ -180,7 +240,12 @@ function toCalendarEvent(task: CalendarTask) {
         title: task.title,
         start: task.dueDate.slice(0, 10),
         allDay: true,
-        extendedProps: { status: task.status },
+        editable: task.canReschedule,
+        extendedProps: {
+            status: task.status,
+            canReschedule: task.canReschedule,
+            updatedAt: task.updatedAt,
+        },
     };
 }
 

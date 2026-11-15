@@ -5,6 +5,8 @@ export interface CalendarTask {
     title: string;
     status: TaskStatus;
     dueDate: string;
+    updatedAt: string | null;
+    canReschedule: boolean;
 }
 
 export interface CalendarTaskFilters {

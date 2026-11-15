@@ -133,6 +133,30 @@ public sealed class Task
     }
 
     /// <summary>
+    /// Reschedules an existing due date to another local calendar day while preserving its time.
+    /// </summary>
+    /// <param name="targetDate">The destination calendar day.</param>
+    /// <returns>The effective due-date change, or an empty list when the day is unchanged.</returns>
+    /// <exception cref="DomainRuleException">The task does not have a due date.</exception>
+    public IReadOnlyList<TaskFieldChange> RescheduleDueDate(DateTime targetDate)
+    {
+        if (DueDate is not DateTime currentDueDate)
+        {
+            throw new DomainRuleException("A task without a due date cannot be rescheduled from the calendar.");
+        }
+
+        DateTime rescheduledDueDate = targetDate.Date.Add(currentDueDate.TimeOfDay);
+        if (currentDueDate == rescheduledDueDate)
+        {
+            return Array.Empty<TaskFieldChange>();
+        }
+
+        TaskFieldChange change = new(nameof(DueDate), currentDueDate, rescheduledDueDate);
+        DueDate = rescheduledDueDate;
+        return Array.AsReadOnly([change]);
+    }
+
+    /// <summary>
     /// Updates the editable task fields and returns only effective field changes.
     /// </summary>
     /// <param name="title">The new task title.</param>
@@ -149,7 +173,8 @@ public sealed class Task
         int estimatedHours,
         Guid projectId,
         TaskStatus status,
-        string? blockedReason)
+        string? blockedReason,
+        DateTime? dueDate)
     {
         ArgumentNullException.ThrowIfNull(title);
         if (!Enum.IsDefined(status))
@@ -185,6 +210,7 @@ public sealed class Task
         AddChange(changes, nameof(Status), Status, status, Status == status);
         AddChange(changes, nameof(BlockedReason), BlockedReason, newBlockedReason,
             StringComparer.Ordinal.Equals(BlockedReason, newBlockedReason));
+        AddChange(changes, nameof(DueDate), DueDate, dueDate, DueDate == dueDate);
 
         if (changes.Count == 0)
         {
@@ -204,6 +230,7 @@ public sealed class Task
         Description = description;
         SetEstimatedHours(estimatedHours);
         ProjectId = projectId;
+        DueDate = dueDate;
 
         return Array.AsReadOnly(changes.ToArray());
     }

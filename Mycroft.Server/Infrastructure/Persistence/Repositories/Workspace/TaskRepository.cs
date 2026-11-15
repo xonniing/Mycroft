@@ -87,7 +87,8 @@ internal sealed class TaskRepository(
         string? blockedReason,
         DateTime? expectedUpdatedAt,
         Guid actorId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        DateTime? dueDate = null)
     {
         WorkspaceTask? task = await dbContext.Tasks.SingleOrDefaultAsync(
             candidate => candidate.Id == taskId
@@ -146,7 +147,8 @@ internal sealed class TaskRepository(
             estimatedHours,
             projectId,
             status,
-            blockedReason);
+            blockedReason,
+            dueDate);
 
         if (changes.Count == 0)
         {
@@ -209,6 +211,102 @@ internal sealed class TaskRepository(
                 dbContext.Entry(transition).State = EntityState.Detached;
             }
 
+            return TaskUpdateResult.Conflict();
+        }
+
+        return TaskUpdateResult.Updated(changes);
+    }
+
+    /// <inheritdoc />
+    public async Task<TaskUpdateResult> RescheduleDueDateAsync(
+        Guid taskId,
+        Guid organizationId,
+        DateTime dueDate,
+        DateTime? expectedUpdatedAt,
+        Guid actorId,
+        CancellationToken cancellationToken = default)
+    {
+        WorkspaceTask? task = await dbContext.Tasks.SingleOrDefaultAsync(
+            candidate => candidate.Id == taskId
+                && candidate.OrganizationId == organizationId
+                && !candidate.IsDeleted,
+            cancellationToken);
+
+        if (task?.DueDate is null)
+        {
+            return TaskUpdateResult.NotAvailable();
+        }
+
+        Project? project = await dbContext.Projects
+            .AsNoTracking()
+            .SingleOrDefaultAsync(candidate => candidate.Id == task.ProjectId
+                && candidate.OrganizationId == organizationId
+                && !candidate.IsDeleted,
+                cancellationToken);
+
+        if (project is null)
+        {
+            return TaskUpdateResult.NotAvailable();
+        }
+
+        if (project.IsArchived)
+        {
+            return TaskUpdateResult.ProjectArchived();
+        }
+
+        if (task.UpdatedAt != expectedUpdatedAt)
+        {
+            return TaskUpdateResult.Conflict();
+        }
+
+        string actorNameSnapshot = await dbContext.Users
+            .AsNoTracking()
+            .Where(user => user.Id == actorId
+                && user.OrganizationId == organizationId
+                && !user.IsDeleted)
+            .Select(user => user.FullName)
+            .SingleOrDefaultAsync(cancellationToken)
+            ?? throw new InvalidOperationException("The task actor is unavailable in this organization.");
+
+        if (string.IsNullOrWhiteSpace(actorNameSnapshot))
+        {
+            throw new InvalidOperationException("The task actor is unavailable in this organization.");
+        }
+
+        IReadOnlyList<TaskFieldChange> changes = task.RescheduleDueDate(dueDate);
+        if (changes.Count == 0)
+        {
+            return TaskUpdateResult.NoOp();
+        }
+
+        DateTime updatedAt = DateTime.UtcNow;
+        if (task.UpdatedAt is DateTime previousUpdatedAt && updatedAt <= previousUpdatedAt)
+        {
+            updatedAt = DateTime.SpecifyKind(previousUpdatedAt.AddTicks(1), DateTimeKind.Utc);
+        }
+
+        task.UpdatedAt = updatedAt;
+        ActivityFeedEvent activityFeedEvent = ActivityFeedEvent.Create(
+            Guid.NewGuid(),
+            actorId,
+            actorNameSnapshot,
+            ActivityFeedAction.TaskUpdated,
+            task.Id,
+            task.Title,
+            organizationId,
+            updatedAt,
+            changes: changes);
+        activityFeedRepository.Append(activityFeedEvent);
+
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            dbContext.Entry(task).CurrentValues.SetValues(dbContext.Entry(task).OriginalValues);
+            dbContext.Entry(task).State = EntityState.Unchanged;
+            dbContext.Entry(activityFeedEvent).State = EntityState.Detached;
             return TaskUpdateResult.Conflict();
         }
 

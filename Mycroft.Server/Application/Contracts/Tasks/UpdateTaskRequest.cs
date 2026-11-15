@@ -11,4 +11,5 @@ public sealed class UpdateTaskRequest
     public WorkspaceTaskStatus? Status { get; init; }
     public string? Reason { get; init; }
     public DateTime? ExpectedUpdatedAt { get; init; }
+    public DateTime? DueDate { get; init; }
 }

@@ -41,6 +41,7 @@ export interface CreateTaskRequest {
     projectId: string;
     status: TaskStatus;
     reason: string | null;
+    dueDate: string | null;
 }
 
 export interface TaskForEditResponse {
@@ -50,7 +51,9 @@ export interface TaskForEditResponse {
     projectId: string;
     status: TaskStatus;
     reason?: string;
+    dueDate: string | null;
     updatedAt: string | null;
+    canEditDueDate: boolean;
 }
 
 export interface UpdateTaskRequest {
@@ -60,6 +63,12 @@ export interface UpdateTaskRequest {
     projectId: string;
     status: TaskStatus;
     reason: string | null;
+    dueDate: string | null;
+    expectedUpdatedAt: string | null;
+}
+
+export interface RescheduleTaskDueDateRequest {
+    dueDate: string;
     expectedUpdatedAt: string | null;
 }
 

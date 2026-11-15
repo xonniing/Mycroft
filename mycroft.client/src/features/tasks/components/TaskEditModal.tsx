@@ -20,6 +20,7 @@ const SERVER_FIELD_NAMES: Record<string, string> = {
     projectid: 'projectId',
     status: 'status',
     reason: 'reason',
+    duedate: 'dueDate',
 };
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
@@ -42,6 +43,7 @@ export function TaskEditModal({ taskId, onClose }: TaskEditModalProps) {
     const [projectId, setProjectId] = useState('');
     const [status, setStatus] = useState<TaskStatus | ''>('');
     const [reason, setReason] = useState('');
+    const [dueDate, setDueDate] = useState('');
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
     const [formMessage, setFormMessage] = useState<string | null>(null);
     const [canReload, setCanReload] = useState(false);
@@ -65,6 +67,7 @@ export function TaskEditModal({ taskId, onClose }: TaskEditModalProps) {
         setProjectId(task.projectId);
         setStatus(task.status);
         setReason(task.reason ?? '');
+        setDueDate(getDateInputValue(task.dueDate));
         setFieldErrors({});
         setFormMessage(null);
         setCanReload(false);
@@ -103,7 +106,7 @@ export function TaskEditModal({ taskId, onClose }: TaskEditModalProps) {
         const normalizedTitle = title.trim();
         const normalizedDescription = description.trim();
         const normalizedReason = status === 'Blocked' ? reason.trim() : null;
-        if (isTaskUnchanged(task, normalizedTitle, normalizedDescription, hours, projectId, status, normalizedReason)) {
+        if (isTaskUnchanged(task, normalizedTitle, normalizedDescription, hours, projectId, status, normalizedReason, dueDate)) {
             onClose();
             return;
         }
@@ -118,6 +121,7 @@ export function TaskEditModal({ taskId, onClose }: TaskEditModalProps) {
                     projectId,
                     status,
                     reason: normalizedReason,
+                    dueDate: getUpdatedDueDate(task, dueDate),
                     expectedUpdatedAt: task.updatedAt,
                 },
             });
@@ -145,6 +149,11 @@ export function TaskEditModal({ taskId, onClose }: TaskEditModalProps) {
 
             if (error instanceof TasksApiError && error.statusCode === 404) {
                 setFormMessage('La tarea o el proyecto seleccionado ya no están disponibles. Los cambios no se han guardado.');
+                return;
+            }
+
+            if (error instanceof TasksApiError && error.statusCode === 403) {
+                setFormMessage('No tienes permiso para cambiar la fecha de vencimiento de esta tarea.');
                 return;
             }
 
@@ -179,6 +188,7 @@ export function TaskEditModal({ taskId, onClose }: TaskEditModalProps) {
         setProjectId(result.data.projectId);
         setStatus(result.data.status);
         setReason(result.data.reason ?? '');
+        setDueDate(getDateInputValue(result.data.dueDate));
         setFieldErrors({});
         setFormMessage(null);
     }
@@ -297,6 +307,25 @@ export function TaskEditModal({ taskId, onClose }: TaskEditModalProps) {
                             />
                             {fieldErrors.estimatedHours && <p id="task-edit-hours-error" className="task-edit-field-error">{fieldErrors.estimatedHours}</p>}
 
+                            <label htmlFor="task-edit-due-date">Fecha de vencimiento</label>
+                            <input
+                                id="task-edit-due-date"
+                                type="date"
+                                value={dueDate}
+                                disabled={!task.canEditDueDate}
+                                aria-invalid={fieldErrors.dueDate !== undefined}
+                                aria-describedby={fieldErrors.dueDate
+                                    ? 'task-edit-due-date-error'
+                                    : !task.canEditDueDate ? 'task-edit-due-date-hint' : undefined}
+                                onChange={event => setDueDate(event.target.value)}
+                            />
+                            {fieldErrors.dueDate && <p id="task-edit-due-date-error" className="task-edit-field-error">{fieldErrors.dueDate}</p>}
+                            {!task.canEditDueDate && (
+                                <p id="task-edit-due-date-hint" className="task-edit-form__hint">
+                                    Solo la persona asignada o una persona Manager puede modificar el vencimiento.
+                                </p>
+                            )}
+
                             <label className="task-edit-form__required" htmlFor="task-edit-status">Estado</label>
                             <select
                                 id="task-edit-status"
@@ -410,13 +439,27 @@ function isTaskUnchanged(
     projectId: string,
     status: TaskStatus,
     reason: string | null,
+    dueDate: string,
 ): boolean {
     return title === task.title.trim()
         && description === (task.description ?? '').trim()
         && estimatedHours === task.estimatedHours
         && projectId === task.projectId
         && status === task.status
+        && (!task.canEditDueDate || dueDate === getDateInputValue(task.dueDate))
         && (status !== 'Blocked' || reason === (task.reason ?? '').trim());
+}
+
+function getDateInputValue(dueDate: string | null): string {
+    return dueDate?.slice(0, 10) ?? '';
+}
+
+function getUpdatedDueDate(task: TaskForEditResponse, dueDate: string): string | null {
+    if (!task.canEditDueDate || dueDate === getDateInputValue(task.dueDate)) {
+        return task.dueDate;
+    }
+
+    return dueDate === '' ? null : `${dueDate}T00:00:00`;
 }
 
 function getLoadErrorMessage(error: unknown): string {

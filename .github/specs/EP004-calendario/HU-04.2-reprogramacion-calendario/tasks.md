@@ -44,11 +44,11 @@
 Agregar una operación de dominio para reprogramar una tarea con vencimiento existente a otro día, conservando su hora y registrando el cambio. Extender el contrato de repositorio para la escritura concurrente de la fecha. La tarea sin `DueDate` no se selecciona ni se modifica desde el calendario.
 
 **Criterios de aceptación**:
-- [ ] La operación sustituye el día y conserva exactamente la hora existente de `DueDate`.
-- [ ] Una tarea sin `DueDate` no se puede reprogramar por esta operación.
-- [ ] La operación deja los demás campos sin cambios y produce el cambio de auditoría correspondiente.
+- [x] La operación sustituye el día y conserva exactamente la hora existente de `DueDate`.
+- [x] Una tarea sin `DueDate` no se puede reprogramar por esta operación.
+- [x] La operación deja los demás campos sin cambios y produce el cambio de auditoría correspondiente.
 - [ ] Domain no depende de Application, Infrastructure ni ASP.NET Core; las pruebas cubren hora preservada y ausencia de fecha.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -84,12 +84,12 @@ Agregar una operación de dominio para reprogramar una tarea con vencimiento exi
 Definir el request con fecha destino y `ExpectedUpdatedAt`, cargar el contexto actual tenant-scoped para autorizar el cambio, y permitirlo únicamente a la persona asignada o al rol `Manager`. Añadir a la respuesta de calendario los metadatos no visuales de concurrencia y una capacidad de edición calculada por el servidor para que el cliente pueda deshabilitar la interacción.
 
 **Criterios de aceptación**:
-- [ ] El servicio permite actualizar solo a la persona asignada o a `UserRole.Manager`; no amplía el permiso a otros roles.
-- [ ] El contexto de tarea se lee mediante un puerto de Application y se valida dentro de la organización autenticada.
-- [ ] El request valida la fecha destino y requiere el timestamp esperado para detectar concurrencia.
-- [ ] La respuesta del calendario incluye `UpdatedAt` y `CanReschedule` como metadatos de interacción; no cambia el contenido visible aprobado.
+- [x] El servicio permite actualizar solo a la persona asignada o a `UserRole.Manager`; no amplía el permiso a otros roles.
+- [x] El contexto de tarea se lee mediante un puerto de Application y se valida dentro de la organización autenticada.
+- [x] El request valida la fecha destino y requiere el timestamp esperado para detectar concurrencia.
+- [x] La respuesta del calendario incluye `UpdatedAt` y `CanReschedule` como metadatos de interacción; no cambia el contenido visible aprobado.
 - [ ] El servicio y validador se registran manualmente en DI; pruebas de Application cubren asignada, Manager, no autorizado y conflicto.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -118,12 +118,12 @@ Definir el request con fecha destino y `ExpectedUpdatedAt`, cargar el contexto a
 Implementar la lectura del contexto requerido para autorización y la escritura EF Core que compara `ExpectedUpdatedAt`, rechaza conflictos, verifica proyecto no archivado y persiste únicamente el día nuevo conservando la hora. Aplicar los resultados dentro de la organización y propagar actividad/auditoría con la infraestructura existente.
 
 **Criterios de aceptación**:
-- [ ] La lectura Dapper devuelve solo datos de la organización y excluye tareas eliminadas.
-- [ ] EF Core no guarda el cambio si el timestamp no coincide, la tarea no está disponible o el proyecto está archivado.
-- [ ] Ante concurrencia devuelve el resultado de conflicto sin dejar actividad ni transición parcial.
-- [ ] Una operación exitosa mantiene la hora previa, actualiza `DueDate` y conserva los demás datos.
+- [x] La lectura Dapper devuelve solo datos de la organización y excluye tareas eliminadas.
+- [x] EF Core no guarda el cambio si el timestamp no coincide, la tarea no está disponible o el proyecto está archivado.
+- [x] Ante concurrencia devuelve el resultado de conflicto sin dejar actividad ni transición parcial.
+- [x] Una operación exitosa mantiene la hora previa, actualiza `DueDate` y conserva los demás datos.
 - [ ] No se requiere migración: `DueDate` y `UpdatedAt` ya existen; las pruebas cubren éxito, conflicto y proyecto archivado.
-- [ ] `dotnet build Mycroft.slnx` termina sin errores.
+- [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -151,9 +151,9 @@ Implementar la lectura del contexto requerido para autorización y la escritura 
 Exponer el endpoint aprobado por RF09 `PATCH /api/v1/tasks/{id}/due-date`, invocar el servicio de Application y traducir errores de validación, autorización, inexistencia, conflicto y archivado a respuestas HTTP.
 
 **Criterios de aceptación**:
-- [ ] La ruta recibe la fecha destino y `ExpectedUpdatedAt` y responde `204` al guardar.
-- [ ] Responde `400` por request inválido, `401` sin sesión, `403` sin permiso, `404` para tarea no disponible y `409` por concurrencia o proyecto archivado.
-- [ ] El controller no llama directamente a repositorios, DbContext ni SQL.
+- [x] La ruta recibe la fecha destino y `ExpectedUpdatedAt` y responde `204` al guardar.
+- [x] Responde `400` por request inválido, `401` sin sesión, `403` sin permiso, `404` para tarea no disponible y `409` por concurrencia o proyecto archivado.
+- [x] El controller no llama directamente a repositorios, DbContext ni SQL.
 - [ ] Las pruebas de API verifican los códigos definidos; `dotnet build Mycroft.slnx` pasa.
 
 **Contexto a leer**:
@@ -184,10 +184,10 @@ Exponer el endpoint aprobado por RF09 `PATCH /api/v1/tasks/{id}/due-date`, invoc
 Agregar la llamada al endpoint y una mutación React Query para actualizar el evento inmediatamente. Guardar snapshot de caché y revertirlo ante error; ante `409`, invalidar los datos para exigir recarga; ante otros errores mostrar «Error al guardar».
 
 **Criterios de aceptación**:
-- [ ] El request envía fecha destino y timestamp observado al cargar el calendario.
-- [ ] La mutación actualiza optimistamente la fecha visible sin alterar otros campos.
-- [ ] Cualquier fallo restaura el valor previo; un `409` invalida la consulta y solicita recargar.
-- [ ] Un error distinto de conflicto presenta «Error al guardar».
+- [x] El request envía fecha destino y timestamp observado al cargar el calendario.
+- [x] La mutación actualiza optimistamente la fecha visible sin alterar otros campos.
+- [x] Cualquier fallo restaura el valor previo; un `409` invalida la consulta y solicita recargar.
+- [x] Un error distinto de conflicto presenta «Error al guardar».
 - [ ] Pruebas de Vitest cubren éxito, rollback, conflicto e invalidación; build y lint frontend pasan.
 
 **Contexto a leer**:
@@ -216,11 +216,11 @@ Agregar la llamada al endpoint y una mutación React Query para actualizar el ev
 Conectar eventos de FullCalendar con la mutación de reprogramación. Permitir drag únicamente cuando `canReschedule` sea verdadero; al hacer clic abrir el modal compartido de edición. Pasar permiso para que la edición del vencimiento quede deshabilitada a quien no sea asignado ni Manager; la eliminación del campo permanece cubierta por HU-04.3.
 
 **Criterios de aceptación**:
-- [ ] Una persona autorizada puede arrastrar una tarea en vistas semanal y mensual y se conserva la hora.
-- [ ] Una tarea que sale del periodo desaparece tras confirmarse el guardado.
-- [ ] Una persona no autorizada no puede arrastrar ni cambiar el campo de vencimiento; la API continúa siendo la autoridad final.
-- [ ] El clic sobre una tarea abre `TaskEditModal` con su identificador y respeta el permiso de edición de `DueDate`.
-- [ ] Si el request falla, se revierte la posición y se presenta el mensaje/error de recarga correspondiente.
+- [x] Una persona autorizada puede arrastrar una tarea en vistas semanal y mensual y se conserva la hora.
+- [x] Una tarea que sale del periodo desaparece tras confirmarse el guardado.
+- [x] Una persona no autorizada no puede arrastrar ni cambiar el campo de vencimiento; la API continúa siendo la autoridad final.
+- [x] El clic sobre una tarea abre `TaskEditModal` con su identificador y respeta el permiso de edición de `DueDate`.
+- [x] Si el request falla, se revierte la posición y se presenta el mensaje/error de recarga correspondiente.
 - [ ] Las pruebas de Vitest cubren drop autorizado, bloqueo de interacción y apertura del modal; build, lint y tests frontend pasan.
 
 **Contexto a leer**:
@@ -247,9 +247,9 @@ Conectar eventos de FullCalendar con la mutación de reprogramación. Permitir d
 Al actualizar correctamente una tarea desde el modal abierto en el calendario, invalidar la consulta de calendario mediante el prefijo `['calendar-tasks']` para que las consultas activas se vuelvan a cargar con su periodo y filtros actuales. El resultado debe reflejar el nuevo día de `DueDate`; si se quita la fecha o queda fuera del periodo, la tarea debe dejar de aparecer en esa vista.
 
 **Criterios de aceptación**:
-- [ ] `useUpdateTask` invalida la clave base `['calendar-tasks']` tras una actualización exitosa, sin alterar los filtros ni el periodo visibles.
-- [ ] El calendario vuelve a mostrar la tarea en su nueva fecha después de cambiar `DueDate` desde el modal.
-- [ ] La tarea desaparece del periodo actual si se elimina `DueDate` o la nueva fecha queda fuera de dicho periodo.
+- [x] `useUpdateTask` invalida la clave base `['calendar-tasks']` tras una actualización exitosa, sin alterar los filtros ni el periodo visibles.
+- [x] El calendario vuelve a mostrar la tarea en su nueva fecha después de cambiar `DueDate` desde el modal.
+- [x] La tarea desaparece del periodo actual si se elimina `DueDate` o la nueva fecha queda fuera de dicho periodo.
 - [ ] Las pruebas verifican la invalidación/refetch después del éxito; un error no se trata como guardado exitoso.
 - [ ] `npm run test --prefix mycroft.client`, `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` pasan.
 

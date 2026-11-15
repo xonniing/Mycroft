@@ -10,4 +10,7 @@ public sealed record TaskForEditResponse(
     Guid ProjectId,
     WorkspaceTaskStatus Status,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Reason,
-    DateTime? UpdatedAt);
+    DateTime? DueDate,
+    DateTime? UpdatedAt,
+    [property: JsonIgnore] Guid? AssigneeId,
+    bool CanEditDueDate);

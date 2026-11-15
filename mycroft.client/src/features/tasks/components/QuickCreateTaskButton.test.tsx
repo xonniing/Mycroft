@@ -76,6 +76,7 @@ describe('QuickCreateTaskButton', () => {
                 projectId,
                 status: 'ToDo',
                 reason: null,
+                dueDate: null,
             }));
         });
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

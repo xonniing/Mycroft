@@ -47,7 +47,7 @@ Agregar una operación de dominio para reprogramar una tarea con vencimiento exi
 - [x] La operación sustituye el día y conserva exactamente la hora existente de `DueDate`.
 - [x] Una tarea sin `DueDate` no se puede reprogramar por esta operación.
 - [x] La operación deja los demás campos sin cambios y produce el cambio de auditoría correspondiente.
-- [ ] Domain no depende de Application, Infrastructure ni ASP.NET Core; las pruebas cubren hora preservada y ausencia de fecha.
+- [x] Domain no depende de Application, Infrastructure ni ASP.NET Core; las pruebas cubren hora preservada y ausencia de fecha.
 - [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
@@ -88,7 +88,7 @@ Definir el request con fecha destino y `ExpectedUpdatedAt`, cargar el contexto a
 - [x] El contexto de tarea se lee mediante un puerto de Application y se valida dentro de la organización autenticada.
 - [x] El request valida la fecha destino y requiere el timestamp esperado para detectar concurrencia.
 - [x] La respuesta del calendario incluye `UpdatedAt` y `CanReschedule` como metadatos de interacción; no cambia el contenido visible aprobado.
-- [ ] El servicio y validador se registran manualmente en DI; pruebas de Application cubren asignada, Manager, no autorizado y conflicto.
+- [x] El servicio y validador se registran manualmente en DI; pruebas de Application cubren asignada, Manager, no autorizado y conflicto.
 - [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
@@ -122,7 +122,7 @@ Implementar la lectura del contexto requerido para autorización y la escritura 
 - [x] EF Core no guarda el cambio si el timestamp no coincide, la tarea no está disponible o el proyecto está archivado.
 - [x] Ante concurrencia devuelve el resultado de conflicto sin dejar actividad ni transición parcial.
 - [x] Una operación exitosa mantiene la hora previa, actualiza `DueDate` y conserva los demás datos.
-- [ ] No se requiere migración: `DueDate` y `UpdatedAt` ya existen; las pruebas cubren éxito, conflicto y proyecto archivado.
+- [x] No se requiere migración: `DueDate` y `UpdatedAt` ya existen; las pruebas cubren éxito, conflicto y proyecto archivado.
 - [x] `dotnet build Mycroft.slnx` termina sin errores.
 
 **Contexto a leer**:
@@ -154,7 +154,7 @@ Exponer el endpoint aprobado por RF09 `PATCH /api/v1/tasks/{id}/due-date`, invoc
 - [x] La ruta recibe la fecha destino y `ExpectedUpdatedAt` y responde `204` al guardar.
 - [x] Responde `400` por request inválido, `401` sin sesión, `403` sin permiso, `404` para tarea no disponible y `409` por concurrencia o proyecto archivado.
 - [x] El controller no llama directamente a repositorios, DbContext ni SQL.
-- [ ] Las pruebas de API verifican los códigos definidos; `dotnet build Mycroft.slnx` pasa.
+- [x] Las pruebas de API verifican los códigos definidos; `dotnet build Mycroft.slnx` pasa.
 
 **Contexto a leer**:
 - `.github/context/architecture.md`
@@ -188,7 +188,7 @@ Agregar la llamada al endpoint y una mutación React Query para actualizar el ev
 - [x] La mutación actualiza optimistamente la fecha visible sin alterar otros campos.
 - [x] Cualquier fallo restaura el valor previo; un `409` invalida la consulta y solicita recargar.
 - [x] Un error distinto de conflicto presenta «Error al guardar».
-- [ ] Pruebas de Vitest cubren éxito, rollback, conflicto e invalidación; build y lint frontend pasan.
+- [x] Pruebas de Vitest cubren éxito, rollback, conflicto e invalidación; build y lint frontend pasan.
 
 **Contexto a leer**:
 - `.github/context/coding-standards.md`
@@ -221,7 +221,7 @@ Conectar eventos de FullCalendar con la mutación de reprogramación. Permitir d
 - [x] Una persona no autorizada no puede arrastrar ni cambiar el campo de vencimiento; la API continúa siendo la autoridad final.
 - [x] El clic sobre una tarea abre `TaskEditModal` con su identificador y respeta el permiso de edición de `DueDate`.
 - [x] Si el request falla, se revierte la posición y se presenta el mensaje/error de recarga correspondiente.
-- [ ] Las pruebas de Vitest cubren drop autorizado, bloqueo de interacción y apertura del modal; build, lint y tests frontend pasan.
+- [x] Las pruebas de Vitest cubren drop autorizado, bloqueo de interacción y apertura del modal; build, lint y tests frontend pasan.
 
 **Contexto a leer**:
 - `.github/context/coding-standards.md`
@@ -250,8 +250,8 @@ Al actualizar correctamente una tarea desde el modal abierto en el calendario, i
 - [x] `useUpdateTask` invalida la clave base `['calendar-tasks']` tras una actualización exitosa, sin alterar los filtros ni el periodo visibles.
 - [x] El calendario vuelve a mostrar la tarea en su nueva fecha después de cambiar `DueDate` desde el modal.
 - [x] La tarea desaparece del periodo actual si se elimina `DueDate` o la nueva fecha queda fuera de dicho periodo.
-- [ ] Las pruebas verifican la invalidación/refetch después del éxito; un error no se trata como guardado exitoso.
-- [ ] `npm run test --prefix mycroft.client`, `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` pasan.
+- [x] Las pruebas verifican la invalidación/refetch después del éxito; un error no se trata como guardado exitoso.
+- [x] `npm run test --prefix mycroft.client`, `npm run build --prefix mycroft.client` y `npm run lint --prefix mycroft.client` pasan.
 
 **Contexto a leer**:
 - `.github/context/coding-standards.md`

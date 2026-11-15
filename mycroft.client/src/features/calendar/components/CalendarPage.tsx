@@ -16,7 +16,7 @@ import { TaskEditModal } from '../../tasks/components/TaskEditModal';
 import './CalendarPage.css';
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
-    ToDo: 'Por hacer',
+    ToDo: 'Pendiente',
     InProgress: 'En curso',
     InReview: 'En revisión',
     Done: 'Completada',

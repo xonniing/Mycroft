@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -64,6 +64,40 @@ describe('TasksPage assignee filter', () => {
 
     afterEach(() => {
         vi.unstubAllGlobals();
+    });
+
+    it('shows Pendiente for ToDo in the filter and grid while preserving other status labels', async () => {
+        const statuses = [
+            ['ToDo', 'Pendiente'],
+            ['InProgress', 'En curso'],
+            ['InReview', 'En revisión'],
+            ['Done', 'Completada'],
+            ['Blocked', 'Bloqueada'],
+        ] as const;
+        fetchMock.mockImplementation(async input => {
+            const url = String(input);
+            if (url.startsWith('/api/v1/tasks?')) {
+                const items = statuses.map(([status], index) => ({
+                    id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
+                    title: `Task ${index + 1}`,
+                    status,
+                    estimatedHours: 1,
+                    dueDate: null,
+                    createdAt: '2026-11-14T12:00:00Z',
+                }));
+                return createResponse(200, { items, page: 1, pageSize: 50, totalCount: items.length });
+            }
+            if (url === '/api/v1/projects') return createResponse(200, []);
+            return createResponse(404, {});
+        });
+        renderTasks('/tasks');
+
+        const grid = await screen.findByRole('region', { name: 'Lista de tareas' });
+        const statusFilter = screen.getByRole('combobox', { name: 'Estado' });
+        for (const [status, label] of statuses) {
+            expect(within(grid).getByText(label)).toBeInTheDocument();
+            expect(within(statusFilter).getByRole('option', { name: label })).toHaveValue(status);
+        }
     });
 
     it('restores an unavailable ID and clears only assigneeId while retaining other task filters', async () => {

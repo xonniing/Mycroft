@@ -35,6 +35,7 @@ describe('CreateTaskModal', () => {
         const createButton = screen.getByRole('button', { name: 'Crear tarea' });
         const projectSelect = screen.getByLabelText('Proyecto');
         const statusSelect = screen.getByLabelText('Estado');
+        expect(screen.getByRole('option', { name: 'Pendiente' })).toHaveValue('ToDo');
         expect(createButton).toBeDisabled();
         expect(projectSelect).toHaveAttribute('aria-required', 'true');
         expect(statusSelect).toHaveValue('');

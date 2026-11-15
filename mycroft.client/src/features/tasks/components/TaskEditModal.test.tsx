@@ -55,6 +55,7 @@ describe('TaskEditModal', () => {
         const mutateAsync = vi.fn().mockRejectedValue(new TasksApiError(409, archivedProjectMessage));
         mocks.useUpdateTask.mockReturnValue({ isPending: false, mutateAsync });
         renderModal(onClose);
+        expect(screen.getByRole('option', { name: 'Pendiente' })).toHaveValue('ToDo');
 
         await user.clear(screen.getByLabelText('Título'));
         await user.type(screen.getByLabelText('Título'), 'Nuevo título');

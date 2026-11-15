@@ -94,14 +94,14 @@ describe('TaskKanbanBoard archived project handling', () => {
         renderBoard();
 
         await screen.findByRole('button', {
-            name: 'Mover tarea Preparar informe. Estado actual: Por hacer.',
+            name: 'Mover tarea Preparar informe. Estado actual: Pendiente.',
         });
         await screen.findByRole('button', { name: 'Simular movimiento a En curso' });
         await screen.getByRole('button', { name: 'Simular movimiento a En curso' }).click();
 
         expect(await screen.findByRole('alert')).toHaveTextContent(archivedProjectMessage);
         await waitFor(() => {
-            const todoColumn = screen.getByRole('region', { name: 'Por hacer' });
+            const todoColumn = screen.getByRole('region', { name: 'Pendiente' });
             const inProgressColumn = screen.getByRole('region', { name: 'En curso' });
             expect(todoColumn).toHaveTextContent('Preparar informe');
             expect(inProgressColumn).not.toHaveTextContent('Preparar informe');

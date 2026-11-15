@@ -14,7 +14,7 @@ const ACTION_LABELS: Record<TaskHistoryAction, string> = {
 };
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
-    ToDo: 'Por hacer',
+    ToDo: 'Pendiente',
     InProgress: 'En curso',
     InReview: 'En revisión',
     Done: 'Completada',

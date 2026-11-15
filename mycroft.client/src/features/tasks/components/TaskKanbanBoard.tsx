@@ -23,7 +23,7 @@ import './TaskKanbanBoard.css';
 const PAGE_SIZE = 50;
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
-    ToDo: 'Por hacer',
+    ToDo: 'Pendiente',
     InProgress: 'En curso',
     InReview: 'En revisión',
     Done: 'Completada',

@@ -65,6 +65,12 @@ describe('CalendarPage', () => {
         render(<CalendarPage />);
 
         const props = getCalendarProps();
+        const statusFilter = screen.getByRole('combobox', { name: 'Estado' });
+        expect(within(statusFilter).getByRole('option', { name: 'Pendiente' })).toHaveValue('ToDo');
+        expect(within(statusFilter).getByRole('option', { name: 'En curso' })).toHaveValue('InProgress');
+        expect(within(statusFilter).getByRole('option', { name: 'En revisión' })).toHaveValue('InReview');
+        expect(within(statusFilter).getByRole('option', { name: 'Completada' })).toHaveValue('Done');
+        expect(within(statusFilter).getByRole('option', { name: 'Bloqueada' })).toHaveValue('Blocked');
         expect(props.initialView).toBe('timeGridWeek');
         expect(props.firstDay).toBe(1);
         expect(props.headerToolbar.right).toContain('timeGridWeek');
@@ -80,10 +86,10 @@ describe('CalendarPage', () => {
         }));
 
         const eventContent = props.eventContent({
-            event: { title: calendarTask.title, extendedProps: { status: calendarTask.status } } as unknown as EventApi,
+            event: { title: calendarTask.title, extendedProps: { status: 'ToDo' } } as unknown as EventApi,
         } as EventContentArg);
         const eventView = render(eventContent as ReactNode);
-        expect(within(eventView.container).getByText('En curso')).toBeInTheDocument();
+        expect(within(eventView.container).getByText('Pendiente')).toBeInTheDocument();
         expect(within(eventView.container).getByText(calendarTask.title)).toBeInTheDocument();
         expect(props.eventClassNames({
             event: { extendedProps: { status: calendarTask.status, canReschedule: true } } as unknown as EventApi,

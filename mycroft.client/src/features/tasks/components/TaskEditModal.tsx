@@ -24,7 +24,7 @@ const SERVER_FIELD_NAMES: Record<string, string> = {
 };
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
-    ToDo: 'Por hacer',
+    ToDo: 'Pendiente',
     InProgress: 'En curso',
     InReview: 'En revisión',
     Done: 'Completada',

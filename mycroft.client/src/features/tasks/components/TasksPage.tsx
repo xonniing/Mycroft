@@ -308,7 +308,7 @@ function isGuid(value: string | null): value is string {
 
 function formatStatus(status: TaskStatus): string {
     const labels: Record<TaskStatus, string> = {
-        ToDo: 'Por hacer',
+        ToDo: 'Pendiente',
         InProgress: 'En curso',
         InReview: 'En revisión',
         Done: 'Completada',

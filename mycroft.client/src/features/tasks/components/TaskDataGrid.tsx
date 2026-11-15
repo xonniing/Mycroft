@@ -284,7 +284,7 @@ function getDeleteErrorMessage(error: unknown): string {
 
 function formatStatus(status: string): string {
     const labels: Record<string, string> = {
-        ToDo: 'Por hacer',
+        ToDo: 'Pendiente',
         InProgress: 'En curso',
         InReview: 'En revisión',
         Done: 'Completada',

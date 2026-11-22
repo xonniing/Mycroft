@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Parcial.** El backend inspecciona el contenido real, limita los archivos a 10 MiB y guarda adjuntos en almacenamiento configurado. No se encontró carga/descarga ni visor Lightbox en la SPA; el flujo de usuario descrito por este RNF sigue incompleto.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este requisito regula el manejo de documentos y evidencias multimedia dentro de Mycroft. El objetivo es doble: garantizar una experiencia de usuario fluida mediante previsualizaciones rápidas y proteger la infraestructura de un consumo excesivo de almacenamiento o ataques mediante archivos maliciosos.

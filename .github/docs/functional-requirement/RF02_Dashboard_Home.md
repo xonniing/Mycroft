@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Parcial.** La ruta `/dashboard` presenta indicadores, tareas y actividad. No se da por implementado todo el contenido aspiracional del RF, incluidos indicadores que dependen de sprint o hito.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 La Home es la "zona de aterrizaje" (Landing) tras el login. Su objetivo ha evolucionado de ser un panel de métricas a ser una **vista operativa de alta densidad (Grid)**. Por defecto, presenta al usuario sus tareas activas para que pueda empezar a trabajar sin clics adicionales.

@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Parcial; objetivos no medidos.** Hay repositorios de lectura que usan Dapper y persistencia que usa EF Core. No se identifica MediatR ni una configuración de réplicas Maestro/Esclavo; los límites de 300/600 ms no cuentan con resultados de medición en este estado.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este requisito establece los estándares de velocidad y la segregación de responsabilidades en la capa de datos. Mycroft debe ser percibido como una herramienta instantánea. Para lograrlo, se implementa el patrón **CQRS (Command Query Responsibility Segregation)**, optimizando cada canal para su propósito específico: velocidad en lectura y robustez en escritura.

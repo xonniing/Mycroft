@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Parcial.** Hay persistencia de logs y vistas de actividad/historial de tareas. No se certifica que cada acción crítica del RF tenga cobertura inmutable ni que todos los permisos append-only estén aplicados en producción.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este módulo es el "Caja Negra" de Mycroft. Registra cada acción crítica realizada por los usuarios para garantizar la trazabilidad total, especialmente en operaciones de borrado o cambios de estado sensibles.

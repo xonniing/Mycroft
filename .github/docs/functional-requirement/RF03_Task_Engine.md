@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Parcial.** La aplicación permite gestionar tareas y el backend incluye validación y almacenamiento de adjuntos. No se encontró en la SPA un flujo de carga ni un visor Lightbox; por tanto, el RF de archivos no se considera completo.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este módulo pertenece al `CoreWorkspace`. Define la creación atómica de unidades de trabajo (Tareas) y su capacidad para almacenar contexto técnico mediante archivos adjuntos. Se prioriza la integridad de los datos de negocio y la validación estricta de archivos para proteger el servidor.

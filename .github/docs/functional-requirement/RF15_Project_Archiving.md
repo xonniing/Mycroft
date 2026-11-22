@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Parcial.** El backend reconoce proyectos archivados y bloquea operaciones de escritura sobre sus tareas. No se confirma el ciclo completo de administración/consulta de archivados descrito por el RF.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este módulo gestiona el "fin de vida" de los proyectos dentro de Mycroft. Introduce un estado de **Solo Lectura (ReadOnly)** para proyectos finalizados, asegurando que el histórico de tareas e imputaciones de horas permanezca intacto para futuras auditorías o reportes. Asimismo, actúa como guardia de seguridad impidiendo la destrucción física de datos que tengan dependencias activas.

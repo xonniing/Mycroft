@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**No implementado.** No se identificó un flujo de catálogo o administración de releases en los controladores ni en las rutas de la SPA.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este módulo gestiona el ciclo de vida de las entregas (Releases) de software. Introduce una lógica de "Diccionario Dinámico" donde las versiones pueden crearse automáticamente al ser mencionadas en una tarea, evitando cuellos de botella administrativos. El control jerárquico se mantiene mediante la rotación de estados, permitiendo al Manager marcar el progreso hacia producción.

@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Parcial.** Hay listado tabular y filtros de tareas. No se dan por verificados todos los criterios de deep linking, paginación del servidor, exportación ni el SLA de latencia descritos en este RF.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este módulo dota a los usuarios de una vista en formato tabla de alta densidad (estilo Notion o Airtable). Sirve como el panel principal de búsqueda y auditoría. Utiliza la URL como fuente de verdad para el estado de los filtros, permitiendo compartir vistas exactas (*Deep Linking*) y soportando paginación estricta para garantizar el SLA de respuesta (<300ms).

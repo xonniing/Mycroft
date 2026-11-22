@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Parcial.** El sistema cuenta con autenticación, aislamiento organizacional y consultas Dapper parametrizadas. Esta nota no certifica el cumplimiento integral de TLS/HSTS, logging de cada excepción ni permisos append-only en producción.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este requisito define las capas de protección de Mycroft contra ataques externos y la capacidad de diagnóstico interno. El sistema debe ser un búnker contra la manipulación de datos y, a su vez, una "caja negra" que registre cualquier fallo técnico o de integración (especialmente con Azure DevOps) para permitir auditorías rápidas y corrección de errores.

@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Implementado en el flujo principal.** El tablero y las transiciones permitidas están disponibles, incluido el motivo de bloqueo. La UI presenta `ToDo` como «Pendiente»; el identificador interno y los contratos conservan `ToDo`.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 El Tablero Kanban es el núcleo operativo de Mycroft para el seguimiento del flujo de trabajo. Permite a los equipos visualizar el progreso y cambiar el estado de las tareas mediante una interfaz fluida de arrastrar y soltar (Drag & Drop). Implementa reglas estrictas de transición de estados (Máquina de Estados) respaldadas por una actualización visual instantánea.
@@ -28,10 +32,10 @@ El Tablero Kanban es el núcleo operativo de Mycroft para el seguimiento del flu
 * **CA 1.1: Renderizado del Tablero.**
   * **Dado** que accedo a la vista de "Tablero Kanban"
   * **Cuando** el sistema carga
-  * **Entonces** visualizo al menos 4 columnas fijas: `To Do`, `In Progress`, `In Review`, `Done`.
+  * **Entonces** visualizo al menos 4 columnas fijas: `Pendiente` (`ToDo`), `En curso` (`InProgress`), `En revisión` (`InReview`) y `Completada` (`Done`).
 * **CA 1.2: Transición exitosa (Drag & Drop).**
-  * **Dado** que tengo una tarea en `To Do`
-  * **Cuando** la arrastro y la suelto en la columna `In Progress`
+  * **Dado** que tengo una tarea en `Pendiente` (`ToDo`)
+  * **Cuando** la arrastro y la suelto en la columna `En curso` (`InProgress`)
   * **Entonces** la tarjeta se queda visualmente en la nueva columna de forma instantánea
   * **Y** el sistema envía una petición asíncrona al backend para actualizar la base de datos.
 
@@ -48,7 +52,7 @@ El Tablero Kanban es el núcleo operativo de Mycroft para el seguimiento del flu
   * **Entonces** la tarjeta regresa automáticamente y de forma animada a su columna original
   * **Y** se muestra un Toast de error explicando el motivo.
 * **CA 2.2: Regla de Bloqueo (Caja Blanca).**
-  * **Dado** que intento arrastrar una tarea a la columna `Blocked`
+  * **Dado** que intento arrastrar una tarea a la columna `Bloqueada` (`Blocked`)
   * **Cuando** el sistema detecta la transición
   * **Entonces** se despliega un modal obligatorio solicitando el "Motivo del bloqueo" antes de confirmar el movimiento en BD.
 

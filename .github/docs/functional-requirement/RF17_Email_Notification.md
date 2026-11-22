@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Diferido.** RF17 permanece fuera del MVP. No se configuran SMTP, proveedor de correo ni envío de notificaciones.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este requisito describe una capacidad futura para notificar cambios críticos en tareas mediante procesamiento asíncrono. **Está diferido y fuera del MVP actual**: Mycroft no envía correo, no requiere dominio propio ni configura SMTP o un proveedor de email. Su implementación requiere una decisión y aprobación posterior del PO.

@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Parcial y no certificado.** La web está publicada en Azure Container Apps por decisión de coste; SQL Server permanece en pausa hasta que una solicitud requiere datos y la primera solicitud inicia su reanudación. No se aporta evidencia de uptime 99.9%, backups diarios con retención de 30 días, recuperación ante desastre ni zero-downtime.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este requisito define la robustez operativa de Mycroft. Dado que el sistema gestiona datos legales (imputación de horas) y operativos (Kanban), la plataforma debe comportarse como un servicio "Always On". La infraestructura debe ser capaz de auto-repararse y desplegar nuevas versiones sin afectar a la experiencia del usuario.

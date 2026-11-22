@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Implementado en el alcance vigente del MVP.** La gestión básica de proyectos se centra en el nombre y respeta organización y permisos. Presupuestos, miembros y asociación de cliente están explícitamente fuera del MVP actual.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 En el alcance vigente del MVP, esta funcionalidad permite a usuarios **Administrador** o **Project Manager** consultar, crear, renombrar y eliminar lógicamente proyectos de su organización. El único dato de negocio que se captura o edita para un proyecto es su nombre. Las vistas y operaciones respetan el aislamiento por `OrganizationId`.

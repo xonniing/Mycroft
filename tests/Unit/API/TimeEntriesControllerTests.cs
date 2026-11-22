@@ -21,7 +21,10 @@ public sealed class TimeEntriesControllerTests
         TimeEntryDto entry = new(Guid.NewGuid(), request.TaskId, DateTime.UtcNow.AddHours(-2), DateTime.UtcNow.AddHours(-1), 60, DateTime.UtcNow);
         Mock<ITimeTrackingService> timeTrackingService = new();
         timeTrackingService.Setup(service => service.CreateAsync(request, CancellationToken.None)).ReturnsAsync(entry);
-        TimeEntriesController controller = new(timeTrackingService.Object, Mock.Of<IDailyTimeSummaryService>());
+        TimeEntriesController controller = new(
+            timeTrackingService.Object,
+            Mock.Of<IDailyTimeSummaryService>(),
+            Mock.Of<IMonthlyTimeSummaryService>());
 
         ActionResult<TimeEntryDto> result = await controller.CreateAsync(request, CancellationToken.None);
 
@@ -35,7 +38,10 @@ public sealed class TimeEntriesControllerTests
         Mock<ITimeTrackingService> timeTrackingService = new();
         timeTrackingService.Setup(service => service.CreateAsync(request, CancellationToken.None))
             .ThrowsAsync(new DomainRuleException("Overlapping time entry."));
-        TimeEntriesController controller = new(timeTrackingService.Object, Mock.Of<IDailyTimeSummaryService>());
+        TimeEntriesController controller = new(
+            timeTrackingService.Object,
+            Mock.Of<IDailyTimeSummaryService>(),
+            Mock.Of<IMonthlyTimeSummaryService>());
 
         ActionResult<TimeEntryDto> result = await controller.CreateAsync(request, CancellationToken.None);
 
@@ -52,7 +58,10 @@ public sealed class TimeEntriesControllerTests
         Mock<ITimeTrackingService> timeTrackingService = new();
         timeTrackingService.Setup(service => service.CreateAsync(request, CancellationToken.None))
             .ThrowsAsync(new ValidationException([new ValidationFailure("StartTime", "Start time is required.")]));
-        TimeEntriesController controller = new(timeTrackingService.Object, Mock.Of<IDailyTimeSummaryService>());
+        TimeEntriesController controller = new(
+            timeTrackingService.Object,
+            Mock.Of<IDailyTimeSummaryService>(),
+            Mock.Of<IMonthlyTimeSummaryService>());
 
         ActionResult<TimeEntryDto> result = await controller.CreateAsync(request, CancellationToken.None);
 
@@ -66,5 +75,47 @@ public sealed class TimeEntriesControllerTests
     {
         typeof(TimeEntriesController).GetCustomAttributes(typeof(AuthorizeAttribute), inherit: true)
             .Should().NotBeEmpty();
+    }
+
+    [Fact]
+    public async Task GetMonthlySummaryAsync_ShouldReturnMonthlyRows()
+    {
+        MonthlyTimeSummaryDto[] summaries = [new(new DateOnly(2026, 11, 1), 120, false)];
+        Mock<IMonthlyTimeSummaryService> monthlyTimeSummaryService = new();
+        monthlyTimeSummaryService.Setup(service => service.GetAsync(2026, 11, CancellationToken.None))
+            .ReturnsAsync(summaries);
+        TimeEntriesController controller = new(
+            Mock.Of<ITimeTrackingService>(),
+            Mock.Of<IDailyTimeSummaryService>(),
+            monthlyTimeSummaryService.Object);
+
+        ActionResult<IReadOnlyList<MonthlyTimeSummaryDto>> result = await controller.GetMonthlySummaryAsync(
+            2026,
+            11,
+            CancellationToken.None);
+
+        result.Result.Should().BeOfType<OkObjectResult>().Which.Value.Should().BeSameAs(summaries);
+    }
+
+    [Fact]
+    public async Task GetMonthlySummaryAsync_ShouldMapInvalidMonthToBadRequest()
+    {
+        Mock<IMonthlyTimeSummaryService> monthlyTimeSummaryService = new();
+        monthlyTimeSummaryService.Setup(service => service.GetAsync(2026, 13, CancellationToken.None))
+            .ThrowsAsync(new ArgumentOutOfRangeException("month", "The month must be between 1 and 12."));
+        TimeEntriesController controller = new(
+            Mock.Of<ITimeTrackingService>(),
+            Mock.Of<IDailyTimeSummaryService>(),
+            monthlyTimeSummaryService.Object);
+
+        ActionResult<IReadOnlyList<MonthlyTimeSummaryDto>> result = await controller.GetMonthlySummaryAsync(
+            2026,
+            13,
+            CancellationToken.None);
+
+        ProblemDetails problem = result.Result.Should().BeOfType<BadRequestObjectResult>()
+            .Which.Value.Should().BeOfType<ProblemDetails>().Subject;
+        problem.Status.Should().Be(400);
+        monthlyTimeSummaryService.Verify(service => service.GetAsync(2026, 13, CancellationToken.None), Times.Once);
     }
 }

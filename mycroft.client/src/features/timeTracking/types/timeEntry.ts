@@ -56,3 +56,9 @@ export interface DailyTimeSummary {
     absence: UserAbsence | null;
     entries: DailyTimeEntry[];
 }
+
+export interface MonthlyTimeSummary {
+    localDate: string;
+    totalMinutes: number;
+    isJustified: boolean;
+}

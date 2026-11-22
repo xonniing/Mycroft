@@ -40,6 +40,22 @@ internal sealed class TimeTrackingReadRepository(IDbConnectionFactory connection
             AND absence.StartDate <= @LocalDate
             AND absence.EndDate >= @LocalDate;
         """;
+    private const string GET_MONTHLY_READ_MODEL_SQL = """
+        SELECT entry.StartTime, entry.EndTime
+        FROM TimeEntries AS entry
+        WHERE entry.UserId = @UserId
+            AND entry.OrganizationId = @OrganizationId
+            AND entry.StartTime < @PeriodEndUtc
+            AND entry.EndTime > @PeriodStartUtc
+        ORDER BY entry.StartTime ASC, entry.Id ASC;
+
+        SELECT absence.StartDate, absence.EndDate
+        FROM UserAbsence AS absence
+        WHERE absence.UserId = @UserId
+            AND absence.OrganizationId = @OrganizationId
+            AND absence.StartDate <= @PeriodEndLocal
+            AND absence.EndDate >= @PeriodStartLocal;
+        """;
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<DailyTimeEntryDto>> GetEntriesIntersectingAsync(
@@ -92,5 +108,44 @@ internal sealed class TimeTrackingReadRepository(IDbConnectionFactory connection
                 DateOnly.FromDateTime(row.EndDate),
                 (AbsenceType)row.AbsenceType,
                 DateTime.SpecifyKind(row.CreatedAt, DateTimeKind.Utc));
+    }
+
+    /// <inheritdoc />
+    public async Task<MonthlyTimeTrackingReadModel> GetMonthlyReadModelAsync(
+        Guid userId,
+        Guid organizationId,
+        DateTime periodStartUtc,
+        DateTime periodEndUtc,
+        DateOnly periodStartLocal,
+        DateOnly periodEndLocal,
+        CancellationToken cancellationToken = default)
+    {
+        await using DbConnection connection = connectionFactory.CreateConnection();
+        using SqlMapper.GridReader results = await connection.QueryMultipleAsync(
+            new CommandDefinition(
+                GET_MONTHLY_READ_MODEL_SQL,
+                new
+                {
+                    UserId = userId,
+                    OrganizationId = organizationId,
+                    PeriodStartUtc = periodStartUtc,
+                    PeriodEndUtc = periodEndUtc,
+                    PeriodStartLocal = periodStartLocal,
+                    PeriodEndLocal = periodEndLocal
+                },
+                cancellationToken: cancellationToken));
+
+        IEnumerable<MonthlyTimeTrackingIntervalReadRow> intervalRows = await results
+            .ReadAsync<MonthlyTimeTrackingIntervalReadRow>();
+        IEnumerable<MonthlyTimeTrackingAbsenceReadRow> absenceRows = await results
+            .ReadAsync<MonthlyTimeTrackingAbsenceReadRow>();
+
+        return new MonthlyTimeTrackingReadModel(
+            intervalRows.Select(row => new TimeTrackingInterval(
+                DateTime.SpecifyKind(row.StartTime, DateTimeKind.Utc),
+                DateTime.SpecifyKind(row.EndTime, DateTimeKind.Utc))).AsList(),
+            absenceRows.Select(row => new TimeTrackingAbsenceRange(
+                DateOnly.FromDateTime(row.StartDate),
+                DateOnly.FromDateTime(row.EndDate))).AsList());
     }
 }

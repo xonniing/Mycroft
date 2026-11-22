@@ -3,7 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { useTimeTracking } from '../hooks/useTimeTracking';
 import { TimeTrackingApiError } from '../services/timeTrackingApi';
-import type { CreateTimeEntryRequest, CreateUserAbsenceRequest, DailyTimeSummary } from '../types/timeEntry';
+import type {
+    CreateTimeEntryRequest,
+    CreateUserAbsenceRequest,
+    DailyTimeSummary,
+    MonthlyTimeSummary,
+} from '../types/timeEntry';
 import { TimeTrackingPage } from './TimeTrackingPage';
 
 const mocks = vi.hoisted(() => ({ useTimeTracking: vi.fn() }));
@@ -21,6 +26,9 @@ interface TrackingOverrides {
     dailySummaryPending?: boolean;
     dailySummaryError?: Error | null;
     summary?: DailyTimeSummary;
+    monthlySummaryPending?: boolean;
+    monthlySummaryError?: Error | null;
+    monthlySummaries?: MonthlyTimeSummary[];
     createTimeEntry?: (request: CreateTimeEntryRequest) => Promise<unknown>;
     createAbsence?: (request: CreateUserAbsenceRequest) => Promise<unknown>;
 }
@@ -41,17 +49,14 @@ function configureTracking(overrides: TrackingOverrides = {}) {
             isPending: false,
             refetch: vi.fn(),
         },
-        dailySummaryQuery: {
-            data: overrides.summary ?? {
-                localDate: '2026-11-23',
-                totalMinutes: 0,
-                isJustified: false,
-                absence: null,
-                entries: [],
-            },
-            isError: overrides.dailySummaryError !== undefined,
-            error: overrides.dailySummaryError ?? null,
-            isPending: overrides.dailySummaryPending ?? false,
+        monthlySummaryQuery: {
+            data: overrides.monthlySummaries ?? [
+                { localDate: '2026-11-20', totalMinutes: 120, isJustified: false },
+                { localDate: '2026-11-23', totalMinutes: 0, isJustified: false },
+            ],
+            isError: overrides.monthlySummaryError !== undefined,
+            error: overrides.monthlySummaryError ?? null,
+            isPending: overrides.monthlySummaryPending ?? false,
             refetch: vi.fn(),
         },
         createTimeEntryMutation: { mutateAsync: createTimeEntry, isPending: false },
@@ -67,37 +72,43 @@ describe('TimeTrackingPage', () => {
         configureTracking();
     });
 
-    it('uses the server time zone and instant for date and datetime limits', () => {
+    it('uses the server local month and time context for date and time limits', async () => {
+        const user = userEvent.setup();
         render(<TimeTrackingPage />);
 
-        expect(screen.getByLabelText('Día del resumen')).toHaveValue('2026-11-23');
-        expect(screen.getByLabelText('Día del resumen')).toHaveAttribute('max', '2026-11-23');
-        expect(screen.getByLabelText('Inicio')).toHaveAttribute('max', '2026-11-23T00:30');
+        expect(screen.getByRole('heading', { name: /noviembre de 2026/i })).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Nueva imputación' }));
+
+        expect(screen.getByLabelText('Fecha de inicio')).toHaveAttribute('max', '2026-11-23');
+        expect(screen.getByLabelText('Fecha de fin')).toHaveAttribute('max', '2026-11-23');
+        expect(screen.getByLabelText('Hora de inicio')).not.toHaveAttribute('max');
+        expect(screen.getByLabelText('Hora de fin')).not.toHaveAttribute('max');
+        fireEvent.change(screen.getByLabelText('Fecha de inicio'), { target: { value: '2026-11-23' } });
+        fireEvent.change(screen.getByLabelText('Fecha de fin'), { target: { value: '2026-11-23' } });
+        expect(screen.getByLabelText('Hora de inicio')).toHaveAttribute('max', '00:30');
+        expect(screen.getByLabelText('Hora de fin')).toHaveAttribute('max', '00:30');
+        fireEvent.change(screen.getByLabelText('Fecha de inicio'), { target: { value: '2026-11-20' } });
+        expect(screen.getByLabelText('Hora de inicio')).not.toHaveAttribute('max');
         expect(screen.getByText('Zona horaria: Pacific/Auckland')).toBeInTheDocument();
-        expect(screen.getByText('No hay imputaciones para este día.')).toBeInTheDocument();
     });
 
     it('uses the green threshold through eight hours and orange above it', () => {
-        const summary = {
-            localDate: '2026-11-23',
-            totalMinutes: 480,
-            isJustified: false,
-            absence: null,
-            entries: [],
-        } satisfies DailyTimeSummary;
+        const summaries: MonthlyTimeSummary[] = [
+            { localDate: '2026-11-23', totalMinutes: 480, isJustified: false },
+        ];
         const { rerender } = render(<TimeTrackingPage />);
-        configureTracking({ summary });
+        configureTracking({ monthlySummaries: summaries });
         rerender(<TimeTrackingPage />);
 
-        expect(screen.getByText('Hasta 8 h')).toHaveClass('daily-summary__status--green');
+        expect(screen.getByText('≤ 8 h')).toHaveClass('monthly-tracking__status--green');
 
-        configureTracking({ summary: { ...summary, totalMinutes: 481 } });
+        configureTracking({ monthlySummaries: [{ ...summaries[0], totalMinutes: 481 }] });
         rerender(<TimeTrackingPage />);
 
-        expect(screen.getByText('Más de 8 h')).toHaveClass('daily-summary__status--orange');
+        expect(screen.getByText('> 8 h')).toHaveClass('monthly-tracking__status--orange');
     });
 
-    it('marks an absence as justification and disables time entry controls', () => {
+    it('marks an absence as justification and disables the time entry action', () => {
         configureTracking({
             summary: {
                 localDate: '2026-11-23',
@@ -112,29 +123,27 @@ describe('TimeTrackingPage', () => {
                 },
                 entries: [],
             },
+            monthlySummaries: [{ localDate: '2026-11-23', totalMinutes: 30, isJustified: true }],
         });
 
         render(<TimeTrackingPage />);
 
-        expect(screen.getByText('Día justificado · Vacaciones')).toBeInTheDocument();
+        expect(screen.getByText('Justif.')).toHaveAttribute('title', 'Día justificado');
         expect(screen.getByText('Este día está cubierto por una ausencia y no admite imputaciones.')).toBeInTheDocument();
-        expect(screen.getByLabelText('Tarea')).toBeDisabled();
-        expect(screen.getByLabelText('Inicio')).toBeDisabled();
-        expect(screen.getByLabelText('Fin')).toBeDisabled();
-        expect(screen.getByRole('button', { name: 'Registrar imputación' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Nueva imputación' })).toBeDisabled();
         expect(screen.queryByLabelText(/diagnóstico|detalle médico/i)).not.toBeInTheDocument();
     });
 
-    it('shows loading and query error states accessibly', () => {
-        configureTracking({ dailySummaryPending: true });
+    it('shows monthly loading and query error states accessibly', () => {
+        configureTracking({ monthlySummaryPending: true });
         const { rerender } = render(<TimeTrackingPage />);
 
-        expect(screen.getByRole('status')).toHaveTextContent('Cargando resumen');
+        expect(screen.getByRole('status')).toHaveTextContent('Cargando resumen mensual');
 
-        configureTracking({ dailySummaryError: new Error('No se pudo cargar el resumen diario.') });
+        configureTracking({ monthlySummaryError: new Error('No se pudo cargar el resumen mensual.') });
         rerender(<TimeTrackingPage />);
 
-        expect(screen.getByRole('alert')).toHaveTextContent('No se pudo cargar el resumen diario.');
+        expect(screen.getByRole('alert')).toHaveTextContent('No se pudo cargar el resumen mensual.');
     });
 
     it.each([
@@ -149,9 +158,12 @@ describe('TimeTrackingPage', () => {
         });
         render(<TimeTrackingPage />);
 
+        await user.click(screen.getByRole('button', { name: 'Nueva imputación' }));
         await user.selectOptions(screen.getByLabelText('Tarea'), taskId);
-        fireEvent.change(screen.getByLabelText('Inicio'), { target: { value: '2026-11-20T09:00' } });
-        fireEvent.change(screen.getByLabelText('Fin'), { target: { value: '2026-11-20T10:00' } });
+        fireEvent.change(screen.getByLabelText('Fecha de inicio'), { target: { value: '2026-11-20' } });
+        fireEvent.change(screen.getByLabelText('Hora de inicio'), { target: { value: '09:00' } });
+        fireEvent.change(screen.getByLabelText('Fecha de fin'), { target: { value: '2026-11-20' } });
+        fireEvent.change(screen.getByLabelText('Hora de fin'), { target: { value: '10:00' } });
         await user.click(screen.getByRole('button', { name: 'Registrar imputación' }));
 
         expect(await screen.findByRole('alert')).toHaveTextContent(message);
@@ -167,21 +179,26 @@ describe('TimeTrackingPage', () => {
         const { createTimeEntry } = configureTracking();
         render(<TimeTrackingPage />);
 
+        await user.click(screen.getByRole('button', { name: 'Nueva imputación' }));
         await user.selectOptions(screen.getByLabelText('Tarea'), taskId);
-        fireEvent.change(screen.getByLabelText('Inicio'), { target: { value: '2026-11-20T09:00' } });
-        fireEvent.change(screen.getByLabelText('Fin'), { target: { value: '2026-11-20T10:00' } });
+        fireEvent.change(screen.getByLabelText('Fecha de inicio'), { target: { value: '2026-11-20' } });
+        fireEvent.change(screen.getByLabelText('Hora de inicio'), { target: { value: '09:00' } });
+        fireEvent.change(screen.getByLabelText('Fecha de fin'), { target: { value: '2026-11-20' } });
+        fireEvent.change(screen.getByLabelText('Hora de fin'), { target: { value: '10:00' } });
         await user.click(screen.getByRole('button', { name: 'Registrar imputación' }));
 
         expect(await screen.findByText('Imputación registrada.')).toBeInTheDocument();
         expect(createTimeEntry).toHaveBeenCalledTimes(1);
-        expect(mocks.useTimeTracking).toHaveBeenLastCalledWith('2026-11-20');
+        expect(mocks.useTimeTracking).toHaveBeenLastCalledWith('2026-11-20', undefined);
     });
 
-    it('submits inclusive absence dates without actor or medical fields', async () => {
+    it('opens the absence modal and submits inclusive dates without actor or medical fields', async () => {
         const user = userEvent.setup();
         const { createAbsence } = configureTracking();
         render(<TimeTrackingPage />);
 
+        await user.click(screen.getByRole('button', { name: 'Nueva ausencia' }));
+        expect(screen.getByRole('dialog', { name: 'Nueva ausencia' })).toBeInTheDocument();
         await user.selectOptions(screen.getByLabelText('Tipo'), 'SickLeave');
         fireEvent.change(screen.getByLabelText('Desde'), { target: { value: '2026-11-24' } });
         fireEvent.change(screen.getByLabelText('Hasta'), { target: { value: '2026-11-26' } });
@@ -193,5 +210,70 @@ describe('TimeTrackingPage', () => {
             absenceType: 'SickLeave',
         }));
         expect(await screen.findByText('Ausencia registrada.')).toBeInTheDocument();
+    });
+
+    it('combines separate date and time values as wall-times across midnight', async () => {
+        const user = userEvent.setup();
+        const { createTimeEntry } = configureTracking();
+        render(<TimeTrackingPage />);
+
+        await user.click(screen.getByRole('button', { name: 'Nueva imputación' }));
+        await user.selectOptions(screen.getByLabelText('Tarea'), taskId);
+        fireEvent.change(screen.getByLabelText('Fecha de inicio'), { target: { value: '2026-11-20' } });
+        fireEvent.change(screen.getByLabelText('Hora de inicio'), { target: { value: '23:30' } });
+        fireEvent.change(screen.getByLabelText('Fecha de fin'), { target: { value: '2026-11-21' } });
+        fireEvent.change(screen.getByLabelText('Hora de fin'), { target: { value: '01:15' } });
+        await user.click(screen.getByRole('button', { name: 'Registrar imputación' }));
+
+        await waitFor(() => expect(createTimeEntry).toHaveBeenCalledWith({
+            taskId,
+            startTime: '2026-11-20T23:30',
+            endTime: '2026-11-21T01:15',
+        }));
+    });
+
+    it('selects a date before opening the entry modal and disables future days', async () => {
+        const user = userEvent.setup();
+        render(<TimeTrackingPage />);
+
+        const selectedDay = screen.getByRole('button', { name: /2026-11-20/ });
+        await user.click(selectedDay);
+
+        expect(selectedDay).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: '2026-11-24, fecha futura no disponible' })).toBeDisabled();
+
+        await user.click(screen.getByRole('button', { name: 'Nueva imputación' }));
+
+        expect(screen.getByRole('dialog', { name: 'Nueva imputación' })).toBeInTheDocument();
+        expect(screen.getByLabelText('Fecha de inicio')).toHaveValue('2026-11-20');
+        expect(screen.getByLabelText('Hora de inicio')).toHaveValue('');
+        expect(screen.getByLabelText('Fecha de fin')).toHaveValue('');
+    });
+
+    it('navigates to previous months and never advances beyond the current month', async () => {
+        const user = userEvent.setup();
+        render(<TimeTrackingPage />);
+
+        await user.click(screen.getByRole('button', { name: 'Mes anterior' }));
+        expect(screen.getByRole('heading', { name: /octubre de 2026/i })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Mes siguiente' })).toBeEnabled();
+
+        await user.click(screen.getByRole('button', { name: 'Mes siguiente' }));
+        expect(screen.getByRole('heading', { name: /noviembre de 2026/i })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Mes siguiente' })).toBeDisabled();
+        expect(mocks.useTimeTracking).toHaveBeenLastCalledWith('', undefined);
+    });
+
+    it('closes the active dialog with Escape without opening the other workflow', async () => {
+        const user = userEvent.setup();
+        render(<TimeTrackingPage />);
+
+        await user.click(screen.getByRole('button', { name: 'Nueva imputación' }));
+        expect(screen.getByRole('dialog', { name: 'Nueva imputación' })).toBeInTheDocument();
+        await user.keyboard('{Escape}');
+
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(screen.queryByLabelText('Tipo')).not.toBeInTheDocument();
     });
 });

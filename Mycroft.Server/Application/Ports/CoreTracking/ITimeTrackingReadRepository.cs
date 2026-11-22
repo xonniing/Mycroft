@@ -22,4 +22,16 @@ public interface ITimeTrackingReadRepository
         Guid organizationId,
         DateOnly localDate,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Reads the time intervals and absence date ranges intersecting a local calendar period.
+    /// </summary>
+    Task<MonthlyTimeTrackingReadModel> GetMonthlyReadModelAsync(
+        Guid userId,
+        Guid organizationId,
+        DateTime periodStartUtc,
+        DateTime periodEndUtc,
+        DateOnly periodStartLocal,
+        DateOnly periodEndLocal,
+        CancellationToken cancellationToken = default);
 }

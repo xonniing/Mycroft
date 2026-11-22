@@ -33,6 +33,7 @@ public static class DependencyInjection
         services.AddScoped<ITimeTrackingService, TimeTrackingService>();
         services.AddScoped<IUserAbsenceService, UserAbsenceService>();
         services.AddScoped<IDailyTimeSummaryService, DailyTimeSummaryService>();
+        services.AddScoped<IMonthlyTimeSummaryService, MonthlyTimeSummaryService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<ICalendarService, CalendarService>();
         services.AddScoped<ITaskService, TaskService>();

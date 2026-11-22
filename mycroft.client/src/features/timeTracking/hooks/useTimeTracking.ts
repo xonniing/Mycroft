@@ -6,7 +6,7 @@ import { timeTrackingApi } from '../services/timeTrackingApi';
 const TIME_TRACKING_QUERY_KEY = ['time-tracking'] as const;
 
 /** Loads time tracking data and exposes mutations for the authenticated session. */
-export function useTimeTracking(localDate: string) {
+export function useTimeTracking(localDate: string, selectedMonth?: string) {
     const { accessToken } = useAuthSession();
     const queryClient = useQueryClient();
 
@@ -20,6 +20,7 @@ export function useTimeTracking(localDate: string) {
             ? ''
             : formatDateInTimeZone(timeContextQuery.data.serverNowUtc, timeContextQuery.data.timeZoneId)
     );
+            const effectiveMonth = selectedMonth || effectiveLocalDate.slice(0, 7);
 
     const eligibleTasksQuery = useQuery({
         queryKey: [...TIME_TRACKING_QUERY_KEY, 'tasks', accessToken],
@@ -27,13 +28,16 @@ export function useTimeTracking(localDate: string) {
         enabled: accessToken !== null,
     });
 
-    const dailySummaryQuery = useQuery({
-        queryKey: [...TIME_TRACKING_QUERY_KEY, 'daily', accessToken, effectiveLocalDate],
-        queryFn: ({ signal }) => requireToken(
-            accessToken,
-            token => timeTrackingApi.getDailySummary(token, effectiveLocalDate, signal),
-        ),
-        enabled: accessToken !== null && effectiveLocalDate !== '',
+    const monthlySummaryQuery = useQuery({
+        queryKey: [...TIME_TRACKING_QUERY_KEY, 'monthly', accessToken, effectiveMonth],
+        queryFn: ({ signal }) => {
+            const [year, month] = effectiveMonth.split('-').map(Number);
+            return requireToken(
+                accessToken,
+                token => timeTrackingApi.getMonthlySummary(token, year, month, signal),
+            );
+        },
+        enabled: accessToken !== null && /^\d{4}-\d{2}$/.test(effectiveMonth),
     });
 
     const createTimeEntryMutation = useMutation({
@@ -42,7 +46,9 @@ export function useTimeTracking(localDate: string) {
             token => timeTrackingApi.createTimeEntry(token, body),
         ),
         onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: [...TIME_TRACKING_QUERY_KEY, 'daily'] });
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: [...TIME_TRACKING_QUERY_KEY, 'monthly'] }),
+            ]);
         },
     });
 
@@ -52,14 +58,16 @@ export function useTimeTracking(localDate: string) {
             token => timeTrackingApi.createAbsence(token, body),
         ),
         onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: [...TIME_TRACKING_QUERY_KEY, 'daily'] });
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: [...TIME_TRACKING_QUERY_KEY, 'monthly'] }),
+            ]);
         },
     });
 
     return {
         timeContextQuery,
         eligibleTasksQuery,
-        dailySummaryQuery,
+        monthlySummaryQuery,
         createTimeEntryMutation,
         createAbsenceMutation,
     };

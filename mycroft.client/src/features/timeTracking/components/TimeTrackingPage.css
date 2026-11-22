@@ -132,6 +132,29 @@
     text-align: right;
 }
 
+.time-tracking-form__field--task,
+.time-tracking-form > .time-tracking-message {
+    grid-column: 1 / -1;
+}
+
+.time-tracking-form__interval {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    border: 0;
+    padding: 0;
+}
+
+.time-tracking-form__interval legend {
+    grid-column: 1 / -1;
+    padding: 0 0 6px;
+    color: var(--tracking-ink);
+    font-size: 13px;
+    font-weight: 700;
+}
+
 .time-tracking-button {
     min-height: 42px;
     border: 1px solid var(--tracking-blue);
@@ -283,6 +306,236 @@
     white-space: nowrap;
 }
 
+.time-tracking-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.monthly-tracking {
+    min-width: 0;
+}
+
+.monthly-tracking__header {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.monthly-tracking__header h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 650;
+    text-transform: capitalize;
+}
+
+.monthly-tracking__navigation {
+    display: flex;
+    gap: 8px;
+}
+
+.monthly-tracking__nav-button {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--tracking-line);
+    border-radius: 4px;
+    color: var(--tracking-ink);
+    background: var(--tracking-paper);
+    font: inherit;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+    place-items: center;
+}
+
+.monthly-tracking__nav-button:focus-visible,
+.monthly-tracking__day:focus-visible {
+    outline: 2px solid var(--tracking-blue);
+    outline-offset: 2px;
+}
+
+.monthly-tracking__nav-button:disabled {
+    color: var(--tracking-muted);
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.monthly-tracking__calendar {
+    min-width: 0;
+}
+
+.monthly-tracking__week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.monthly-tracking__week--head {
+    border-bottom: 1px solid var(--tracking-line);
+}
+
+.monthly-tracking__weekday {
+    padding: 10px 6px;
+    color: var(--tracking-muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.monthly-tracking__weekday abbr {
+    text-decoration: none;
+}
+
+.monthly-tracking__cell {
+    min-width: 0;
+    min-height: 112px;
+    border-right: 1px solid var(--tracking-line);
+    border-bottom: 1px solid var(--tracking-line);
+}
+
+.monthly-tracking__cell:nth-child(7n + 1) {
+    border-left: 1px solid var(--tracking-line);
+}
+
+.monthly-tracking__day {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 112px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    border: 0;
+    padding: 9px;
+    color: var(--tracking-ink);
+    background: var(--tracking-paper);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.monthly-tracking__day:hover:not(:disabled) {
+    background: var(--tracking-blue-soft);
+}
+
+.monthly-tracking__day--selected {
+    box-shadow: inset 0 0 0 2px var(--tracking-blue);
+}
+
+.monthly-tracking__day--future {
+    color: #9aa5b3;
+    background: #f5f7fa;
+    cursor: not-allowed;
+}
+
+.monthly-tracking__day-number {
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.monthly-tracking__total {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.monthly-tracking__status {
+    border-radius: 3px;
+    padding: 2px 5px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.monthly-tracking__status--green {
+    color: #245c3e;
+    background: #e4f2e8;
+}
+
+.monthly-tracking__status--orange {
+    color: #8a4c13;
+    background: #fff0dc;
+}
+
+.monthly-tracking__justified {
+    color: #70520e;
+    font-size: 11px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.monthly-tracking-modal-overlay {
+    position: fixed;
+    z-index: 30;
+    inset: 0;
+    display: grid;
+    overflow-y: auto;
+    align-items: center;
+    justify-items: center;
+    padding: 16px;
+    background: rgba(36, 54, 77, 0.42);
+}
+
+.monthly-tracking-modal {
+    width: min(100%, 680px);
+    max-height: calc(100svh - 32px);
+    overflow-y: auto;
+    border: 1px solid var(--tracking-line);
+    border-radius: 6px;
+    padding: 24px;
+    color: var(--tracking-ink);
+    background: var(--tracking-paper);
+    box-shadow: 0 18px 54px rgba(43, 71, 113, 0.2);
+    animation: monthly-tracking-enter 180ms ease-out both;
+}
+
+.monthly-tracking-modal:focus {
+    outline: none;
+}
+
+.monthly-tracking-modal__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.monthly-tracking-modal__header h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 650;
+}
+
+.monthly-tracking-modal__close {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    border: 1px solid var(--tracking-line);
+    border-radius: 4px;
+    color: var(--tracking-ink);
+    background: var(--tracking-paper);
+    font: inherit;
+    font-size: 22px;
+    cursor: pointer;
+    place-items: center;
+}
+
+.monthly-tracking-modal__close:focus-visible {
+    outline: 3px solid var(--tracking-yellow);
+    outline-offset: 2px;
+}
+
+@keyframes monthly-tracking-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
 @media (max-width: 760px) {
     .time-tracking-page__header {
         align-items: stretch;
@@ -307,6 +560,10 @@
         grid-column: 1;
     }
 
+    .time-tracking-form__interval {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .daily-summary__entry {
         grid-template-columns: minmax(0, 1fr);
         gap: 5px 12px;
@@ -314,5 +571,37 @@
 
     .daily-summary__entry-task {
         grid-row: auto;
+    }
+
+    .monthly-tracking__cell,
+    .monthly-tracking__day {
+        min-height: 92px;
+    }
+
+    .monthly-tracking__day {
+        gap: 4px;
+        padding: 6px 4px;
+    }
+
+    .monthly-tracking__total {
+        font-size: 10px;
+    }
+
+    .monthly-tracking__status {
+        font-size: 9px;
+    }
+
+    .monthly-tracking__justified {
+        font-size: 9px;
+    }
+
+    .monthly-tracking-modal {
+        padding: 20px 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .monthly-tracking-modal {
+        animation: none;
     }
 }

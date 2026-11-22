@@ -2,6 +2,7 @@ import type {
     CreateTimeEntryRequest,
     CreateUserAbsenceRequest,
     DailyTimeSummary,
+    MonthlyTimeSummary,
     TimeContext,
     TimeEntry,
     TrackingTask,
@@ -114,6 +115,23 @@ export const timeTrackingApi = {
             `${TIME_ENTRIES_PATH}/daily?${query.toString()}`,
             accessToken,
             'No se pudo cargar el resumen diario.',
+            {},
+            signal,
+        );
+    },
+
+    /** Gets the authenticated user's summary for a local calendar month. */
+    getMonthlySummary(
+        accessToken: string,
+        year: number,
+        month: number,
+        signal?: AbortSignal,
+    ): Promise<MonthlyTimeSummary[]> {
+        const query = new URLSearchParams({ year: String(year), month: String(month) });
+        return request(
+            `${TIME_ENTRIES_PATH}/monthly?${query.toString()}`,
+            accessToken,
+            'No se pudo cargar el resumen mensual.',
             {},
             signal,
         );

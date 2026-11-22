@@ -12,7 +12,8 @@ namespace Mycroft.Server.Controllers;
 [Route("api/v1/time-entries")]
 public sealed class TimeEntriesController(
     ITimeTrackingService timeTrackingService,
-    IDailyTimeSummaryService dailyTimeSummaryService) : ControllerBase
+    IDailyTimeSummaryService dailyTimeSummaryService,
+    IMonthlyTimeSummaryService monthlyTimeSummaryService) : ControllerBase
 {
     /// <summary>
     /// Gets the server time zone and current UTC instant.
@@ -109,6 +110,37 @@ public sealed class TimeEntriesController(
             {
                 Status = StatusCodes.Status400BadRequest,
                 Title = "Invalid local date",
+                Detail = exception.Message
+            });
+        }
+    }
+
+    /// <summary>
+    /// Gets the authenticated user's monthly summary for a local calendar month.
+    /// </summary>
+    [HttpGet("monthly")]
+    [ProducesResponseType(typeof(IReadOnlyList<MonthlyTimeSummaryDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<IReadOnlyList<MonthlyTimeSummaryDto>>> GetMonthlySummaryAsync(
+        [FromQuery] int year,
+        [FromQuery] int month,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            IReadOnlyList<MonthlyTimeSummaryDto> summary = await monthlyTimeSummaryService.GetAsync(
+                year,
+                month,
+                cancellationToken);
+            return Ok(summary);
+        }
+        catch (ArgumentOutOfRangeException exception)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Invalid local month",
                 Detail = exception.Message
             });
         }

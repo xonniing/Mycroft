@@ -27,15 +27,44 @@ describe('timeTrackingApi', () => {
         await timeTrackingApi.getTimeContext('session-token');
         await timeTrackingApi.getEligibleTasks('session-token');
         await timeTrackingApi.getDailySummary('session-token', '2026-11-23');
+        await timeTrackingApi.getMonthlySummary('session-token', 2026, 11);
 
         expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
             '/api/v1/time-entries/context',
             '/api/v1/time-entries/eligible-tasks',
             '/api/v1/time-entries/daily?date=2026-11-23',
+            '/api/v1/time-entries/monthly?year=2026&month=11',
         ]);
         for (const [, init] of fetchMock.mock.calls) {
             expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer session-token');
         }
+    });
+
+    it('sends the session token and abort signal for monthly summaries without actor or tenant IDs', async () => {
+        fetchMock.mockResolvedValue(createResponse(200, []));
+        const signal = new AbortController().signal;
+
+        await timeTrackingApi.getMonthlySummary('session-token', 2026, 11, signal);
+
+        expect(fetchMock).toHaveBeenCalledWith(
+            '/api/v1/time-entries/monthly?year=2026&month=11',
+            expect.objectContaining({ signal }),
+        );
+        const [, init] = fetchMock.mock.calls[0];
+        expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer session-token');
+        expect(String(init?.body ?? '')).not.toMatch(/UserId|OrganizationId/i);
+    });
+
+    it('preserves the monthly endpoint HTTP status and problem detail', async () => {
+        fetchMock.mockResolvedValue(createResponse(400, { detail: 'Future months cannot be queried.' }));
+
+        await expect(timeTrackingApi.getMonthlySummary('session-token', 2026, 12)).rejects.toEqual(
+            expect.objectContaining<Partial<TimeTrackingApiError>>({
+                name: 'TimeTrackingApiError',
+                statusCode: 400,
+                message: 'Future months cannot be queried.',
+            }),
+        );
     });
 
     it('sends wall-clock values unchanged and excludes actor and tenant from a time entry request', async () => {

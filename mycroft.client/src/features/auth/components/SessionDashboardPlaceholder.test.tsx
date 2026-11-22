@@ -48,7 +48,11 @@ describe('PrivateAppLayout', () => {
                 : path.endsWith('/time-entries/context')
                     ? { timeZoneId: 'UTC', serverNowUtc: '2026-11-22T12:00:00Z' }
                     : path.endsWith('/time-entries/eligible-tasks')
-                        ? []
+                        ? [{
+                            id: '11111111-1111-4111-8111-111111111111',
+                            title: 'Preparar informe',
+                            status: 'InProgress',
+                        }]
                         : path.includes('/time-entries/daily?')
                             ? {
                                 localDate: '2026-11-22',
@@ -57,6 +61,8 @@ describe('PrivateAppLayout', () => {
                                 absence: null,
                                 entries: [],
                             }
+                            : path.includes('/time-entries/monthly?')
+                                ? [{ localDate: '2026-11-22', totalMinutes: 0, isJustified: false }]
                             : [
                     {
                         actorUserId: '00000000-0000-4000-8000-000000000001',
@@ -162,15 +168,24 @@ describe('PrivateAppLayout', () => {
         expect(window.location.pathname).toBe('/calendar');
     });
 
-    it('shows functional time tracking in the authenticated shell', async () => {
+    it('shows the monthly grid and separate forms in the authenticated shell', async () => {
         const user = userEvent.setup();
         renderApp('/dashboard', true);
 
         await user.click(screen.getByRole('link', { name: 'Control horario' }));
 
         expect(await screen.findByRole('heading', { name: 'Control horario' })).toBeInTheDocument();
-        expect(await screen.findByRole('heading', { name: '0 h 00 min' })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: /noviembre de 2026/i })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /2026-11-22, 0 h 00 min/ })).toBeInTheDocument();
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Nueva imputación' }));
+        expect(screen.getByRole('dialog', { name: 'Nueva imputación' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { name: 'Registrar tiempo' })).toBeInTheDocument();
+        await user.keyboard('{Escape}');
+
+        await user.click(screen.getByRole('button', { name: 'Nueva ausencia' }));
+        expect(screen.getByRole('dialog', { name: 'Nueva ausencia' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { name: 'Registrar ausencia' })).toBeInTheDocument();
         expect(screen.queryByText('Próximamente')).not.toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Control horario' })).toHaveAttribute('aria-current', 'page');

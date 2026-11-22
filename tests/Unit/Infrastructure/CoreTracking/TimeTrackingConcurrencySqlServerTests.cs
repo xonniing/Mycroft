@@ -186,8 +186,8 @@ public sealed class TimeTrackingConcurrencySqlServerTests
                 migrationContext.TimeEntries.AddRange(
                     CreateEntry(eligibleEntryId, seedTask.Id, user.Id, user.OrganizationId, dayStartUtc.AddHours(-1), dayStartUtc.AddHours(1)),
                     CreateEntry(outsideEntryId, seedTask.Id, user.Id, user.OrganizationId, dayStartUtc.AddHours(-3), dayStartUtc.AddHours(-2)),
-                    CreateEntry(otherUserEntryId, seedTask.Id, sameOrganizationOtherUserId, user.OrganizationId, dayStartUtc.AddHours(2), dayStartUtc.AddHours(3)),
-                    CreateEntry(otherOrganizationEntryId, otherTaskId, otherUserId, otherOrganizationId, dayStartUtc.AddHours(2), dayStartUtc.AddHours(3)));
+                    CreateEntry(otherUserEntryId, seedTask.Id, sameOrganizationOtherUserId, user.OrganizationId, dayStartUtc.AddHours(1), dayStartUtc.AddHours(2)),
+                    CreateEntry(otherOrganizationEntryId, otherTaskId, otherUserId, otherOrganizationId, dayStartUtc.AddHours(1), dayStartUtc.AddHours(2)));
                 migrationContext.UserAbsences.AddRange(
                     UserAbsence.Create(
                         absenceId,
@@ -231,6 +231,18 @@ public sealed class TimeTrackingConcurrencySqlServerTests
                     dayStartUtc,
                     dayStartUtc.AddDays(1));
             entries.Should().ContainSingle().Which.Id.Should().Be(eligibleEntryId);
+
+            MonthlyTimeTrackingReadModel monthlyReadModel = await timeTrackingReadRepository.GetMonthlyReadModelAsync(
+                seedUserId,
+                seedOrganizationId,
+                dayStartUtc.AddDays(-1),
+                dayStartUtc.AddDays(2),
+                localDate.AddDays(-1),
+                localDate.AddDays(2));
+            monthlyReadModel.Entries.Should().ContainSingle().Which.Should().BeEquivalentTo(
+                new TimeTrackingInterval(dayStartUtc.AddHours(-1), dayStartUtc.AddHours(1)));
+            monthlyReadModel.Absences.Should().ContainSingle().Which.Should().BeEquivalentTo(
+                new TimeTrackingAbsenceRange(localDate, localDate.AddDays(1)));
 
             UserAbsenceDto? absenceOnFirstDate = await timeTrackingReadRepository.GetAbsenceForDateAsync(
                 seedUserId,

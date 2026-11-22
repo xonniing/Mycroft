@@ -33,6 +33,7 @@ jobs:
         env:
           MYCROFT_JWT_ACTIVE_PRIVATE_KEY_PEM: ${{ secrets.MYCROFT_JWT_ACTIVE_PRIVATE_KEY_PEM }}
           MYCROFT_CONNECTION_STRING: ${{ secrets.MYCROFT_CONNECTION_STRING }}
+          MYCROFT_TIME_ZONE_ID: ${{ vars.MYCROFT_TIME_ZONE_ID }}
           MYCROFT_JWT_ISSUER: ${{ vars.MYCROFT_JWT_ISSUER }}
           MYCROFT_JWT_AUDIENCE: ${{ vars.MYCROFT_JWT_AUDIENCE }}
           MYCROFT_JWT_ACTIVE_KEY_ID: ${{ vars.MYCROFT_JWT_ACTIVE_KEY_ID }}
@@ -44,6 +45,7 @@ jobs:
           : "${RESOURCE_GROUP:?Missing RESOURCE_GROUP}"
           : "${MYCROFT_JWT_ACTIVE_PRIVATE_KEY_PEM:?Missing GitHub secret MYCROFT_JWT_ACTIVE_PRIVATE_KEY_PEM}"
           : "${MYCROFT_CONNECTION_STRING:?Missing GitHub secret MYCROFT_CONNECTION_STRING}"
+          : "${MYCROFT_TIME_ZONE_ID:?Missing GitHub variable MYCROFT_TIME_ZONE_ID}"
           : "${MYCROFT_JWT_ISSUER:?Missing GitHub variable MYCROFT_JWT_ISSUER}"
           : "${MYCROFT_JWT_AUDIENCE:?Missing GitHub variable MYCROFT_JWT_AUDIENCE}"
           : "${MYCROFT_JWT_ACTIVE_KEY_ID:?Missing GitHub variable MYCROFT_JWT_ACTIVE_KEY_ID}"
@@ -191,12 +193,14 @@ jobs:
           MYCROFT_JWT_ISSUER: ${{ vars.MYCROFT_JWT_ISSUER }}
           MYCROFT_JWT_AUDIENCE: ${{ vars.MYCROFT_JWT_AUDIENCE }}
           MYCROFT_JWT_ACTIVE_KEY_ID: ${{ vars.MYCROFT_JWT_ACTIVE_KEY_ID }}
+          MYCROFT_TIME_ZONE_ID: ${{ vars.MYCROFT_TIME_ZONE_ID }}
         run: |
           set -euo pipefail
           : "${IMAGE_DIGEST:?Image digest was not produced}"
           : "${MYCROFT_JWT_ISSUER:?Missing GitHub variable MYCROFT_JWT_ISSUER}"
           : "${MYCROFT_JWT_AUDIENCE:?Missing GitHub variable MYCROFT_JWT_AUDIENCE}"
           : "${MYCROFT_JWT_ACTIVE_KEY_ID:?Missing GitHub variable MYCROFT_JWT_ACTIVE_KEY_ID}"
+          : "${MYCROFT_TIME_ZONE_ID:?Missing GitHub variable MYCROFT_TIME_ZONE_ID}"
 
           image_ref="$ACR_NAME.azurecr.io/$IMAGE_NAME@$IMAGE_DIGEST"
           revision_suffix="run-${GITHUB_RUN_ID}"
@@ -211,6 +215,7 @@ jobs:
               "Authentication__Jwt__Issuer=$MYCROFT_JWT_ISSUER" \
               "Authentication__Jwt__Audience=$MYCROFT_JWT_AUDIENCE" \
               "Authentication__Jwt__ActiveKeyId=$MYCROFT_JWT_ACTIVE_KEY_ID" \
+              "TimeTracking__TimeZoneId=$MYCROFT_TIME_ZONE_ID" \
               Authentication__Jwt__ActivePrivateKeyPem=secretref:jwt-active-private-key \
               ConnectionStrings__DefaultConnection=secretref:sql-default-connection \
             --output none

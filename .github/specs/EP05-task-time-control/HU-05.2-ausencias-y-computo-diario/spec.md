@@ -56,7 +56,7 @@
 - [ ] CA-6: La UI indica que una fecha cubierta por ausencia queda justificada. La HU no calcula saldo ni cumplimiento global de jornada.
 - [ ] CA-7: La interfaz conserva estados de carga, error y resultado, y refleja el rechazo de una imputación que toque una fecha ausente.
 - [ ] CA-8: La vista conserva `/time-tracking`, la sesión y el shell privado. Su identidad visual sigue la referencia vigente de Home pública indicada por RF11, sin alterar navegación, permisos ni flujos.
-- [ ] CA-9: Las lecturas y escrituras cumplen los objetivos generales de RNF02: menos de 300 ms para lecturas y menos de 600 ms para escrituras, dentro del alcance y condiciones de medición del sistema.
+- [ ] CA-9: Los endpoints de lectura y escritura de HU-05.2 cumplen, en cada una de tres ejecuciones consecutivas, el protocolo de carga definido en CA-12 de HU-05.1: p95 inferior a 300 ms por endpoint de lectura y a 600 ms por endpoint de escritura, con menos de 1 % de respuestas HTTP 5xx. Se usa el mismo runner Linux x64 dedicado, .NET 10, SQL Server 2022 y fixture semilla definido en HU-05.1; se conservan resultados por endpoint y ejecución como artefacto.
 - [ ] CA-10: Las consultas de lectura usan parámetros y no concatenan datos del usuario; el acceso se realiza por HTTPS conforme a RNF03.
 
 ### Mockups / Referencias Visuales
@@ -74,6 +74,8 @@
 > El alcance confirmado para EP05 es continuar el RF11 pendiente de HU-00.3; no se solicita un cronómetro de inicio/pausa/detención. Se conserva la codificación de color diaria de RF11: verde para totales ≤8 horas y naranja para totales >8 horas. Una imputación se divide por los días locales que intersecta. Para el resumen de cada día se suman primero las duraciones transcurridas exactas de todas sus porciones y se redondea hacia arriba una sola vez al minuto entero. Esto no cambia `DurationMinutes` persistido en TimeEntry, que continúa truncando fracciones conforme a RF11.
 >
 > Aclaración PO del 2026-11-22: la vista inicia en hoy, permite consultar fechas pasadas y bloquea fechas futuras. La HU muestra total diario, estado de color y justificación de ausencia; no calcula saldo, meta ni cumplimiento global de jornada. El solapamiento de rangos de ausencia se rechaza con `400 Bad Request` genérico.
+>
+> Aclaración PO del 2026-11-22: CA-9 comparte el protocolo reproducible de rendimiento definido en CA-12 de HU-05.1; se evalúan individualmente los endpoints de ambas HUs.
 >
 > RNF aplicables: RNF02 para latencia y segregación lectura/escritura; RNF03 para consultas parametrizadas, transporte HTTPS y registro de errores técnicos en el marco común del sistema. RNF01 establece disponibilidad, backup y despliegue a nivel de plataforma, sin criterios funcionales específicos añadidos a esta HU. RNF04 (Docker), RNF05 (Azure DevOps) y RNF06 (archivos) no aplican a este alcance de RF11.
 >

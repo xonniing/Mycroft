@@ -1,4 +1,5 @@
 using FluentValidation;
+using FluentValidation.Results;
 using Mycroft.Server.Application.Contracts.CoreTracking;
 using Mycroft.Server.Application.Ports.CoreTracking;
 using Mycroft.Server.Application.Services.Identity;
@@ -47,10 +48,14 @@ public sealed class TimeTrackingService(
             endTimeUtc,
             utcNow);
 
+        DateTime lastIncludedLocalEndTime = TimeZoneInfo.ConvertTimeFromUtc(
+            endTimeUtc.AddTicks(-1),
+            timeZoneProvider.TimeZone);
+
         await timeEntryRepository.AddAsync(
             timeEntry,
             DateOnly.FromDateTime(localStartTime),
-            DateOnly.FromDateTime(localEndTime),
+            DateOnly.FromDateTime(lastIncludedLocalEndTime),
             cancellationToken);
 
         return new TimeEntryDto(
@@ -83,7 +88,11 @@ public sealed class TimeTrackingService(
             || timeZoneProvider.TimeZone.IsAmbiguousTime(localTime))
         {
             throw new ValidationException(
-                $"{propertyName} is ambiguous or invalid in the configured time zone.");
+            [
+                new ValidationFailure(
+                    propertyName,
+                    $"{propertyName} is ambiguous or invalid in the configured time zone.")
+            ]);
         }
 
         return TimeZoneInfo.ConvertTimeToUtc(localTime, timeZoneProvider.TimeZone);

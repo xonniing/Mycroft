@@ -40,7 +40,7 @@
 ## Advertencias ⚠️
 
 ### Verificación de RNF
-- ⚠️ CA-12 hereda latencias `<300 ms` de lectura y `<600 ms` de escritura, pero ninguna tarea define condiciones o una medición reproducible del SLA.
+- ✅ CA-12 tiene protocolo reproducible aprobado por el PO y descompuesto en EP05-HU051-T09. La ejecución y cumplimiento de umbrales permanecen pendientes.
 - ⚠️ CA-13 cita HTTPS y parametrización; la parametrización aparece en T02, pero T03 no incluye un criterio de validación explícita de HTTPS. El HTTPS parece responsabilidad global del host/API.
 
 ### Contratos y pruebas

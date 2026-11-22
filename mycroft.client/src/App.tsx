@@ -3,7 +3,7 @@ import { RegistrationPage } from './features/auth/components/RegistrationPage';
 import { PublicHomePage } from './features/publicHome/components/PublicHomePage';
 import { CalendarPage } from './features/calendar/components/CalendarPage';
 import { DashboardHomePage } from './features/dashboard/components/DashboardHomePage';
-import { TimeTrackingPlaceholderPage } from './features/timeTracking/components/TimeTrackingPlaceholderPage';
+import { TimeTrackingPage } from './features/timeTracking/components/TimeTrackingPage';
 import { TaskHistoryPage } from './features/tasks/components/TaskHistoryPage';
 import { TaskTrashPage } from './features/tasks/components/TaskTrashPage';
 import { TasksPage } from './features/tasks/components/TasksPage';
@@ -38,7 +38,7 @@ function App() {
                     <Route path="/tasks/:taskId/history" element={<TaskHistoryPage />} />
                     <Route path="/projects" element={<ProjectManagementRoute />} />
                     <Route path="/calendar" element={<CalendarPage />} />
-                    <Route path="/time-tracking" element={<TimeTrackingPlaceholderPage />} />
+                    <Route path="/time-tracking" element={<TimeTrackingPage />} />
                     <Route path="/profile" element={<ProfilePage />} />
                 </Route>
                 <Route path="*" element={<Navigate to={isAuthenticated ? '/dashboard' : '/'} replace />} />

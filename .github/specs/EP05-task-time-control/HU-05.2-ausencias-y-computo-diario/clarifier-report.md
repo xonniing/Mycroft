@@ -35,7 +35,7 @@
 ## Advertencias ⚠️
 
 ### Verificación de RNF
-- ⚠️ CA-9 hereda los objetivos de latencia de RNF02, pero no hay tarea que defina carga/condiciones ni una comprobación reproducible del SLA.
+- ✅ CA-9 comparte el protocolo reproducible aprobado por el PO y descompuesto en EP05-HU051-T09. La ejecución y cumplimiento de umbrales permanecen pendientes.
 - ⚠️ CA-10 requiere HTTPS; las tasks verifican consulta parametrizada, pero no especifican una validación de HTTPS. Puede ser una responsabilidad global del host/API.
 
 ### Contratos y pruebas de borde

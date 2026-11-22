@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/Performance/">
+    <Project Path="tests/Performance/Mycroft.Server.PerformanceTests.csproj" />
+  </Folder>
   <Project Path="mycroft.client/mycroft.client.esproj">
     <Build />
     <Deploy />

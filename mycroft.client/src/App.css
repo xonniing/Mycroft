@@ -564,6 +564,13 @@ body:has(.private-app) {
     }
 }
 
+@media (width > 1366px) and (height > 768px) {
+    #root:has(.public-home),
+    #root:has(.private-app) {
+        width: 60%;
+    }
+}
+
 body:has(.auth-page) {
     min-width: 0;
     background: #fff;

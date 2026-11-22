@@ -30,6 +30,8 @@ public static class DependencyInjection
         services.AddScoped<IOwnProfileService, OwnProfileService>();
         services.AddScoped<ICommentService, CommentService>();
         services.AddScoped<IAttachmentService, AttachmentService>();
+        services.AddScoped<ITimeTrackingService, TimeTrackingService>();
+        services.AddScoped<IUserAbsenceService, UserAbsenceService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<ICalendarService, CalendarService>();
         services.AddScoped<ITaskService, TaskService>();
@@ -44,6 +46,8 @@ public static class DependencyInjection
         services.AddScoped<IValidator<UpdateOwnProfileRequest>, UpdateOwnProfileRequestValidator>();
         services.AddScoped<IValidator<CreateCommentRequest>, CreateCommentRequestValidator>();
         services.AddScoped<IValidator<UpdateCommentRequest>, UpdateCommentRequestValidator>();
+        services.AddScoped<IValidator<CreateTimeEntryRequest>, CreateTimeEntryRequestValidator>();
+        services.AddScoped<IValidator<CreateUserAbsenceRequest>, CreateUserAbsenceRequestValidator>();
         services.AddScoped<IValidator<UploadAttachmentRequest>, UploadAttachmentRequestValidator>();
         services.AddScoped<IValidator<CreateTaskRequest>, CreateTaskRequestValidator>();
         services.AddScoped<IValidator<UpdateTaskRequest>, UpdateTaskRequestValidator>();

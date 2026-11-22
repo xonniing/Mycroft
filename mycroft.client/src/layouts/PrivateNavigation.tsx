@@ -6,7 +6,7 @@ import './PrivateNavigation.css';
 const NAVIGATION_ITEMS = [
     { to: '/dashboard', label: 'Home', end: true },
     { to: '/tasks', label: 'Tareas', end: false },
-    { to: '/calendar', label: 'Calendario', end: true },
+    { to: '/calendar', label: 'Board', end: true },
     { to: '/time-tracking', label: 'Control horario', end: true },
 ] as const;
 

@@ -39,6 +39,19 @@ function renderNavigation(initialPath = '/dashboard', role: 1 | 2 | 3 | null = 1
 }
 
 describe('PrivateNavigation', () => {
+    it('shows Board and navigates to the calendar route', async () => {
+        const user = userEvent.setup();
+        renderNavigation();
+
+        const boardLink = screen.getByRole('link', { name: 'Board' });
+        expect(boardLink).toHaveAttribute('href', '/calendar');
+        expect(screen.queryByRole('link', { name: 'Calendario' })).not.toBeInTheDocument();
+
+        await user.click(boardLink);
+
+        expect(screen.getByTestId('location')).toHaveTextContent('/calendar');
+    });
+
     it('opens a menu with task and trash routes for regular users', async () => {
         const user = userEvent.setup();
         renderNavigation();

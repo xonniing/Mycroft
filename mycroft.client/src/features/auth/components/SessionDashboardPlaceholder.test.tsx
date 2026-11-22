@@ -157,13 +157,13 @@ describe('PrivateAppLayout', () => {
         const user = userEvent.setup();
         renderApp('/dashboard', true);
 
-        await user.click(screen.getByRole('link', { name: 'Calendario' }));
+        await user.click(screen.getByRole('link', { name: 'Board' }));
 
         expect(await screen.findByRole('heading', { name: 'Calendario' })).toBeInTheDocument();
         expect(screen.getByRole('region', { name: 'Tareas por fecha de vencimiento' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Nueva tarea' })).toBeInTheDocument();
         expect(screen.queryByText('Próximamente')).not.toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Calendario' })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByRole('link', { name: 'Board' })).toHaveAttribute('aria-current', 'page');
         expect(screen.getByRole('navigation', { name: 'Navegación principal' })).toBeInTheDocument();
         expect(window.location.pathname).toBe('/calendar');
     });

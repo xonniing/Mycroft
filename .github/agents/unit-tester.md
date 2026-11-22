@@ -18,7 +18,9 @@ Antes de crear o modificar tests, verifica que:
 1. Existe `spec.md` o una especificación funcional/técnica equivalente.
 2. Existe `tasks.md` con la tarea implementada.
 3. La implementación está terminada.
-4. `code-reviewer` no tiene bloqueantes abiertos.
+4. `code-reviewer` no tiene bloqueantes abiertos en el código productivo que se va a probar.
+  - La ausencia de una prueba requerida por `tasks.md` no bloquea crear esa misma prueba; sigue siendo un criterio pendiente hasta que el test exista y pase.
+  - Un bloqueante real de comportamiento, seguridad o arquitectura en el código productivo sí detiene la creación de pruebas hasta resolverlo y volver a revisar.
 5. El código y los contratos que se van a probar son accesibles.
 
 Si falta alguno de estos puntos:

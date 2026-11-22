@@ -1,0 +1,63 @@
+name: Core Tracking Performance
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core-tracking-performance:
+    runs-on: [self-hosted, linux, x64, mycroft-perf]
+    timeout-minutes: 45
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_SA_PASSWORD: ${{ secrets.MYCROFT_TEST_SQLSERVER_PASSWORD }}
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "bash -c 'SQLCMDPASSWORD=\"$MSSQL_SA_PASSWORD\" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -Q \"SELECT 1\" -b'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 30s
+    env:
+      MYCROFT_TEST_SQLSERVER_PASSWORD: ${{ secrets.MYCROFT_TEST_SQLSERVER_PASSWORD }}
+      MYCROFT_TEST_SQLSERVER_CONNECTION_STRING: >-
+        Server=localhost,1433;Database=master;User Id=sa;Password=${{ secrets.MYCROFT_TEST_SQLSERVER_PASSWORD }};TrustServerCertificate=True;Encrypt=False
+      CORE_TRACKING_PERF_RUNNER_PROFILE: ${{ vars.CORE_TRACKING_PERF_RUNNER_PROFILE }}
+      CORE_TRACKING_PERF_RESULTS_PATH: core-tracking-performance-results.json
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Validate runner profile and SQL credential
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${MYCROFT_TEST_SQLSERVER_PASSWORD:?Configure GitHub secret MYCROFT_TEST_SQLSERVER_PASSWORD}"
+          : "${MYCROFT_TEST_SQLSERVER_CONNECTION_STRING:?Configure GitHub secret MYCROFT_TEST_SQLSERVER_PASSWORD}"
+          : "${CORE_TRACKING_PERF_RUNNER_PROFILE:?Configure GitHub variable CORE_TRACKING_PERF_RUNNER_PROFILE}"
+          test "$RUNNER_OS" = "Linux"
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build API and performance harness
+        run: dotnet build tests/Performance/Mycroft.Server.PerformanceTests.csproj --configuration Release
+
+      - name: Run three performance samples
+        run: dotnet run --project tests/Performance/Mycroft.Server.PerformanceTests.csproj --configuration Release --no-build
+
+      - name: Upload benchmark report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-tracking-performance-${{ github.sha }}
+          path: core-tracking-performance-results.json
+          if-no-files-found: warn

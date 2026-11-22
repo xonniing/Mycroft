@@ -71,7 +71,7 @@
 - [ ] CA-9: Una imputación es inmutable; no se permite actualizarla ni eliminarla una vez registrada.
 - [ ] CA-10: La interfaz conserva estados de carga, error y resultado, y comunica los errores de validación y conflicto devueltos por el servicio.
 - [ ] CA-11: La vista conserva la ruta `/time-tracking`, la sesión y el shell privado existentes. Su identidad visual sigue la referencia vigente de Home pública indicada por RF11, sin alterar navegación, permisos ni flujos.
-- [ ] CA-12: Las lecturas y escrituras de esta funcionalidad cumplen los objetivos generales de RNF02: menos de 300 ms para lecturas y menos de 600 ms para escrituras, dentro del alcance y condiciones de medición del sistema.
+- [ ] CA-12: En cada una de tres ejecuciones consecutivas del benchmark, el percentil 95 de cada endpoint de lectura (`GET /api/v1/time-entries/context`, `GET /api/v1/time-entries/eligible-tasks`, `GET /api/v1/time-entries/daily`) es inferior a 300 ms, y el de cada endpoint de escritura (`POST /api/v1/time-entries`, `POST /api/v1/user-absences`) es inferior a 600 ms. Cada ejecución excluye dos minutos de calentamiento y mide durante cinco minutos con 30 usuarios concurrentes, cada uno enviando como máximo una solicitud por segundo (30 solicitudes/s agregadas), y una mezcla 80 % lecturas / 20 % escrituras válidas. El fixture contiene una organización, 50 usuarios, 100 tareas y 10.000 imputaciones históricas por usuario. El benchmark corre en un runner Linux x64 dedicado con recursos fijos y documentados, .NET 10 y SQL Server 2022; mide desde el inicio del request en la API hasta completar la respuesta HTTP, incluida la base de datos y serialización, excluyendo el arranque y la latencia de red/cliente. Se exige menos de 1 % de respuestas HTTP 5xx. El workflow conserva por ejecución el SHA, recursos, volumen semilla, p50, p95 y errores como artefacto.
 - [ ] CA-13: Las consultas de lectura usan parámetros y no concatenan datos del usuario; el acceso se realiza por HTTPS conforme a RNF03.
 
 ### Mockups / Referencias Visuales
@@ -89,6 +89,8 @@
 > El alcance confirmado para EP05 es continuar el RF11 pendiente de HU-00.3; no se solicita un cronómetro de inicio/pausa/detención. Se conservan las reglas ya aprobadas de RF11 y HU-00.3: registro manual por rangos, horas UTC persistidas, prevención de futuro, solapamiento incluso concurrente, inmutabilidad, validación DST y actor autenticado.
 >
 > Aclaración PO del 2026-11-22: una tarea imputable no está eliminada y su estado es `ToDo`, `InProgress`, `InReview` o `Blocked`; se excluyen `Done` y las tareas eliminadas. El selector inicia con hoy, permite fechas pasadas y bloquea fechas futuras según el contexto temporal del servidor.
+>
+> Aclaración PO del 2026-11-22: CA-12 se mide mediante un workflow de rendimiento separado de las pruebas normales, con el protocolo reproducible descrito en el criterio. El umbral p95 se aplica individualmente a cada endpoint y las tres ejecuciones deben cumplirlo.
 >
 > RNF aplicables: RNF02 para latencia y segregación lectura/escritura; RNF03 para consultas parametrizadas, transporte HTTPS y registro de errores técnicos en el marco común del sistema. RNF01 establece disponibilidad, backup y despliegue a nivel de plataforma, sin criterios funcionales específicos añadidos a esta HU. RNF04 (Docker), RNF05 (Azure DevOps) y RNF06 (archivos) no aplican a este alcance de RF11.
 >

@@ -1,0 +1,318 @@
+.time-tracking-page {
+    --tracking-ink: var(--private-ink, #24364d);
+    --tracking-blue: var(--private-blue, #3478e5);
+    --tracking-blue-soft: var(--private-blue-soft, #e8f1ff);
+    --tracking-yellow: var(--private-yellow, #f2d979);
+    --tracking-coral: var(--private-coral, #efa58e);
+    --tracking-paper: var(--private-paper, #fff);
+    --tracking-muted: var(--private-muted, #68778d);
+    --tracking-line: var(--private-line, #e4eaf2);
+
+    min-width: 0;
+    padding: 34px clamp(16px, 3vw, 36px) 48px;
+    color: var(--tracking-ink);
+    font-family: inherit;
+}
+
+.time-tracking-page h1,
+.time-tracking-page h2 {
+    color: var(--tracking-ink);
+}
+
+.time-tracking-page__header {
+    display: flex;
+    min-width: 0;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.time-tracking-page__header h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 650;
+    line-height: 1.15;
+    letter-spacing: 0;
+}
+
+.time-tracking-eyebrow {
+    margin: 0 0 8px;
+    color: #5476a9;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.time-tracking-page__lead {
+    margin: 8px 0 0;
+    color: var(--tracking-muted);
+    font-size: 14px;
+}
+
+.time-tracking-date,
+.time-tracking-form__field {
+    display: grid;
+    min-width: 0;
+    gap: 6px;
+    color: var(--tracking-ink);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.time-tracking-date input,
+.time-tracking-form__field input,
+.time-tracking-form__field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    border: 1px solid #d5dfec;
+    border-radius: 4px;
+    padding: 0 10px;
+    color: var(--tracking-ink);
+    background: var(--tracking-paper);
+    font: inherit;
+    font-size: 14px;
+}
+
+.time-tracking-date input:focus-visible,
+.time-tracking-form__field input:focus-visible,
+.time-tracking-form__field select:focus-visible,
+.time-tracking-button:focus-visible {
+    outline: 2px solid var(--tracking-blue);
+    outline-offset: 2px;
+}
+
+.time-tracking-page__grid {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+    gap: 32px;
+    border-top: 1px solid var(--tracking-line);
+    padding-top: 24px;
+}
+
+.time-tracking-page__forms,
+.time-tracking-page__summary {
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: 22px;
+}
+
+.time-tracking-form {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 14px;
+    border-bottom: 1px solid var(--tracking-line);
+    padding-bottom: 22px;
+}
+
+.time-tracking-form__header {
+    display: flex;
+    min-width: 0;
+    grid-column: 1 / -1;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.time-tracking-form__header h2,
+.daily-summary__header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: 0;
+}
+
+.time-tracking-form__header span {
+    color: var(--tracking-muted);
+    font-size: 12px;
+    text-align: right;
+}
+
+.time-tracking-button {
+    min-height: 42px;
+    border: 1px solid var(--tracking-blue);
+    border-radius: 4px;
+    padding: 0 14px;
+    color: #fff;
+    background: var(--tracking-blue);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.time-tracking-button:hover:not(:disabled) {
+    background: #2466cf;
+}
+
+.time-tracking-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.time-tracking-button--secondary {
+    border-color: var(--tracking-coral);
+    color: var(--tracking-ink);
+    background: #fff5f1;
+}
+
+.time-tracking-button--secondary:hover:not(:disabled) {
+    background: #ffebe3;
+}
+
+.time-tracking-message {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    color: var(--tracking-muted);
+    font-size: 14px;
+}
+
+.time-tracking-message--error {
+    color: #9c4a3e;
+}
+
+.time-tracking-message--warning {
+    border-left: 3px solid #c78d1b;
+    padding: 9px 12px;
+    color: #70520e;
+    background: #fff8df;
+}
+
+.time-tracking-message button {
+    flex: 0 0 auto;
+    border: 0;
+    padding: 4px;
+    color: var(--tracking-blue);
+    background: transparent;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.daily-summary {
+    min-width: 0;
+}
+
+.daily-summary__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--tracking-line);
+    padding-bottom: 16px;
+}
+
+.daily-summary__header h2 {
+    font-size: 30px;
+}
+
+.daily-summary__status {
+    display: inline-flex;
+    min-height: 30px;
+    align-items: center;
+    border-radius: 4px;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.daily-summary__status--green {
+    color: #245c3e;
+    background: #e4f2e8;
+}
+
+.daily-summary__status--orange {
+    color: #8a4c13;
+    background: #fff0dc;
+}
+
+.daily-summary__absence {
+    margin: 14px 0;
+    border-left: 3px solid var(--tracking-yellow);
+    padding: 8px 12px;
+    color: var(--tracking-ink);
+    background: #fffbea;
+    font-size: 14px;
+}
+
+.daily-summary__empty {
+    margin: 16px 0;
+    color: var(--tracking-muted);
+    font-size: 14px;
+}
+
+.daily-summary__entries {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.daily-summary__entry {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--tracking-line);
+    padding: 14px 0;
+    font-size: 13px;
+}
+
+.daily-summary__entry-time {
+    color: #5476a9;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.daily-summary__entry-task {
+    overflow: hidden;
+    color: var(--tracking-ink);
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+    .time-tracking-page__header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .time-tracking-date {
+        max-width: 100%;
+    }
+
+    .time-tracking-page__grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+    }
+
+    .time-tracking-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .time-tracking-form__header,
+    .time-tracking-form > * {
+        grid-column: 1;
+    }
+
+    .daily-summary__entry {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 5px 12px;
+    }
+
+    .daily-summary__entry-task {
+        grid-row: auto;
+    }
+}

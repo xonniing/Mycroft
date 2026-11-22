@@ -45,7 +45,19 @@ describe('PrivateAppLayout', () => {
             const path = String(input);
             const body = path.endsWith('/stats')
                 ? { pendingTasksCount: 3, blockedTasksCount: 1 }
-                : [
+                : path.endsWith('/time-entries/context')
+                    ? { timeZoneId: 'UTC', serverNowUtc: '2026-11-22T12:00:00Z' }
+                    : path.endsWith('/time-entries/eligible-tasks')
+                        ? []
+                        : path.includes('/time-entries/daily?')
+                            ? {
+                                localDate: '2026-11-22',
+                                totalMinutes: 0,
+                                isJustified: false,
+                                absence: null,
+                                entries: [],
+                            }
+                            : [
                     {
                         actorUserId: '00000000-0000-4000-8000-000000000001',
                         actorName: 'Ana Ruiz',
@@ -66,7 +78,7 @@ describe('PrivateAppLayout', () => {
                         previousStatus: null,
                         newStatus: null,
                     },
-                ];
+                            ];
 
             return {
                 ok: true,
@@ -150,14 +162,17 @@ describe('PrivateAppLayout', () => {
         expect(window.location.pathname).toBe('/calendar');
     });
 
-    it('keeps the time-tracking placeholder in the authenticated shell', async () => {
+    it('shows functional time tracking in the authenticated shell', async () => {
         const user = userEvent.setup();
         renderApp('/dashboard', true);
 
         await user.click(screen.getByRole('link', { name: 'Control horario' }));
 
         expect(await screen.findByRole('heading', { name: 'Control horario' })).toBeInTheDocument();
-        expect(screen.getByText('Próximamente')).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: '0 h 00 min' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Registrar tiempo' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Registrar ausencia' })).toBeInTheDocument();
+        expect(screen.queryByText('Próximamente')).not.toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Control horario' })).toHaveAttribute('aria-current', 'page');
         expect(screen.getByRole('navigation', { name: 'Navegación principal' })).toBeInTheDocument();
         expect(window.location.pathname).toBe('/time-tracking');

@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -92,6 +94,41 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseExceptionHandler();
+    if (string.Equals(
+        Environment.GetEnvironmentVariable("CORE_TRACKING_PERF_ENABLE_SERVER_TIMING"),
+        "true",
+        StringComparison.OrdinalIgnoreCase))
+    {
+        app.Use(async (context, next) =>
+        {
+            if (!context.Request.Path.StartsWithSegments("/api/v1"))
+            {
+                await next();
+                return;
+            }
+
+            Stream originalResponseBody = context.Response.Body;
+            await using MemoryStream responseBuffer = new();
+            context.Response.Body = responseBuffer;
+            long startTimestamp = Stopwatch.GetTimestamp();
+            try
+            {
+                await next();
+            }
+            finally
+            {
+                context.Response.Body = originalResponseBody;
+            }
+
+            string durationMilliseconds = Stopwatch.GetElapsedTime(startTimestamp)
+                .TotalMilliseconds
+                .ToString("F3", CultureInfo.InvariantCulture);
+            context.Response.Headers["Server-Timing"] = $"app;dur={durationMilliseconds}";
+            responseBuffer.Position = 0;
+            await responseBuffer.CopyToAsync(originalResponseBody, context.RequestAborted);
+        });
+    }
+
 app.UseStatusCodePages();
 app.UseAuthentication();
 app.UseAuthorization();

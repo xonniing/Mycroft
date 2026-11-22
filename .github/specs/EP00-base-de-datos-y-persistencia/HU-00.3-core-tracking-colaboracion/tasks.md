@@ -31,6 +31,20 @@
 
 Las tareas de pruebas no convierten un criterio en satisfecho por estar planificadas: CA-4 y CA-5 requieren ejecución reproducible y resultados verificables.
 
+## Traslado del alcance RF11 a EP05 (2026-11-22)
+
+> El PO trasladó a EP05 la titularidad de los entregables pendientes de RF11 para evitar mantenerlos activos en dos épicas. Las tareas anteriores se conservan como trazabilidad histórica; sus partes RF11 quedan sustituidas por las tareas EP05 indicadas. El trabajo de RF03/RF16 y los componentes compartidos de HU-00.3 permanecen en esta HU.
+
+| Alcance RF11 previo | Sustitución EP05 |
+|---|---|
+| T05/T06 — servicios Application de imputaciones/ausencias | HU-05.1 T01; HU-05.2 T01/T02 |
+| T09 — registros Application correspondientes a TimeEntry/UserAbsence | HU-05.1 T01; HU-05.2 T01/T02 |
+| T21 — registros Infrastructure correspondientes a repositorios tracking | HU-05.1 T02; HU-05.2 T04 |
+| T23 — API de imputaciones/ausencias | HU-05.1 T03; HU-05.2 T05 |
+| T25 — UI de imputaciones/ausencias | HU-05.1 T04-T06; HU-05.2 T06-T07 |
+| T30 — prueba concurrente de tracking | HU-05.1 T07 |
+| T34 — pruebas UI de imputaciones/ausencias | HU-05.1 T08; HU-05.2 T08 |
+
 ## Trazabilidad de requisitos aprobados aplicables
 
 | Requisito canónico | Alcance aplicado en esta HU | Tareas principales |

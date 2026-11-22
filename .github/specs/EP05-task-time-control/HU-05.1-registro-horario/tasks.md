@@ -244,7 +244,7 @@
 - Crear: `tests/Unit/Infrastructure/CoreTracking/TimeTrackingConcurrencySqlServerTests.cs`
 - Crear: `.github/workflows/core-tracking-tests.yml`
 
-**Descripción**: Probar con dos contextos/conexiones SQL Server independientes y sincronización concurrente que dos intervalos solapados del mismo usuario no se confirman ambos y que el conflicto llega a la API como 409. Usar una base efímera de pruebas y las entidades/repositorios/executor existentes; no aplicar migraciones a una base de desarrollo o Azure ni agregar migración al arranque de la API. El workflow ejecuta la suite con SQL Server de pruebas aislado.
+**Descripción**: Probar con dos contextos/conexiones SQL Server independientes y sincronización concurrente que dos intervalos solapados del mismo usuario no se confirman ambos y que el conflicto llega a la API como 409. Usar una base efímera de pruebas y las entidades/repositorios/executor existentes; no aplicar migraciones a una base de desarrollo o Azure ni agregar migración al arranque de la API. La CI automática ejecuta las pruebas unitarias sin iniciar SQL Server; los tests marcados `SqlServerFact` se omiten cuando no se proporciona explícitamente `MYCROFT_TEST_SQLSERVER_CONNECTION_STRING` y se ejecutan en el entorno local de integración.
 
 **Criterios de aceptación**:
 - [x] La prueba usa SQL Server real, dos conexiones independientes y una barrera de inicio concurrente.

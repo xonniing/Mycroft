@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**No implementado.** No se identificó un servicio, endpoint o superficie de asistente IA en el código actual. El requisito sigue siendo alcance previsto, no una funcionalidad disponible.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este submódulo pertenece al dominio de `CoreWorkspace` o `Integrations`. Su objetivo es utilizar modelos de lenguaje (LLM) para acelerar la creación de tareas, transformando títulos breves en descripciones técnicas estructuradas. Se prioriza la seguridad de las credenciales de la API, el control de costes y la estandarización del formato de salida.

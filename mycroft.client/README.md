@@ -23,6 +23,23 @@ La interfaz no persiste el token en almacenamiento web. **La tabla refleja el co
 | --- | --- | --- |
 | `POST` | `/api/v1/identity/login` | Validar credenciales y recibir el access token |
 
+## Funcionalidad de la interfaz
+
+| Ruta | Funcionalidad disponible |
+| --- | --- |
+| `/` | Home pública |
+| `/login`, `/register` | Acceso y registro; el flujo conserva pendientes de alineación con el MVP documentado |
+| `/dashboard` | Dashboard privado con tareas, indicadores y actividad |
+| `/tasks` | Grid/listado, filtros, creación rápida, edición y estados Kanban |
+| `/tasks/trash` | Papelera y recuperación de tareas |
+| `/tasks/:taskId/history` | Historial de tareas |
+| `/projects` | Gestión básica de proyectos, sujeta a permisos |
+| `/calendar` | Calendario de tareas; el enlace de navegación se llama **Board** y permite consultar/reprogramar |
+| `/time-tracking` | Grilla mensual, selección de día, imputaciones y ausencias en modales separados |
+| `/profile` | Perfil propio |
+
+En control horario, los días futuros del mes actual no muestran agregados. El formulario de imputación mantiene fecha y hora separadas y transmite los wall-times elegidos. El estado parcial/completo de cada requisito y las funciones pendientes están en el [índice RF/RNF del proyecto](../.github/docs/Index_Mycroft.md).
+
 ## Requisitos
 
 - Node.js y npm
@@ -57,6 +74,10 @@ npm run test
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
 - [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## Despliegue publicado
+
+La web está alojada en Azure Container Apps: [ca-mycroft-prod](https://ca-mycroft-prod.purplesmoke-87c569a4.francecentral.azurecontainerapps.io/). El alojamiento se mantiene en Azure con foco en contener costes. SQL Server permanece en pausa hasta la primera solicitud que necesita consultar la base de datos, que inicia su reanudación.
 
 ## React Compiler
 

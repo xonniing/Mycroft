@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Parcial.** Hay un Dockerfile multi-stage que compila el cliente y lo sirve desde el host ASP.NET Core, y Compose levanta API y SQL Server con volúmenes. La web está publicada en Azure Container Apps. El despliegue actual no usa la topología objetivo de tres contenedores con Nginx descrita en los criterios originales.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este requisito garantiza la paridad total entre los entornos de desarrollo, testing y producción. Al empaquetar Mycroft en contenedores, aseguramos que todas las dependencias (SDK de .NET, Node.js, librerías de sistema) viajen con la aplicación, eliminando errores de configuración y facilitando la escalabilidad horizontal en la nube o servidores locales.

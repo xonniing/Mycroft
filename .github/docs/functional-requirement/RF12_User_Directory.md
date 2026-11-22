@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Parcial.** Existe lectura de directorio en backend y una ruta de perfil propio. No se encontró una página de búsqueda del directorio en las rutas actuales de la SPA.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este módulo facilita la localización de colaboradores dentro de la misma organización para asignar tareas o consultar disponibilidad. La prioridad absoluta es la **protección de datos sensibles**; el sistema actúa como un filtro que solo expone información profesional, manteniendo la privacidad de los datos personales del empleado (cumplimiento de **GDPR**).

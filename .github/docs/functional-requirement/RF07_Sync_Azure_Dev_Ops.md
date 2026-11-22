@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**No implementado.** No se identificó un cliente o flujo operativo de sincronización con Azure DevOps. La integración y sus políticas de conflicto continúan siendo alcance previsto.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este módulo pertenece a la capa de `Integrations` (Anti-Corruption Layer). Establece a Mycroft como el origen de datos (Source of Truth) frente a Azure DevOps. Mycroft es responsable de crear, actualizar, transicionar estados y eliminar los Work Items en ADO para evitar la doble entrada de datos por parte del equipo técnico.

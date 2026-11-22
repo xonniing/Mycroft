@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**No implementado; depende de RF07.** No se identificó un cliente operativo de Azure DevOps, por lo que tampoco se consideran entregados los timeouts, reintentos y registros específicos de esa integración.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este requisito define el comportamiento de Mycroft ante fallos en servicios externos. Dado que la sincronización con Azure DevOps (ADO) es una pieza clave, el sistema debe implementar mecanismos de defensa para evitar que problemas de red o caídas de la API de Microsoft degraden la experiencia de usuario o bloqueen el flujo de trabajo local.

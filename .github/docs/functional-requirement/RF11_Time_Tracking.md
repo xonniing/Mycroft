@@ -3,6 +3,12 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Implementado en el flujo principal de HU-05.1 a HU-05.3.** La SPA ofrece registro de imputaciones y ausencias, controles de fecha/hora separados, modales independientes y una grilla mensual con agregados diarios. Las dos pruebas de integración SQL Server requieren `MYCROFT_TEST_SQLSERVER_CONNECTION_STRING` y no se ejecutaron en la última validación.
+
+**Aclaración de cómputo:** el resumen mensual reutiliza las reglas diarias vigentes: distribuye intervalos por fecha local y redondea una vez el agregado de cada día; las ausencias marcan justificación sin eliminar el total.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este módulo crítico (Legal & Compliance) permite a los usuarios registrar el tiempo exacto dedicado a cada tarea. Exige rangos horarios explícitos (Inicio/Fin), bloquea matemáticamente los solapamientos, prohíbe la imputación futura para garantizar la veracidad, y gestiona las excepciones de calendario (bajas/vacaciones).

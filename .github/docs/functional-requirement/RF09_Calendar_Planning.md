@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Implementado en el alcance de HU-04.1 a HU-04.5.** El calendario consulta y reprograma tareas; la navegación visible usa «Board» y conserva `/calendar`. El literal de estado `ToDo` se muestra como «Pendiente» sin cambiar su valor interno.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Una vista complementaria aislada en su propia pestaña del menú. Permite a los usuarios visualizar su carga de trabajo en una dimensión temporal (Semanas, Sprints o Releases) y re-planificar fechas mediante interacciones fluidas de arrastrar y soltar (Drag & Drop).

@@ -15,11 +15,11 @@
 | :--- | :--- | :--- |
 | API | ASP.NET Core sobre .NET 10 | API REST y alojamiento de los archivos estáticos del cliente |
 | Lenguaje backend | C# 12 | Código de API, dominio y persistencia |
-| Persistencia | Entity Framework Core 10 | Contexto SQL Server, configuraciones y migraciones |
+| Persistencia | EF Core 10 y Dapper | EF Core para persistencia; Dapper en repositorios de lectura seleccionados |
 | Base de datos | SQL Server 2022 | Persistencia relacional y servicio disponible en Docker Compose |
 | Validación | FluentValidation 12 | Validación de solicitudes en Application |
 | Autenticación | JWT Bearer | Login objetivo con email y contraseña; sin verificación por correo en el MVP |
-| Cliente | React 19, TypeScript 6 y Vite 8 | SPA con interfaz de autenticación |
+| Cliente | React 19, TypeScript 6 y Vite 8 | SPA de autenticación, tareas, calendario y control horario |
 | Pruebas | xUnit, Vitest y Testing Library | Pruebas unitarias de backend y cliente |
 | Contenedores | Docker y Docker Compose | Construcción de API/cliente y servicio de SQL Server |
 
@@ -31,14 +31,32 @@
 - **Workspace:** entidades, configuraciones EF Core y migración generada; la verificación contra SQL Server/CI es independiente de la revisión estática.
 - **Auditoría:** entidades, mappings y artefactos de migración para logs implementados. El enforcement operativo de permisos append-only se configura fuera de EF Core.
 - **Autenticación:** el alcance aprobado es registro inmediato en un workspace personal aislado y login con email/contraseña, sin verificación de titularidad, OTP ni recuperación de contraseña. Tras un alta creada, la SPA invoca el login existente; solo ese endpoint emite el token y establece sesión en memoria. El duplicado permanece en el registro. La API y la SPA aún tienen partes pendientes de alineación con las HU; SMTP no forma parte del alcance objetivo y RF17 queda diferido.
-- **Core Tracking:** existen modelos y parte de la persistencia, pero la HU no está completa: faltan flujos de API, almacenamiento de adjuntos, partes de concurrencia e interfaz de usuario.
-- **Dashboard, gestión funcional de tareas y sincronización Azure DevOps:** forman parte de los requisitos del producto, pero no están implementados de extremo a extremo.
+- **Control horario (HU-05.1 a HU-05.3):** disponibles el registro de imputaciones y ausencias, el resumen diario y la consulta mensual agregada. La interfaz incluye grilla mensual, selección de fecha, fecha y hora en controles separados y formularios en modales independientes. La validación SQL integrada requiere `MYCROFT_TEST_SQLSERVER_CONNECTION_STRING` y no se ejecutó en la última validación.
+- **Calendario:** disponible en la ruta `/calendar`; en la navegación privada aparece como **Board**. El cambio es solo de literal, no de ruta o funcionalidad.
+- **Adjuntos y colaboración:** el backend implementa almacenamiento/validación de adjuntos y servicios de comentarios; la carga/visualización de archivos y el hilo de colaboración todavía no están integrados como flujo completo en la SPA.
+- **Capacidades fuera del alcance entregado:** integración Azure DevOps, asistente IA, releases, presupuesto de proyectos y algunos flujos de identidad/comentarios permanecen pendientes o diferidos. El estado por requisito está en el [índice RF/RNF](.github/docs/Index_Mycroft.md).
 
 Las migraciones EF Core se generan como artefactos y no se aplican automáticamente al iniciar la API.
 
+## Entorno Publicado
+
+- **Web:** [abrir Mycroft](https://ca-mycroft-prod.purplesmoke-87c569a4.francecentral.azurecontainerapps.io/), alojada en Azure Container Apps. El despliegue en Azure se mantiene con foco en contener los costes.
+- **SQL Server:** permanece en pausa hasta que una solicitud requiere acceso a la base de datos; la primera solicitud inicia su reanudación.
+
+## Estado por Épica
+
+| Épica | Alcance entregado | Estado y límites conocidos |
+| --- | --- | --- |
+| [EP00 — Base de datos y persistencia](.github/specs/EP00-base-de-datos-y-persistencia/HU-00.5-autenticacion/spec.md) | Identidad, workspace, esquema de auditoría y fundamentos de control horario | Parcial; hay HU de autenticación y colaboración con trabajo pendiente. Las migraciones no se aplican al iniciar la API. |
+| [EP001 — Home pública, registro y acceso](.github/specs/EP001-home-publica-registro-acceso/HU-01.8-feedback-carga-y-autoacceso/spec.md) | Home pública, pantallas de registro/login y sesión privada | Parcial; el flujo de identidad aún debe alinearse por completo con el MVP aprobado. Email verificado, MFA por correo y recuperación permanecen fuera del MVP. |
+| [EP002 — Dashboard privado y menú](.github/specs/EP002-dashboard-privado-menu-funcional/HU-02.6-kanban-estados/spec.md) | Shell autenticado, dashboard, perfil, tareas, grid, Kanban, papelera y creación rápida | Funcionalidad principal disponible; edición, auditoría y colaboración tienen alcance pendiente o parcial según RF. |
+| [EP003 — Ajustes y correcciones](.github/specs/EP003-ajustes-y-correcciones/HU-03.9-ajustes-diseno-home-publica-y-navegacion-mvp/spec.md) | Edición y estados de tareas, gestión básica de proyectos y ajustes del flujo privado | Parcial; consultar el estado por RF y las HU abiertas antes de asumir cierre de la épica. |
+| [EP004 — Calendario](.github/specs/EP004-calendario/HU-04.5-etiqueta-board/spec.md) | Calendario semanal/mensual, consulta y reprogramación, estados visibles «Pendiente» y navegación «Board» | HU-04.1 a HU-04.5 completadas; la ruta sigue siendo `/calendar`. |
+| [EP05 — Control horario](.github/specs/EP05-task-time-control/HU-05.3-selector-fecha-hora-imputacion/spec.md) | Imputaciones, ausencias, resumen diario/mensual y formularios separados | Flujo principal disponible; las pruebas de integración SQL Server requieren la variable de conexión de test. |
+
 ## Arquitectura Actual
 
-`Mycroft.Server` es un único proyecto ASP.NET Core. Las carpetas `Domain`, `Application` e `Infrastructure` organizan el código dentro de ese host; no son proyectos compilados independientes. EF Core es el mecanismo de persistencia usado actualmente. Dapper, MediatR, TanStack Query, Tailwind CSS y Polly aparecen en documentación de arquitectura o requisitos, pero no forman parte del stack de dependencias actual.
+`Mycroft.Server` es un único proyecto ASP.NET Core. Las carpetas `Domain`, `Application` e `Infrastructure` organizan el código dentro de ese host; no son proyectos compilados independientes. EF Core se usa para persistencia y Dapper para varios repositorios de lectura. El cliente usa TanStack Query. MediatR, Tailwind CSS y Polly forman parte de requisitos o arquitectura de referencia, pero no se identifican como dependencias actuales. CQRS con réplicas y los SLA de rendimiento siguen siendo objetivos no verificados.
 
 ---
 
@@ -56,7 +74,7 @@ Mycroft/
 │   ├── Controllers/
 │   ├── Domain/
 │   └── Infrastructure/                    # EF Core, migraciones y seguridad
-├── mycroft.client/                        # React, TypeScript, Vite y feature auth
+├── mycroft.client/                        # React, TypeScript, Vite y features del producto
 ├── tests/Unit/                             # Pruebas unitarias backend
 └── .github/                               # Contexto, requisitos y specs de EP00
 ```
@@ -149,7 +167,7 @@ Accede directamente a la definición detallada de cada requerimiento funcional r
 - **RF 10: Tablero Kanban Drag & Drop** ➔ [.github/docs/functional-requirement/RF10_Kanban.md](.github/docs/functional-requirement/RF10_Kanban.md)
 - **RF 11: Control Horario (Time Tracking)** ➔ [.github/docs/functional-requirement/RF11_Time_Tracking.md](.github/docs/functional-requirement/RF11_Time_Tracking.md)
 - **RF 12: Buscador y Directorio Corporativo de Usuarios** ➔ [.github/docs/functional-requirement/RF12_User_Directory.md](.github/docs/functional-requirement/RF12_User_Directory.md)
-- **RF 13: Administración de Presupuestos de Proyectos** ➔ [.github/docs/functional-requirement/RF13_Project_Administration.md](.github/docs/functional-requirement/RF13_Project_Administration.md)
+- **RF 13: Gestión Básica de Proyectos** ➔ [.github/docs/functional-requirement/RF13_Project_Administration.md](.github/docs/functional-requirement/RF13_Project_Administration.md)
 - **RF 14: Gestión Dinámica de Versiones (Releases)** ➔ [.github/docs/functional-requirement/RF14_Dynamic_Releases.md](.github/docs/functional-requirement/RF14_Dynamic_Releases.md)
 - **RF 15: Archivado Seguro de Proyectos** ➔ [.github/docs/functional-requirement/RF15_Project_Archiving.md](.github/docs/functional-requirement/RF15_Project_Archiving.md)
 - **RF 16: Hilo Contextual de Colaboración** ➔ [.github/docs/functional-requirement/RF16_Collaboration_Thread.md](.github/docs/functional-requirement/RF16_Collaboration_Thread.md)

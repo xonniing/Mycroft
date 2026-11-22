@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Parcial.** Existen páginas y endpoints de acceso y registro, pero el flujo conserva partes heredadas de OTP y aún debe alinearse con el MVP aprobado. La verificación de email, MFA por correo y recuperación de contraseña siguen fuera del alcance vigente.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este módulo es la puerta de entrada a **Mycroft**. Valida el formato del email y las credenciales de acceso, crea una cuenta personal con su propio workspace aislado y emite los tokens necesarios para interactuar con la API. El email no se usa para inferir la pertenencia a una organización ni acredita la titularidad del buzón.

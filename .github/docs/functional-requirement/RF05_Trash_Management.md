@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Implementado.** La aplicación dispone de papelera, recuperación de tareas y purgado automático programado de elementos cuyo periodo de recuperación venció.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Garantiza que ninguna entidad crítica sea eliminada físicamente de forma accidental. Implementa un patrón de **Borrado Lógico** inicial y un **Purgado Físico** (Hard Delete) automatizado tras 30 días para optimizar el almacenamiento.

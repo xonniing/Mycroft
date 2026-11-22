@@ -3,6 +3,10 @@
 
 **Directriz de identidad visual EP002:** las vistas privadas de EP002, actuales y futuras, incluidos los placeholders, deben seguir el diseño vigente de la Home pública (`mycroft.client/src/features/publicHome/components/PublicHomePage.css` y `PublicHomePage.tsx`) en colores, marca/logos, estilos y fuentes. Esta directriz no modifica los flujos funcionales definidos en este requisito.
 
+## Estado de implementación — 2026-11-22
+
+**Parcial.** Existen servicios y persistencia de comentarios/adjuntos en backend y eventos de actividad. No se encontró un hilo de comentarios integrado en la SPA; el flujo de colaboración no se considera completo.
+
 ## 📌 1. Visión General y Priorización (MoSCoW)
 
 Este módulo centraliza la comunicación del equipo dentro del contexto de cada tarea. Permite abandonar los canales de chat externos para documentar decisiones, dudas y evidencias técnicas directamente donde ocurre el trabajo. Implementa un sistema de hilos cronológicos con soporte para archivos multimedia y reglas estrictas de propiedad de mensajes.
